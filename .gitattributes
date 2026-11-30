@@ -1,0 +1,2 @@
+* text=auto eol=lf
+prisma/migrations/*/migration.sql whitespace=-blank-at-eof

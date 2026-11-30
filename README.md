@@ -1,0 +1,56 @@
+# Mosaico Links
+
+Centralizador privado de links da empresa, implementado a partir do [PRD 1.1](docs/PRD.md). Projeto independente dentro de `MosaicoLabs/linktree`; o repositório vizinho `Site-Mosaico` não faz parte desta alteração.
+
+React + TypeScript + Vite, componentes oficiais shadcn/ui com Radix, Tailwind CSS, TanStack Query, Express, Prisma e PostgreSQL. A direção visual usa Manrope local, navegação verde e cartões com origem e domínio visíveis.
+
+## Executar localmente
+
+Requer Node.js 22.12 ou superior e npm. Na primeira instalação, o npm baixa as dependências e o PostgreSQL nativo usado somente no desenvolvimento e nos testes.
+
+```powershell
+cd C:\Users\Rv22\Desktop\MosaicoLabs\linktree
+npm ci
+npm run setup
+npm run db:generate
+npm run dev
+```
+
+Abra [http://localhost:5174](http://localhost:5174). Use **localhost** para o fluxo completo de cookies Secure em desenvolvimento. O comando inicia PostgreSQL local em `127.0.0.1:5440`, aplica migrações, prepara os dados demonstrativos e executa API, interface e worker. Encerre com Ctrl+C. O banco e os arquivos locais persistem em `.local/`.
+
+As três contas demonstrativas e suas senhas aleatórias ficam em **`.local/acesso.txt`**, criado pelo seed e ignorado pelo Git. A conta de Ruan é proprietária e também pode entrar pelo acesso técnico; Ana é colaboradora e Lívia é editora. Não há senha padrão publicada. Os links iniciais são exemplos para avaliação, não um catálogo aprovado pela empresa.
+
+Convites locais são gravados como prévias em `.local/mail/`. A credencial deve ser provisionada no painel técnico antes de aceitar o convite. Nenhum email real é enviado no modo local. O seed preserva dados existentes e se recusa a executar em produção.
+
+Para um PostgreSQL externo, configure `DATABASE_URL`, execute `npm run db:migrate` e, somente em desenvolvimento, `npm run db:seed`; depois use `npm run dev:external-db` e `npm run worker`. O Compose opcional oferece apenas PostgreSQL na porta 5434 e exige senha via ambiente; adapte `DATABASE_URL` explicitamente.
+
+## Funcionalidades
+
+- Login privado, sessões revogáveis, convites de uso único e contextos separados de empresa e programador.
+- Catálogo oficial com grupos, tags, busca, filtros, responsáveis, ordenação, arquivamento e restauração.
+- Biblioteca pessoal, painel com referências, favoritos, grupos, arraste e alternativas por teclado.
+- Cores, ícones da biblioteca ou enviados, rótulos, claro/escuro/sistema, fundos e identidade corporativa.
+- Administração de membros e propriedade, provisionamento técnico de credenciais, reautenticação e auditoria.
+- Cookies necessários com recibo versionado, arquivos privados, outbox criptografada e retenção.
+- Backup de recuperação criptografado, migrações e verificações de vida/prontidão.
+
+## Verificar
+
+```powershell
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run docs:api
+```
+
+`npm test` cria PostgreSQL real em uma porta livre, aplica todas as migrações, executa as integrações HTTP e remove somente seu diretório temporário ao terminar. O ensaio de recuperação restaura em outro schema, sem apagar o banco de desenvolvimento. Os testes verificam comportamento pelas APIs, incluindo duas empresas e dois usuários, credenciais, convites, arquivos e recuperação.
+
+## Documentação
+
+- [Operação, infraestrutura e recuperação](docs/OPERATIONS.md)
+- [Estado de atendimento e validação do PRD](docs/DELIVERY.md)
+- [Direção visual e aplicação das skills](docs/DESIGN.md)
+- [Contrato OpenAPI 3.1](docs/openapi.json), regenerado por `npm run docs:api`
+
+Esta entrega é local. A infraestrutura de homologação/produção, provedores SMTP e storage, domínio, monitoramento, políticas finais e revisão independente precisam ser concluídos antes do lançamento.

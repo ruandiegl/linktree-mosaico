@@ -1,0 +1,100 @@
+export type Role = "OWNER" | "ADMIN" | "EDITOR" | "MEMBER";
+export type Palette = {
+  accent?: string;
+  background?: string;
+  surface?: string;
+  text?: string;
+  border?: string;
+  focus?: string;
+};
+export type Theme = Palette & {
+  dark?: Palette;
+  font?: "system" | "humanist" | "serif";
+  radius?: "soft" | "square" | "round";
+  backgroundAssetId?: string | null;
+  logoAssetId?: string | null;
+  backgroundKind?: "solid" | "gradient" | "image";
+  gradient?: "forest" | "ocean" | "iris";
+  baseSize?: "small" | "medium" | "large";
+};
+export type Organization = {
+  id: string;
+  name: string;
+  description: string;
+  supportContact: string;
+  version: number;
+  theme: Theme;
+  allowedEmailDomains: string[];
+  allowedInternalTargets: string[];
+};
+export type Profile = {
+  id: string;
+  version: number;
+  displayName: string;
+  email: string;
+  role?: Role;
+  platformRole: string;
+  context: "PORTAL" | "PLATFORM";
+  membershipId?: string;
+  organization?: Organization;
+};
+export type Section = {
+  id: string;
+  name: string;
+  description?: string;
+  position: number;
+  isDefault?: boolean;
+  collapsed?: boolean;
+  color?: string;
+  version?: number;
+  archivedAt?: string | null;
+};
+export type Tag = { id: string; name: string };
+export type LinkRecord = {
+  id: string;
+  title: string;
+  description: string;
+  url: string;
+  icon: string;
+  style: CardStyle;
+  sectionId?: string;
+  featured?: boolean;
+  seedOnboarding?: boolean;
+  version: number;
+  responsibleMembershipId?: string;
+  archivedAt?: string | null;
+  tags?: { tag: Tag }[];
+  items?: { id: string; favorite: boolean }[];
+};
+export type Item = {
+  id: string;
+  catalogLinkId?: string;
+  personalLinkId?: string;
+  dashboardSectionId: string;
+  favorite: boolean;
+  labelOverride?: string;
+  styleOverrides: CardStyle;
+  link: LinkRecord;
+  personal: boolean;
+  position: number;
+};
+export type Dashboard = {
+  id: string;
+  version: number;
+  themeOverrides: Theme;
+  mode: "system" | "light" | "dark";
+  layout: "grid" | "list";
+  density: "comfortable" | "compact";
+  sections: Section[];
+  items: Item[];
+  order: { id: string; itemIds: string[] }[];
+};
+export type Page<T> = { data: T[]; total: number; nextCursor: string | null };
+export type CardStyle = {
+  background?: string;
+  color?: string;
+  icon?: string;
+  border?: string;
+  radius?: "soft" | "square" | "round";
+  shadow?: "none" | "soft" | "raised";
+};

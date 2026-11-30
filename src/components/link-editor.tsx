@@ -1,0 +1,252 @@
+import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
+import { TextField, Choice, Busy, Failure } from "@/components/common";
+import { api, useApi, refreshData, ApiError } from "@/lib/api";
+import type { LinkRecord, Section, Tag } from "@/lib/types";
+import { LinkTags } from "@/components/link-tags";
+import { IconPicker } from "@/components/icon-picker";
+import {
+  CardAppearanceFields,
+  readCardAppearance,
+} from "@/components/card-appearance";
+
+export function LinkEditor({
+  open,
+  onClose,
+  link,
+  official = false,
+  sections = [],
+}: {
+  open: boolean;
+  onClose: () => void;
+  link?: LinkRecord;
+  official?: boolean;
+  sections?: Section[];
+}) {
+  const [icon, setIcon] = useState(link?.icon || "Globe");
+  const [section, setSection] = useState(
+    link?.sectionId ||
+      sections.find((s) => s.isDefault)?.id ||
+      sections[0]?.id ||
+      "",
+  );
+  const [featured, setFeatured] = useState(!!link?.featured);
+  const [seed, setSeed] = useState(!!link?.seedOnboarding);
+  const [pending, setPending] = useState(false);
+  const responsibles = useApi<{ id: string; user: { displayName: string } }[]>(
+    ["catalog-responsibles"],
+    "/admin/catalog/responsibles",
+    official && open,
+  );
+  const [responsible, setResponsible] = useState(
+    link?.responsibleMembershipId || "current",
+  );
+  const [error, setError] = useState<ApiError>();
+  const [selectedTags, setSelectedTags] = useState(
+    link?.tags?.map((item) => item.tag.id) || [],
+  );
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    setError(undefined);
+    const form = new FormData(event.currentTarget);
+    try {
+      let tagIds = [...selectedTags];
+      const newTag = String(form.get("newTag") || "").trim();
+      if (newTag) {
+        const path = official ? "/admin/catalog/tags" : "/me/tags";
+        const existing = await api<Tag[]>(official ? "/catalog/tags" : path);
+        const matching = existing.find(
+          (tag) =>
+            tag.name.toLocaleLowerCase("pt-BR") ===
+            newTag.toLocaleLowerCase("pt-BR"),
+        );
+        const tag =
+          matching || (await api<Tag>(path, "POST", { name: newTag }));
+        tagIds = [...new Set([...tagIds, tag.id])];
+        setSelectedTags(tagIds);
+      }
+      const saved = await api(
+        `${official ? "/admin/catalog/links" : "/me/links"}${link ? `/${link.id}` : ""}`,
+        link ? "PATCH" : "POST",
+        {
+          title: form.get("title"),
+          description: form.get("description"),
+          url: form.get("url"),
+          icon,
+          style: {
+            background: form.get("background"),
+            ...readCardAppearance(form),
+          },
+          sectionId: official ? section || undefined : undefined,
+          dashboardSectionId: official ? undefined : section || undefined,
+          addToDashboard: !official && !link,
+          featured,
+          seedOnboarding: seed,
+          responsibleMembershipId:
+            official && responsible !== "current" ? responsible : undefined,
+          version: link?.version,
+          tagIds,
+        },
+      );
+      await refreshData();
+      toast.success(link ? "Link atualizado." : "Link adicionado.");
+      if (saved.duplicate) toast("Já existe outro link com este endereço.");
+      onClose();
+    } catch (error) {
+      setError(error as ApiError);
+    } finally {
+      setPending(false);
+    }
+  }
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        if (!value) onClose();
+      }}
+    >
+      <DialogContent className="max-h-[90svh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>
+            {link
+              ? "Editar link"
+              : official
+                ? "Adicionar link oficial"
+                : "Um novo atalho para você"}
+          </DialogTitle>
+          <DialogDescription>
+            {official
+              ? "As alterações ficam disponíveis para toda a empresa."
+              : "Este link é pessoal. Só você pode ver e organizar."}
+          </DialogDescription>
+        </DialogHeader>
+        <form id="link-form" onSubmit={save}>
+          <FieldGroup>
+            <TextField
+              field="title"
+              label="Nome do link"
+              placeholder="Ex.: Minha documentação"
+              defaultValue={link?.title}
+              required
+              maxLength={100}
+              error={error?.fieldErrors?.title}
+            />
+            <TextField
+              field="url"
+              label="Endereço"
+              placeholder="https://"
+              defaultValue={link?.url}
+              required
+              maxLength={2048}
+              error={error?.fieldErrors?.url}
+              description="Use o endereço completo, sem senhas ou tokens."
+            />
+            <Field>
+              <FieldLabel htmlFor="description">Descrição</FieldLabel>
+              <Textarea
+                id="description"
+                name="description"
+                defaultValue={link?.description}
+                maxLength={300}
+                placeholder="O que você encontra neste link?"
+              />
+            </Field>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <IconPicker value={icon} onChange={setIcon} official={official} />
+              <TextField
+                field="background"
+                label="Cor do cartão"
+                type="color"
+                defaultValue={link?.style.background || "#e6f3df"}
+              />
+            </div>
+            <CardAppearanceFields style={link?.style} />
+            {sections.length > 0 && (
+              <Choice
+                label={official ? "Grupo da empresa" : "Grupo no meu painel"}
+                value={section}
+                options={sections
+                  .filter((s) => !s.archivedAt)
+                  .map((s) => ({ value: s.id, label: s.name }))}
+                onChange={setSection}
+              />
+            )}{" "}
+            {official && (
+              <>
+                <Choice
+                  label="Responsável pelo link"
+                  value={responsible}
+                  onChange={setResponsible}
+                  options={[
+                    {
+                      value: "current",
+                      label: "Manter responsável ou atribuir a mim",
+                    },
+                    ...(responsibles.data || []).map((member) => ({
+                      value: member.id,
+                      label: member.user.displayName,
+                    })),
+                  ]}
+                />
+                <Field orientation="horizontal">
+                  <Switch
+                    id="featured"
+                    checked={featured}
+                    onCheckedChange={setFeatured}
+                  />
+                  <FieldLabel htmlFor="featured">
+                    Destacar no catálogo
+                  </FieldLabel>
+                </Field>
+                <Field orientation="horizontal">
+                  <Switch id="seed" checked={seed} onCheckedChange={setSeed} />
+                  <FieldLabel htmlFor="seed">
+                    Adicionar ao painel de novos colaboradores
+                  </FieldLabel>
+                </Field>
+              </>
+            )}
+            <LinkTags
+              official={official}
+              value={selectedTags}
+              onChange={setSelectedTags}
+            />
+            {error && <Failure error={error} />}
+          </FieldGroup>
+        </form>
+        <DialogFooter>
+          <Button
+            variant="outline"
+            type="button"
+            onClick={onClose}
+            disabled={pending}
+          >
+            Cancelar
+          </Button>
+          <Button form="link-form" type="submit" disabled={pending}>
+            {pending ? (
+              <Busy>Salvando</Busy>
+            ) : link ? (
+              "Salvar alterações"
+            ) : (
+              "Adicionar link"
+            )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
