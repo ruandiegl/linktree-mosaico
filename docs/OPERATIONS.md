@@ -2,13 +2,13 @@
 
 ## Ambientes e publicação
 
-Use bancos, buckets, chaves e contas separados em desenvolvimento, homologação e produção. Este projeto não possui remoto Git, projeto Vercel ou ambiente de produção configurados. O ambiente de apresentação autorizado no Railway está documentado em [Railway](RAILWAY.md); ele não promove a branch para Production. Nenhum push, PR ou merge foi executado.
+Use bancos, buckets, chaves e contas separados em desenvolvimento, homologação e produção. O remoto é `https://github.com/ruandiegl/linktree-mosaico.git`; a implementação está na branch `feat/centralizador-links`, vinculada aos serviços web/worker de apresentação do Railway. A `main` contém apenas o commit inicial vazio enquanto a implementação aguarda PR e revisão independente. O ambiente está documentado em [Railway](RAILWAY.md); ele não promove a branch para Production. Nenhum merge foi executado e não há projeto Vercel configurado.
 
 O runtime possui uma API Express e um worker contínuo. O frontend pode ser servido pela API a partir de `dist/web` ou por um proxy de mesma origem. Uma hospedagem apenas estática não executa esses serviços. A configuração final da Vercel depende dessa decisão e não foi presumida nem alterada.
 
 O `Dockerfile` possui alvos separados para runtime e ferramentas. O Compose local executa PostgreSQL, migração, API com frontend compilado e worker; o build Linux e a transferência dos dados locais foram executados. A API aguarda banco saudável e migração bem-sucedida; o worker aguarda a API saudável. Consulte [Operação Docker](DOCKER.md) e [evidências do plano 004](DOCKER-004.md). Não expor PostgreSQL ou o diretório de assets publicamente. O Compose local usa `NODE_ENV=development` e prévias de email; não é uma configuração de produção.
 
-O workflow em `.github/workflows/checks.yml` executa instalação, geração Prisma, lint, tipos, testes e build em Windows. Só passará a executar remotamente depois de um repositório e PR autorizados. Configurar proteção de `main`, revisão independente e checks obrigatórios requer autorização específica; nenhuma configuração remota foi aplicada.
+O workflow em `.github/workflows/checks.yml` executa instalação, geração Prisma, lint, tipos, testes com PostgreSQL 17 em Docker e build em Ubuntu. A primeira execução remota em Windows parou ao iniciar o PostgreSQL nativo; o CI usa agora o mesmo ambiente Linux/Compose validado para os containers. Configurar proteção de `main`, revisão independente e checks obrigatórios requer autorização específica.
 
 ## Publicação dos links e imagens
 
