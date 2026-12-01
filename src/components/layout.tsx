@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
-  Link2,
+  House,
   Users,
   Settings,
   ClipboardList,
@@ -47,7 +47,7 @@ function CloseMobileNavigationOnRoute() {
 export function Shell({ profile }: { profile: Profile }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const basic = [{ path: "/", label: "Página de links", icon: Link2 }];
+  const basic = [{ path: "/", label: "Página inicial", icon: House }];
   const admin = [
     { path: "/admin/pagina-publica", label: "Página pública", icon: Globe },
     { path: "/admin/catalogo", label: "Catálogo", icon: ClipboardList },
@@ -113,6 +113,7 @@ export function Shell({ profile }: { profile: Profile }) {
               {menu(
                 profile.context === "PLATFORM"
                   ? [
+                      ...basic,
                       {
                         path: "/gestao",
                         label: "Contas e credenciais",

@@ -812,9 +812,9 @@ function SpaceCard({
           aria-hidden={!editor}
         >
           <Button
-            variant="utility"
-            size="icon-lg"
-            className="space-remove"
+            variant="destructive"
+            size="icon-sm"
+            className="space-remove rounded-full"
             aria-label={`Remover ${itemTitle(item)}`}
             disabled={pending}
             onClick={() => onAction("remove")}

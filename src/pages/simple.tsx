@@ -14,6 +14,7 @@ import {
   LogOut,
   LifeBuoy,
   Globe,
+  House,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -221,6 +222,16 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
                     </SheetDescription>
                   </SheetHeader>
                   <nav aria-label="Menu principal">
+                    <SheetClose asChild>
+                      <Link
+                        to="/"
+                        aria-current={pathname === "/" ? "page" : undefined}
+                        onClick={() => setEditing(false)}
+                      >
+                        <House />
+                        Página inicial
+                      </Link>
+                    </SheetClose>
                     <SheetClose asChild>
                       <Link to="/ajuda-acesso">
                         <LifeBuoy />
