@@ -22,7 +22,15 @@
     "worker": "tsx server/worker.ts",
     "backup": "tsx scripts/backup.ts",
     "bootstrap": "tsx scripts/bootstrap.ts",
-    "docs:api": "tsx scripts/openapi.ts"
+    "docs:api": "tsx scripts/openapi.ts",
+    "docker:prepare": "tsx scripts/docker-local.ts prepare",
+    "docker:build": "tsx scripts/docker-local.ts build",
+    "docker:up": "tsx scripts/docker-local.ts up",
+    "docker:down": "tsx scripts/docker-local.ts down",
+    "docker:status": "tsx scripts/docker-local.ts status",
+    "docker:test": "tsx scripts/docker-local.ts test",
+    "docker:data": "tsx scripts/docker-data.ts",
+    "docker:smoke": "tsx scripts/docker-smoke.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1181.0",

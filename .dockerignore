@@ -6,3 +6,9 @@ node_modules
 dist
 coverage
 test-results
+playwright-report
+Plans/referencias
+.agents
+.codex
+.aws
+*.log

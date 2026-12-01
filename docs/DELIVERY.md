@@ -1,6 +1,6 @@
 # Entregas locais
 
-A entrega vigente é a [página única com edição no lugar e GSAP — plano 003](UNIFIED-HOME-003.md), executada em 01/12/2026. Abaixo está o histórico das entregas anteriores.
+A entrega vigente é a [conteinerização do banco e da API — plano 004](DOCKER-004.md), executada em 01/12/2026. A interface continua sendo a [página única com edição no lugar e GSAP — plano 003](UNIFIED-HOME-003.md). Abaixo está o histórico das entregas anteriores.
 
 ## Plano 002 — edição do espaço Linktree
 

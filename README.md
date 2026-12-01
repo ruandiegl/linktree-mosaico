@@ -4,7 +4,22 @@ Centralizador privado de links da empresa, implementado a partir do [PRD 1.1](do
 
 React + TypeScript + Vite, componentes oficiais shadcn/ui com Radix, Tailwind CSS, TanStack Query, Express, Prisma e PostgreSQL. A página inicial segue o formato Linktree, com a assinatura original da Mosaico & Co., Work Sans local e a paleta laranja oficial.
 
-## Executar localmente
+## Executar com Docker
+
+Requer Docker Desktop com containers Linux, Docker Compose v2 e Node.js 22.12+ para os scripts auxiliares. Banco, API e worker executam em containers; a API também serve o frontend compilado.
+
+```powershell
+cd C:\Users\Rv22\Desktop\MosaicoLabs\linktree
+npm ci
+npm run docker:prepare
+npm run docker:build
+npm run docker:up
+npm run docker:status
+```
+
+Abra [http://localhost:5174](http://localhost:5174). A instalação local atual já foi transferida para Docker, preservando dados e chaves. O PostgreSQL fica apenas na rede interna; `docker:down` preserva os quatro volumes. A subida aplica migrações e **não executa seed**. Para instalação vazia, transferência, backup e recuperação, siga [Operação Docker](docs/DOCKER.md).
+
+## Desenvolvimento nativo
 
 Requer Node.js 22.12 ou superior e npm. Na primeira instalação, o npm baixa as dependências e o PostgreSQL nativo usado somente no desenvolvimento e nos testes.
 
@@ -22,7 +37,7 @@ As três contas demonstrativas e suas senhas aleatórias ficam em **`.local/aces
 
 Convites locais são gravados como prévias em `.local/mail/`. A credencial deve ser provisionada no painel técnico antes de aceitar o convite. Nenhum email real é enviado no modo local. O seed preserva dados existentes e se recusa a executar em produção.
 
-Para um PostgreSQL externo, configure `DATABASE_URL`, execute `npm run db:migrate` e, somente em desenvolvimento, `npm run db:seed`; depois use `npm run dev:external-db` e `npm run worker`. O Compose opcional oferece apenas PostgreSQL na porta 5434 e exige senha via ambiente; adapte `DATABASE_URL` explicitamente.
+Para um PostgreSQL externo, configure `DATABASE_URL`, execute `npm run db:migrate` e, somente em desenvolvimento, `npm run db:seed`; depois use `npm run dev:external-db` e `npm run worker`. O Compose executa a instalação Docker completa; o banco nativo continua separado. Pare o Docker com `npm run docker:down` antes de usar o Vite na mesma porta. Depois de novas gravações no Docker, o banco nativo antigo precisa ser reconciliado antes de um retorno.
 
 ## Usar e editar
 
@@ -61,6 +76,8 @@ npm run docs:api
 ## Documentação
 
 - [Operação, infraestrutura e recuperação](docs/OPERATIONS.md)
+- [Comandos e recuperação com Docker](docs/DOCKER.md)
+- [Validação da conteinerização — plano 004](docs/DOCKER-004.md)
 - [Estado de atendimento e validação do PRD](docs/DELIVERY.md)
 - [Direção visual e aplicação das skills](docs/DESIGN.md)
 - [Contrato OpenAPI 3.1](docs/openapi.json), regenerado por `npm run docs:api`

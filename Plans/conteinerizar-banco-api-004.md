@@ -2,7 +2,7 @@
 
 Índice: **004**. Data: **01/12/2026**. Base analisada: `0974f16`, branch `feat/centralizador-links`.
 
-Situação: **planejado; implementação pendente**. Este pedido autoriza criar o planejamento. Nenhum container, volume, banco, arquivo de ambiente ou credencial será alterado nesta etapa.
+Situação: **implementado localmente em 01/12/2026**, após autorização para execução. Banco e arquivos foram transferidos e verificados; operação em [docs/DOCKER.md](../docs/DOCKER.md), evidências e limites em [docs/DOCKER-004.md](../docs/DOCKER-004.md). A validação autenticada no BrowserOS neo aguarda a conexão MCP; a revisão independente também permanece pendente. As seções abaixo preservam o desenho aprovado e o estado encontrado antes da implementação.
 
 ## Objetivo e escopo
 
@@ -124,19 +124,21 @@ A primeira transferência de dados usa a sequência controlada da seção anteri
 
 ## Critérios de aceite
 
-Todos os itens estão **pendentes de implementação e validação**.
+Estado após a implementação. Os checks realizados e as limitações estão detalhados no documento de entrega.
 
-- [ ] Docker Compose sobe banco, job de migração, API e worker com a sequência prevista, sem iniciar outro PostgreSQL dentro da API.
-- [ ] API atende a página e `/api/v1` pela mesma origem em `http://localhost:5174`; o banco não fica exposto na rede do host por padrão.
-- [ ] Migração com falha bloqueia a subida da aplicação; execuções seguintes não duplicam dados nem aplicam seed automaticamente.
+- [x] Docker Compose sobe banco, job de migração, API e worker com a sequência prevista, sem iniciar outro PostgreSQL dentro da API.
+- [x] API atende a página e `/api/v1` pela mesma origem em `http://localhost:5174`; o banco não fica exposto na rede do host por padrão.
+- [x] Migração com falha bloqueia a subida da aplicação; execuções seguintes não duplicam dados nem aplicam seed automaticamente.
 - [ ] Login, refresh, logout e CSRF funcionam no navegador mantendo as regras de autenticação existentes.
-- [ ] Dados atuais, incluindo a categoria Geral unificada, usuários, favoritos, ordem, aparência e assets, permanecem corretos após a transferência.
-- [ ] Recriar os containers e parar/subir a composição preserva dados e arquivos, sem regenerar chaves sobre o banco restaurado.
-- [ ] Incluir/editar/favoritar/reordenar links e enviar/ler um asset funciona no ambiente Docker. Convite de teste é processado em prévia, sem SMTP real.
-- [ ] Serviço consegue operar após reiniciar o banco; healthchecks e logs indicam falhas sem divulgar segredos.
-- [ ] Existem procedimentos reproduzíveis de backup, restauração, parada e retorno; a cópia original permanece preservada.
-- [ ] Não há credenciais, dump, `.env.docker.local`, assets privados ou arquivos nativos do PostgreSQL no Git ou nas camadas da imagem.
-- [ ] Testes, lint, tipos, build e build real da imagem foram executados e registrados. Verificações indisponíveis aparecem explicitamente como pendentes.
+- [x] Dados atuais, incluindo a categoria Geral unificada, usuários, favoritos, ordem, aparência e assets, permanecem corretos após a transferência.
+- [x] Recriar os containers e parar/subir a composição preserva dados e arquivos, sem regenerar chaves sobre o banco restaurado.
+- [x] Incluir/editar/favoritar/reordenar links e enviar/ler um asset funciona no ambiente Docker. Convite de teste é processado em prévia, sem SMTP real.
+- [x] Serviço consegue operar após reiniciar o banco; healthchecks e logs indicam falhas sem divulgar segredos.
+- [x] Existem procedimentos reproduzíveis de backup, restauração, parada e retorno; a cópia original permanece preservada.
+- [x] Não há credenciais, dump, `.env.docker.local`, assets privados ou arquivos nativos do PostgreSQL no Git ou nas camadas da imagem.
+- [x] Testes, lint, tipos, build e build real da imagem foram executados e registrados. Verificações indisponíveis aparecem explicitamente como pendentes.
+
+O item de login/refresh/logout/CSRF passou pela fronteira HTTP da instalação ativa, mantendo Secure e validação de origem. A marcação permanece pendente porque a jornada autenticada no Neo ainda não foi executada.
 
 ## Estratégia de verificação
 

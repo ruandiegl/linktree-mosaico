@@ -6,7 +6,7 @@ Use bancos, buckets, chaves e contas separados em desenvolvimento, homologação
 
 O runtime possui uma API Express e um worker contínuo. O frontend pode ser servido pela API a partir de `dist/web` ou por um proxy de mesma origem. Uma hospedagem apenas estática não executa esses serviços. A configuração final da Vercel depende dessa decisão e não foi presumida nem alterada.
 
-O `Dockerfile` prepara o frontend e a API; use o mesmo artefato para a API (`npm start`) e para o worker (`node dist/server/worker.js`). Migrações devem ser um job separado antes da promoção. O arquivo foi preparado, mas o build da imagem não foi executado porque o daemon Docker local estava indisponível. Não expor PostgreSQL ou o diretório de assets publicamente.
+O `Dockerfile` possui alvos separados para runtime e ferramentas. O Compose local executa PostgreSQL, migração, API com frontend compilado e worker; o build Linux e a transferência dos dados locais foram executados. A API aguarda banco saudável e migração bem-sucedida; o worker aguarda a API saudável. Consulte [Operação Docker](DOCKER.md) e [evidências do plano 004](DOCKER-004.md). Não expor PostgreSQL ou o diretório de assets publicamente. O Compose local usa `NODE_ENV=development` e prévias de email; não é uma configuração de produção.
 
 O workflow em `.github/workflows/checks.yml` executa instalação, geração Prisma, lint, tipos, testes e build em Windows. Só passará a executar remotamente depois de um repositório e PR autorizados. Configurar proteção de `main`, revisão independente e checks obrigatórios requer autorização específica; nenhuma configuração remota foi aplicada.
 
