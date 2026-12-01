@@ -16,6 +16,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { SavedLinkPicker } from "@/components/saved-link-picker";
 import { api, ApiError } from "@/lib/api";
 import { buttonForeground } from "@/lib/contrast";
+import { LinkColorPicker } from "@/components/link-color-picker";
 import type { Dashboard, Item } from "@/lib/types";
 
 export function SpaceLinkDialog({
@@ -180,16 +181,8 @@ export function SpaceLinkDialog({
                 }))}
               />
             )}
-            <div className="grid grid-cols-[1fr_100px] items-start gap-4">
-              <IconPicker value={icon} onChange={setIcon} allowUpload={false} />
-              <TextField
-                field="space-color"
-                label="Cor da caixa"
-                type="color"
-                value={color}
-                onChange={(event) => setColor(event.target.value)}
-              />
-            </div>
+            <IconPicker value={icon} onChange={setIcon} allowUpload={false} />
+            <LinkColorPicker value={color} onChange={setColor} />
             {error && <Failure error={error} />}
           </FieldGroup>
         </form>

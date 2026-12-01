@@ -18,6 +18,8 @@ const toggleVariants = cva(
         lg: "h-9 min-w-9 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
         "icon-picker":
           "h-16 min-w-0 flex-col gap-1 px-1 text-[11px] whitespace-normal [&_svg]:size-5",
+        "color-picker":
+          "h-auto min-h-16 min-w-0 justify-start gap-2 px-3 py-3 text-left text-xs whitespace-normal",
       },
     },
     defaultVariants: {

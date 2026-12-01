@@ -28,6 +28,18 @@ Conferidos requisitos do plano 005 e pedido de substituir o CRM pelo padrão da 
 - Temas claro e escuro conferidos; modo original Sistema restaurado. Na tela Pessoas: coluna de 600 px em viewport de 1680 px, sem overflow horizontal, zero tabelas e zero sidebars. Não houve mudança nas senhas existentes durante este ensaio.
 - Aparelho móvel, leitor de tela e ensaio dinâmico de concorrência não realizados. CSS mantém a coluna fluida, quebra de textos e controles de toque. Deploy e checks remotos serão registrados no PR #1.
 
+## Paleta dos links — 01/12/2026
+
+Criação e edição, tanto no espaço pessoal quanto no catálogo/página pública, compartilham LinkColorPicker. As opções rápidas são as três cores com HEX confirmado na seção 5.3 da identidade fornecida: Laranja principal `#F25017`, Laranja de apoio `#FB8627` e Branco `#FFFFFF`. Amarelo e preto/grafite não recebem HEX institucional inventado.
+
+Cor personalizada permite seletor nativo ou entrada `#RRGGBB`; valores incompletos/inválidos impedem o envio do formulário. Cores próprias já salvas abrem nesse modo e não são substituídas por um preset. Ao alternar entre presets e a opção personalizada, a última cor própria válida é preservada enquanto o diálogo fica aberto. Nomes, códigos, estado selecionado e marca de seleção acompanham as amostras; o uso não depende apenas da percepção de cores.
+
+O texto recebe contraste automático quando a cor de fundo muda. No editor completo, o texto ainda pode ser ajustado manualmente; apenas alternar o modo sem mudar o fundo preserva essa escolha. Borda, formato e sombra continuam independentes. Nenhuma migração, mudança de permissão ou alteração dos links existentes no deploy.
+
+Validação local: lint, build/typecheck e 60 testes com PostgreSQL em Docker aprovados. No Neo, criados links temporários no espaço pessoal e no catálogo: cor própria `#245A73` e preset de apoio persistiram após recarregar, com texto contrastante. Alternar preset/personalizada recuperou a última cor própria; HEX incompleto bloqueou o envio. Reabertura de cor salva conferida. FormData do editor completo preservou fundo, texto, borda, formato e sombra. Teste visual em desktop; aparelho móvel e leitor de tela não ensaiados.
+
+Revisão Standards: componente novo e diff completo do incremento desde `a4ac663` conferidos; nenhum achado relevante novo. Revisão Spec: três cores confirmadas e opção própria atendidas nos dois formulários, sem regressão concreta identificada. São revisões automatizadas e não substituem aprovação humana independente. Checks e deploy remotos registrados no PR #1.
+
 ## Histórico — plano 003
 
 A implementação atual usa uma página única em `/`, com categorias para organizar os links oficiais e pessoais. Lápis e conta ficam no canto superior direito; aparência está no menu da conta. Ferramentas de edição aparecem no próprio lugar, com GSAP, e estrelas independentes permitem favoritar as faixas. Busca e filtros fazem parte da página principal. O tema pessoal passa a cobrir toda a página autenticada.

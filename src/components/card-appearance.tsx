@@ -1,7 +1,15 @@
 import { useState } from "react";
 import { TextField, Choice } from "@/components/common";
 import type { CardStyle } from "@/lib/types";
-export function CardAppearanceFields({ style = {} }: { style?: CardStyle }) {
+export function CardAppearanceFields({
+  style = {},
+  textColor,
+  onTextColorChange,
+}: {
+  style?: CardStyle;
+  textColor: string;
+  onTextColorChange: (color: string) => void;
+}) {
   const [radius, setRadius] = useState<string>(style.radius || "soft");
   const [shadow, setShadow] = useState<string>(style.shadow || "none");
   return (
@@ -10,7 +18,8 @@ export function CardAppearanceFields({ style = {} }: { style?: CardStyle }) {
         field="cardText"
         label="Texto do cartão"
         type="color"
-        defaultValue={style.color || "#111116"}
+        value={textColor}
+        onChange={(event) => onTextColorChange(event.target.value)}
       />
       <TextField
         field="cardBorder"

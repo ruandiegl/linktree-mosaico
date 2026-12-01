@@ -49,6 +49,27 @@
   margin: 0 0 34px;
   text-align: center;
 }
+.link-color-swatch {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+.link-color-option {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.link-color-code {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
 .management-brand {
   display: block;
   width: 180px;

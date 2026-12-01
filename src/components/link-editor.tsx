@@ -17,6 +17,8 @@ import { api, useApi, refreshData, ApiError } from "@/lib/api";
 import type { LinkRecord, Section, Tag } from "@/lib/types";
 import { LinkTags } from "@/components/link-tags";
 import { IconPicker } from "@/components/icon-picker";
+import { LinkColorPicker } from "@/components/link-color-picker";
+import { buttonForeground } from "@/lib/contrast";
 import {
   CardAppearanceFields,
   readCardAppearance,
@@ -38,6 +40,12 @@ export function LinkEditor({
   sections?: Section[];
 }) {
   const [icon, setIcon] = useState(link?.icon || "Globe");
+  const [background, setBackground] = useState(
+    link?.style.background || "#ffffff",
+  );
+  const [textColor, setTextColor] = useState(
+    link?.style.color || buttonForeground(background),
+  );
   const [section, setSection] = useState(
     link?.sectionId ||
       sections.find((s) => s.isDefault)?.id ||
@@ -181,16 +189,22 @@ export function LinkEditor({
                 placeholder="O que você encontra neste link?"
               />
             </Field>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <IconPicker value={icon} onChange={setIcon} official={official} />
-              <TextField
-                field="background"
-                label="Cor do cartão"
-                type="color"
-                defaultValue={link?.style.background || "#ffffff"}
-              />
-            </div>
-            <CardAppearanceFields style={link?.style} />
+            <IconPicker value={icon} onChange={setIcon} official={official} />
+            <LinkColorPicker
+              name="background"
+              label="Cor da caixa"
+              value={background}
+              onChange={(color) => {
+                setBackground(color);
+                if (color.toLowerCase() !== background.toLowerCase())
+                  setTextColor(buttonForeground(color));
+              }}
+            />
+            <CardAppearanceFields
+              style={link?.style}
+              textColor={textColor}
+              onTextColorChange={setTextColor}
+            />
             {sections.length > 0 && (
               <Choice
                 label={official ? "Grupo da empresa" : "Grupo no meu painel"}
