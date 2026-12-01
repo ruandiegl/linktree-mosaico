@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Choice, TextField, Failure, Busy } from "@/components/common";
 import { api, refreshData } from "@/lib/api";
@@ -82,7 +83,7 @@ export function CorporateAppearance({
                 label="Destaque"
                 field="corporate-accent"
                 type="color"
-                value={theme.accent || "#245943"}
+                value={theme.accent || "#f25017"}
                 onChange={(event) =>
                   setTheme({ ...theme, accent: event.target.value })
                 }
@@ -91,7 +92,7 @@ export function CorporateAppearance({
                 label="Fundo claro"
                 field="corporate-background"
                 type="color"
-                value={theme.background || "#f5f8f6"}
+                value={theme.background || "#fafafa"}
                 onChange={(event) =>
                   setTheme({ ...theme, background: event.target.value })
                 }
@@ -100,7 +101,7 @@ export function CorporateAppearance({
                 label="Texto claro"
                 field="corporate-text"
                 type="color"
-                value={theme.text || "#183c30"}
+                value={theme.text || "#111116"}
                 onChange={(event) =>
                   setTheme({ ...theme, text: event.target.value })
                 }
@@ -109,7 +110,7 @@ export function CorporateAppearance({
                 label="Fundo escuro"
                 field="corporate-dark-background"
                 type="color"
-                value={theme.dark?.background || "#14251e"}
+                value={theme.dark?.background || "#111116"}
                 onChange={(event) =>
                   setTheme({
                     ...theme,
@@ -121,7 +122,7 @@ export function CorporateAppearance({
                 label="Texto escuro"
                 field="corporate-dark-text"
                 type="color"
-                value={theme.dark?.text || "#edf5ef"}
+                value={theme.dark?.text || "#ffffff"}
                 onChange={(event) =>
                   setTheme({
                     ...theme,
@@ -134,7 +135,7 @@ export function CorporateAppearance({
               label="Fonte da empresa"
               value={theme.font || "humanist"}
               options={[
-                { value: "humanist", label: "Manrope" },
+                { value: "humanist", label: "Work Sans" },
                 { value: "system", label: "Fonte do dispositivo" },
                 { value: "serif", label: "Serifada" },
               ]}
@@ -186,6 +187,18 @@ export function CorporateAppearance({
                   void upload(event.target.files?.[0], "CORPORATE_LOGO")
                 }
               />
+              <Field orientation="horizontal">
+                <Switch
+                  id="logo-public"
+                  checked={!!theme.logoPublic}
+                  onCheckedChange={(logoPublic) =>
+                    setTheme({ ...theme, logoPublic })
+                  }
+                />
+                <FieldLabel htmlFor="logo-public">
+                  Permitir este logo na página pública
+                </FieldLabel>
+              </Field>
               {theme.logoAssetId && (
                 <img
                   src={`/api/v1/assets/${theme.logoAssetId}`}
@@ -212,8 +225,8 @@ export function CorporateAppearance({
             <Card
               style={
                 {
-                  "--card": theme.background || "#f5f8f6",
-                  "--card-foreground": theme.text || "#183c30",
+                  "--card": theme.background || "#fafafa",
+                  "--card-foreground": theme.text || "#111116",
                 } as React.CSSProperties
               }
             >

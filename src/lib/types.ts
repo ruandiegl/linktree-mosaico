@@ -13,6 +13,7 @@ export type Theme = Palette & {
   radius?: "soft" | "square" | "round";
   backgroundAssetId?: string | null;
   logoAssetId?: string | null;
+  logoPublic?: boolean;
   backgroundKind?: "solid" | "gradient" | "image";
   gradient?: "forest" | "ocean" | "iris";
   baseSize?: "small" | "medium" | "large";
@@ -59,6 +60,8 @@ export type LinkRecord = {
   style: CardStyle;
   sectionId?: string;
   featured?: boolean;
+  visibility?: "PRIVATE" | "PUBLIC";
+  showOnHomepage?: boolean;
   seedOnboarding?: boolean;
   version: number;
   responsibleMembershipId?: string;

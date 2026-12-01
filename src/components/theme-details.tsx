@@ -25,14 +25,14 @@ export function ThemeDetails({
         field="themeBorder"
         label="Cor das bordas"
         type="color"
-        value={palette.border || (dark ? "#3c5547" : "#dce4df")}
+        value={palette.border || (dark ? "#32323e" : "#dcdce2")}
         onChange={(event) => set({ border: event.target.value })}
       />
       <TextField
         field="themeFocus"
         label="Cor do foco do teclado"
         type="color"
-        value={palette.focus || (dark ? "#b9dcb0" : "#277254")}
+        value={palette.focus || (dark ? "#fb8627" : "#bf3909")}
         onChange={(event) => set({ focus: event.target.value })}
       />
       <Choice

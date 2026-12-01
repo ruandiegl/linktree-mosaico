@@ -1,3 +1,5 @@
+> Atualização de execução em 30/11/2026: a apresentação e a navegação deste PRD foram substituídas pelo [plano 001](../Plans/simplificar-linktree-001.md), por orientação posterior do usuário. A página institucional admite visitantes e expõe somente links explicitamente publicados; o catálogo existente continua privado por padrão. O texto original abaixo foi preservado como referência.
+
 # PRD do Centralizador de Links da Empresa
 
 Versão 1.1 · 30 de novembro de 2026 · Proposta para desenvolvimento

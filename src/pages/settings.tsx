@@ -39,6 +39,11 @@ import {
 import { CookiePreferencesButton } from "@/components/cookies";
 import { ThemeDetails } from "@/components/theme-details";
 import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from "@/components/ui/collapsible";
+import {
   Busy,
   Failure,
   Loading,
@@ -79,7 +84,7 @@ function AppearanceForm({ panel }: { panel: Dashboard }) {
     );
   }
   const presets = [
-    { name: "Floresta", accent: "#245943", background: "#f5f8f6" },
+    { name: "Mosaico", accent: "#f25017", background: "#fafafa" },
     { name: "Oceano", accent: "#245a7a", background: "#f2f7fa" },
     { name: "Íris", accent: "#624781", background: "#f7f4fa" },
     { name: "Argila", accent: "#8b463d", background: "#fbf6f2" },
@@ -146,11 +151,6 @@ function AppearanceForm({ panel }: { panel: Dashboard }) {
             </CardHeader>
             <CardContent>
               <FieldGroup>
-                <ThemeDetails
-                  theme={theme}
-                  onChange={setTheme}
-                  dark={editingDark}
-                />
                 <Field>
                   <FieldLabel>Modo de exibição</FieldLabel>
                   <ToggleGroup
@@ -186,10 +186,10 @@ function AppearanceForm({ panel }: { panel: Dashboard }) {
                         setPalette({
                           accent: preset.accent,
                           background: editingDark
-                            ? "#14251e"
+                            ? "#111116"
                             : preset.background,
-                          surface: editingDark ? "#20372b" : "#ffffff",
-                          text: editingDark ? "#edf5ef" : "#183c30",
+                          surface: editingDark ? "#1b1b23" : "#ffffff",
+                          text: editingDark ? "#ffffff" : "#111116",
                         });
                     }}
                     aria-label="Paleta do painel"
@@ -206,123 +206,147 @@ function AppearanceForm({ panel }: { panel: Dashboard }) {
                     ))}
                   </ToggleGroup>
                 </Field>
-                <div className="grid grid-cols-2 gap-5">
-                  <TextField
-                    field="background"
-                    label="Fundo"
-                    type="color"
-                    value={
-                      palette.background ||
-                      (editingDark ? "#14251e" : "#f5f8f6")
-                    }
-                    onChange={(event) =>
-                      setPalette({ background: event.target.value })
-                    }
-                  />
-                  <TextField
-                    field="text"
-                    label="Texto"
-                    type="color"
-                    value={
-                      palette.text || (editingDark ? "#edf5ef" : "#183c30")
-                    }
-                    onChange={(event) =>
-                      setPalette({ text: event.target.value })
-                    }
-                  />
-                </div>
-                <Choice
-                  label="Tipo de fundo"
-                  value={theme.backgroundKind || "solid"}
-                  options={[
-                    { value: "solid", label: "Cor sólida" },
-                    { value: "gradient", label: "Gradiente" },
-                    { value: "image", label: "Imagem" },
-                  ]}
-                  onChange={(backgroundKind) =>
-                    setTheme({
-                      ...theme,
-                      backgroundKind: backgroundKind as Theme["backgroundKind"],
-                    })
-                  }
-                />
-                {theme.backgroundKind === "gradient" && (
-                  <Choice
-                    label="Gradiente"
-                    value={theme.gradient || "forest"}
-                    options={[
-                      { value: "forest", label: "Floresta" },
-                      { value: "ocean", label: "Oceano" },
-                      { value: "iris", label: "Íris" },
-                    ]}
-                    onChange={(gradient) =>
-                      setTheme({
-                        ...theme,
-                        gradient: gradient as Theme["gradient"],
-                      })
-                    }
-                  />
-                )}
-                <Choice
-                  label="Tipografia"
-                  value={theme.font || "humanist"}
-                  options={[
-                    { value: "humanist", label: "Manrope, acolhedora" },
-                    { value: "system", label: "Fonte do dispositivo" },
-                    { value: "serif", label: "Serifada, editorial" },
-                  ]}
-                  onChange={(font) =>
-                    setTheme({ ...theme, font: font as Theme["font"] })
-                  }
-                />
-                <Choice
-                  label="Formato dos cartões"
-                  value={theme.radius || "soft"}
-                  options={[
-                    { value: "soft", label: "Cantos suaves" },
-                    { value: "square", label: "Cantos discretos" },
-                    { value: "round", label: "Cantos arredondados" },
-                  ]}
-                  onChange={(radius) =>
-                    setTheme({ ...theme, radius: radius as Theme["radius"] })
-                  }
-                />
-                <Choice
-                  label="Espaçamento"
-                  value={density}
-                  options={[
-                    { value: "comfortable", label: "Confortável" },
-                    { value: "compact", label: "Compacto" },
-                  ]}
-                  onChange={(value) =>
-                    setDensity(value as Dashboard["density"])
-                  }
-                />
-                <Field>
-                  <FieldLabel htmlFor="background-file">
-                    Imagem de fundo
-                  </FieldLabel>
-                  <Input
-                    id="background-file"
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={(event) => void upload(event.target.files?.[0])}
-                  />
-                  <FieldDescription>
-                    PNG, JPEG ou WebP. Até 5 MB. A imagem permanece privada.
-                  </FieldDescription>
-                  {theme.backgroundAssetId && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={() =>
-                        setTheme({ ...theme, backgroundAssetId: null })
-                      }
-                    >
-                      Remover imagem da aparência
+                <Collapsible>
+                  <CollapsibleTrigger asChild>
+                    <Button type="button" variant="outline">
+                      Mais opções de aparência
                     </Button>
-                  )}
-                </Field>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="pt-5">
+                    <FieldGroup>
+                      <ThemeDetails
+                        theme={theme}
+                        onChange={setTheme}
+                        dark={editingDark}
+                      />
+                      <div className="grid grid-cols-2 gap-5">
+                        <TextField
+                          field="background"
+                          label="Fundo"
+                          type="color"
+                          value={
+                            palette.background ||
+                            (editingDark ? "#111116" : "#fafafa")
+                          }
+                          onChange={(event) =>
+                            setPalette({ background: event.target.value })
+                          }
+                        />
+                        <TextField
+                          field="text"
+                          label="Texto"
+                          type="color"
+                          value={
+                            palette.text ||
+                            (editingDark ? "#ffffff" : "#111116")
+                          }
+                          onChange={(event) =>
+                            setPalette({ text: event.target.value })
+                          }
+                        />
+                      </div>
+                      <Choice
+                        label="Tipo de fundo"
+                        value={theme.backgroundKind || "solid"}
+                        options={[
+                          { value: "solid", label: "Cor sólida" },
+                          { value: "gradient", label: "Gradiente" },
+                          { value: "image", label: "Imagem" },
+                        ]}
+                        onChange={(backgroundKind) =>
+                          setTheme({
+                            ...theme,
+                            backgroundKind:
+                              backgroundKind as Theme["backgroundKind"],
+                          })
+                        }
+                      />
+                      {theme.backgroundKind === "gradient" && (
+                        <Choice
+                          label="Gradiente"
+                          value={theme.gradient || "forest"}
+                          options={[
+                            { value: "forest", label: "Floresta" },
+                            { value: "ocean", label: "Oceano" },
+                            { value: "iris", label: "Íris" },
+                          ]}
+                          onChange={(gradient) =>
+                            setTheme({
+                              ...theme,
+                              gradient: gradient as Theme["gradient"],
+                            })
+                          }
+                        />
+                      )}
+                      <Choice
+                        label="Tipografia"
+                        value={theme.font || "humanist"}
+                        options={[
+                          { value: "humanist", label: "Work Sans, acolhedora" },
+                          { value: "system", label: "Fonte do dispositivo" },
+                          { value: "serif", label: "Serifada, editorial" },
+                        ]}
+                        onChange={(font) =>
+                          setTheme({ ...theme, font: font as Theme["font"] })
+                        }
+                      />
+                      <Choice
+                        label="Formato dos cartões"
+                        value={theme.radius || "soft"}
+                        options={[
+                          { value: "soft", label: "Cantos suaves" },
+                          { value: "square", label: "Cantos discretos" },
+                          { value: "round", label: "Cantos arredondados" },
+                        ]}
+                        onChange={(radius) =>
+                          setTheme({
+                            ...theme,
+                            radius: radius as Theme["radius"],
+                          })
+                        }
+                      />
+                      <Choice
+                        label="Espaçamento"
+                        value={density}
+                        options={[
+                          { value: "comfortable", label: "Confortável" },
+                          { value: "compact", label: "Compacto" },
+                        ]}
+                        onChange={(value) =>
+                          setDensity(value as Dashboard["density"])
+                        }
+                      />
+                      <Field>
+                        <FieldLabel htmlFor="background-file">
+                          Imagem de fundo
+                        </FieldLabel>
+                        <Input
+                          id="background-file"
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          onChange={(event) =>
+                            void upload(event.target.files?.[0])
+                          }
+                        />
+                        <FieldDescription>
+                          PNG, JPEG ou WebP. Até 5 MB. A imagem permanece
+                          privada.
+                        </FieldDescription>
+                        {theme.backgroundAssetId && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() =>
+                              setTheme({ ...theme, backgroundAssetId: null })
+                            }
+                          >
+                            Remover imagem da aparência
+                          </Button>
+                        )}
+                      </Field>
+                    </FieldGroup>
+                  </CollapsibleContent>
+                </Collapsible>
                 {error && <Failure error={error} />}
               </FieldGroup>
             </CardContent>
@@ -364,11 +388,11 @@ function AppearanceForm({ panel }: { panel: Dashboard }) {
             style={
               {
                 background:
-                  palette.background || (editingDark ? "#14251e" : "#f5f8f6"),
-                color: palette.text || (editingDark ? "#edf5ef" : "#183c30"),
+                  palette.background || (editingDark ? "#111116" : "#fafafa"),
+                color: palette.text || (editingDark ? "#ffffff" : "#111116"),
                 ...(theme.backgroundKind === "image" && theme.backgroundAssetId
                   ? {
-                      backgroundImage: `linear-gradient(#f5f8f6dd,#f5f8f6dd),url(/api/v1/assets/${theme.backgroundAssetId})`,
+                      backgroundImage: `linear-gradient(#fafafadd,#fafafadd),url(/api/v1/assets/${theme.backgroundAssetId})`,
                       backgroundSize: "cover",
                     }
                   : theme.backgroundKind === "gradient"
@@ -387,11 +411,11 @@ function AppearanceForm({ panel }: { panel: Dashboard }) {
             <Card
               style={
                 {
-                  "--primary": palette.accent || "#245943",
+                  "--primary": palette.accent || "#f25017",
                   "--card":
-                    palette.surface || (editingDark ? "#20372b" : "#ffffff"),
+                    palette.surface || (editingDark ? "#1b1b23" : "#ffffff"),
                   "--card-foreground":
-                    palette.text || (editingDark ? "#edf5ef" : "#183c30"),
+                    palette.text || (editingDark ? "#ffffff" : "#111116"),
                 } as CSSProperties
               }
             >

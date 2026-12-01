@@ -2,7 +2,7 @@
 
 Centralizador privado de links da empresa, implementado a partir do [PRD 1.1](docs/PRD.md). Projeto independente dentro de `MosaicoLabs/linktree`; o repositório vizinho `Site-Mosaico` não faz parte desta alteração.
 
-React + TypeScript + Vite, componentes oficiais shadcn/ui com Radix, Tailwind CSS, TanStack Query, Express, Prisma e PostgreSQL. A direção visual usa Manrope local, navegação verde e cartões com origem e domínio visíveis.
+React + TypeScript + Vite, componentes oficiais shadcn/ui com Radix, Tailwind CSS, TanStack Query, Express, Prisma e PostgreSQL. A página inicial segue o formato Linktree, com a assinatura original da Mosaico & Co., Work Sans local e a paleta laranja oficial.
 
 ## Executar localmente
 
@@ -24,8 +24,16 @@ Convites locais são gravados como prévias em `.local/mail/`. A credencial deve
 
 Para um PostgreSQL externo, configure `DATABASE_URL`, execute `npm run db:migrate` e, somente em desenvolvimento, `npm run db:seed`; depois use `npm run dev:external-db` e `npm run worker`. O Compose opcional oferece apenas PostgreSQL na porta 5434 e exige senha via ambiente; adapte `DATABASE_URL` explicitamente.
 
+## Usar e editar
+
+A página inicial está em `/`. Entre pelo ícone de pessoa no topo direito. O menu oferece **Meu espaço**, **Editar meu espaço**, **Meus links** e os ajustes da conta. Administradores e editores encontram **Gerenciar links da empresa**; no editor de cada link, escolhem a visibilidade e **Mostrar na página inicial**. **Ordem oficial** permite reorganizar os links. Trocar os endereços simulados usa o mesmo formulário, sem alterações de código.
+
+Os programadores usam `/gestao/entrar`; o console fica separado da experiência comum. Os links simulados são criados uma vez no desenvolvimento e nunca em produção. Alterações posteriores são preservadas.
+
 ## Funcionalidades
 
+- Página institucional sem login, com seleção explícita de links públicos e proteção dos links internos.
+- Login no ícone de conta, menu fechado por padrão e espaço pessoal em coluna única.
 - Login privado, sessões revogáveis, convites de uso único e contextos separados de empresa e programador.
 - Catálogo oficial com grupos, tags, busca, filtros, responsáveis, ordenação, arquivamento e restauração.
 - Biblioteca pessoal, painel com referências, favoritos, grupos, arraste e alternativas por teclado.

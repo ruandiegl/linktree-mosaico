@@ -5,7 +5,7 @@
 | Índice     | 001                                                                                                                                   |
 | Data       | 30 de novembro de 2026                                                                                                                |
 | Projeto    | `MosaicoLabs/linktree`                                                                                                                |
-| Situação   | Planejamento; sem implementação nesta entrega.                                                                                        |
+| Situação   | Implementado localmente; validação em docs/DELIVERY.md.                                                                               |
 | Base       | Aplicação atual, commit `c704b1f`, e nova orientação do usuário.                                                                      |
 | Referência | [Imagem do Balta enviada pelo usuário](referencias/balta-linktree-001.png).                                                           |
 | Identidade | [Material da Mosaico & Co. fornecido pelo usuário](referencias/mosaico-identidade-001/README.md), incorporado ao plano em 30/11/2026. |
@@ -42,7 +42,7 @@ Esta orientação substitui as decisões de apresentação e navegação do PRD 
 - A consulta da sessão não bloqueia o carregamento dos links nem redireciona automaticamente o visitante.
 - O menu de edição não aparece antes da autenticação.
 
-**Premissa de planejamento:** a apresentação institucional pode ser consultada sem login. Isso não torna público o catálogo interno existente. Somente links explicitamente classificados para publicação podem ser exibidos a visitantes; a seleção dos links reais será preparada na implementação, sem publicar exemplos ou conteúdos internos automaticamente.
+**Premissa de planejamento:** a apresentação institucional pode ser consultada sem login. Isso não torna público o catálogo interno existente. Somente links explicitamente classificados para publicação podem ser exibidos a visitantes; a seleção dos links reais será preparada na implementação, sem publicar conteúdos internos automaticamente. Posteriormente, o usuário autorizou links simulados para avaliação local; eles usam example.com e podem ser editados pela interface.
 
 ### Pessoa autenticada
 
@@ -275,7 +275,7 @@ As fronteiras propostas para TDD são as interfaces HTTP da aplicação e as jor
 | Dispositivos               | Verificar 320, 375, 768, 1440 e 1920 px, sem rolagem horizontal e com textos legíveis.                                                  |
 | Acessibilidade             | Validar foco, Escape, rótulos, contraste e alternativas ao arraste, incluindo revisão com leitor de tela.                               |
 
-Na implementação, executar `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` e regenerar o contrato quando a API mudar. Verificar a interface pelo BrowserOS neo e registrar evidências de desktop/celular e dos fluxos principais. Esta entrega de planejamento não executa esses testes nem declara os novos critérios aprovados.
+Na implementação, executar `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` e regenerar o contrato quando a API mudar. Verificar a interface pelo BrowserOS neo e registrar evidências de desktop/celular e dos fluxos principais. Os resultados de execução estão em docs/DELIVERY.md; homologação com leitor de tela e revisão independente continuam pendentes.
 
 ## 11. Aplicação das skills
 
@@ -290,4 +290,4 @@ Este plano não inclui reescrever a autenticação, substituir a stack, criar ou
 
 Antes de publicar, definir a seleção e a ordem dos links reais, quais são públicos ou internos e os destinos sociais. A identidade e os arquivos da marca já foram fornecidos e estão referenciados neste plano. A descrição pode usar o texto institucional curto indicado acima; contatos e URLs não confirmados no material continuam pendentes. Isso não impede preparar a interface e os mecanismos de publicação em desenvolvimento.
 
-A próxima ação de desenvolvimento é executar este plano, começando pela página visual simples com a identidade oficial. Estas entregas produziram apenas o planejamento, seu índice, a referência de layout e os materiais de identidade necessários à implementação futura. A aplicação ainda não foi redesenhada.
+O plano foi executado localmente após autorização do usuário. Página inicial, login por ícone, menu fechado, espaço pessoal simples, publicação explícita, proteção dos assets e identidade oficial foram implementados. Nenhum dado pessoal foi reinicializado. Links reais e homologação de produção continuam como próximos passos; consulte docs/DELIVERY.md para evidências e limites.

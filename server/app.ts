@@ -14,6 +14,7 @@ import { catalog } from "./catalog.js";
 import { dashboard } from "./dashboard.js";
 import { administration } from "./administration.js";
 import { files } from "./files.js";
+import { home } from "./home.js";
 
 export const app = express();
 app.disable("x-powered-by");
@@ -111,7 +112,7 @@ api.use(
     },
   }),
 );
-api.use(identity, catalog, dashboard, administration, files);
+api.use(home, identity, catalog, dashboard, administration, files);
 app.use("/api/v1", api);
 app.use("/api", (_req, res) =>
   res

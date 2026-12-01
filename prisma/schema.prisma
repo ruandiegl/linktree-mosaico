@@ -123,6 +123,8 @@ model CatalogLink {
   style Json @default("{}")
   position Int @default(0)
   featured Boolean @default(false)
+  visibility String @default("PRIVATE")
+  showOnHomepage Boolean @default(false)
   seedOnboarding Boolean @default(false)
   archivedAt DateTime? @db.Timestamptz
   responsibleMembershipId String @db.Uuid
@@ -135,6 +137,7 @@ model CatalogLink {
   items DashboardItem[]
   tags LinkTag[]
   @@index([organizationId,archivedAt,sectionId,position])
+  @@index([organizationId,showOnHomepage,visibility,archivedAt,position], map: "CatalogLink_home_idx")
 }
 model PersonalLink {
   id String @id @default(uuid()) @db.Uuid

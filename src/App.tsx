@@ -2,10 +2,16 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { lazy, Suspense, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Blank, Loading } from "@/components/common";
-import { CookieNotice, CookiePolicy } from "@/components/cookies";
-import { Login, AccessHelp, Invite } from "@/pages/access";
-import { useApi } from "@/lib/api";
+import { Blank, Loading, Failure } from "@/components/common";
+import { CookiePolicy } from "@/components/cookies";
+import { AccessHelp, Invite } from "@/pages/access";
+import { LoginPage } from "@/components/login-form";
+import {
+  SimpleShell,
+  CompanyHome,
+  PersonalHome,
+  useSession,
+} from "@/pages/simple";
 import type { Profile } from "@/lib/types";
 
 const Shell = lazy(() =>
@@ -88,7 +94,7 @@ function Permission({
   return children;
 }
 export default function App() {
-  const profile = useApi<Profile>(["profile"], "/auth/me");
+  const profile = useSession();
   const location = useLocation();
   const logged = profile.data;
   const portal = (children: ReactNode, allowed?: string[]) =>
@@ -113,8 +119,11 @@ export default function App() {
         }
       >
         <Routes>
-          <Route path="/" element={<Navigate to="/app" replace />} />
-          <Route path="/entrar" element={<Login />} />
+          <Route element={<SimpleShell profile={logged} />}>
+            <Route path="/" element={<CompanyHome profile={logged} />} />
+          </Route>
+          <Route path="/entrar" element={<LoginPage />} />
+          <Route path="/gestao/entrar" element={<LoginPage technical />} />
           <Route path="/ajuda-acesso" element={<AccessHelp />} />
           <Route path="/convite" element={<Invite />} />
           <Route path="/privacidade/cookies" element={<CookiePolicy />} />
@@ -124,8 +133,13 @@ export default function App() {
                 <div className="public-page">
                   <Loading />
                 </div>
+              ) : profile.error ? (
+                <Failure
+                  error={profile.error}
+                  retry={() => void profile.refetch()}
+                />
               ) : logged ? (
-                <Shell profile={logged} />
+                <SimpleShell profile={logged} />
               ) : (
                 <Navigate
                   to={`/entrar?next=${encodeURIComponent(location.pathname)}`}
@@ -135,23 +149,46 @@ export default function App() {
             }
           >
             <Route
-              path="/app"
-              element={portal(logged && <DashboardPage profile={logged} />)}
+              path="/meu-espaco"
+              element={portal(logged && <PersonalHome profile={logged} />)}
             />
             <Route
-              path="/app/favoritos"
-              element={portal(logged && <DashboardPage profile={logged} />)}
+              path="/favoritos"
+              element={portal(
+                logged && <PersonalHome profile={logged} favorites />,
+              )}
             />
-            <Route path="/app/empresa" element={portal(<CatalogPage />)} />
             <Route
-              path="/app/meus-links"
+              path="/meu-espaco/editar"
+              element={portal(
+                logged && <DashboardPage profile={logged} editor />,
+              )}
+            />
+            <Route path="/empresa" element={portal(<CatalogPage />)} />
+            <Route
+              path="/meus-links"
               element={portal(<CatalogPage personal />)}
             />
-            <Route path="/app/aparencia" element={portal(<AppearancePage />)} />
+            <Route path="/aparencia" element={portal(<AppearancePage />)} />
             <Route
-              path="/app/conta"
+              path="/minha-conta"
               element={portal(logged && <AccountPage profile={logged} />)}
             />
+          </Route>
+          <Route
+            element={
+              profile.isPending ? (
+                <Loading />
+              ) : logged ? (
+                <Shell profile={logged} />
+              ) : (
+                <Navigate
+                  to={`${location.pathname.startsWith("/gestao") ? "/gestao/entrar" : "/entrar"}?next=${encodeURIComponent(location.pathname)}`}
+                  replace
+                />
+              )
+            }
+          >
             <Route
               path="/admin/catalogo"
               element={portal(<CatalogPage administrative />, [
@@ -188,6 +225,20 @@ export default function App() {
               element={technical(<TechnicalPage />)}
             />
           </Route>
+          {Object.entries({
+            "/app": "/meu-espaco",
+            "/app/favoritos": "/favoritos",
+            "/app/empresa": "/empresa",
+            "/app/meus-links": "/meus-links",
+            "/app/aparencia": "/aparencia",
+            "/app/conta": "/minha-conta",
+          }).map(([from, to]) => (
+            <Route
+              key={from}
+              path={from}
+              element={<Navigate to={to} replace />}
+            />
+          ))}
           <Route
             path="*"
             element={
@@ -206,7 +257,6 @@ export default function App() {
           />
         </Routes>
       </Suspense>
-      <CookieNotice />
     </>
   );
 }

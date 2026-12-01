@@ -1,85 +1,67 @@
-# Entrega local — PRD 1.1
+# Entrega local — experiência Linktree
 
-Data de referência: 30 de novembro de 2026. Branch: `feat/centralizador-links`. Base: `main`, commit inicial vazio `60aa850`. Repositório novo e independente, sem remoto. A pasta original `Site-Mosaico` foi preservada.
+Plano executado: [simplificar-linktree-001](../Plans/simplificar-linktree-001.md), em 30/11/2026. Branch `feat/centralizador-links`, reutilizada. Repositório independente, sem remoto; `main` permanece no commit inicial `60aa850`. A pasta vizinha `Site-Mosaico` foi preservada. Nenhum push, PR, merge, configuração Vercel ou deploy foi feito.
 
-## Implementação
+## O que foi entregue
 
-| Requisitos                       | Entrega                                                                                                                                                                                                                                     |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RF01–RF04, RF29, RF31–RF34       | JWT RS256 em cookies HttpOnly/Secure, rotação e detecção de reutilização, CSRF/Origin, sessões consultáveis/revogáveis e credenciais exclusivas do contexto técnico com reautenticação e motivo.                                            |
-| RF02, RF27                       | Convite com token aleatório armazenado por hash, 72 h, uso único, credencial provisionada, aceite transacional, painel e seleção inicial por referências.                                                                                   |
-| RF05–RF07, RF17, RF19–RF21, RF28 | Catálogo por organização, grupos e tags, busca normalizada antes da paginação, filtros combinados, ordenação, responsáveis ativos, data de revisão, auditoria, destinos validados e links protegidos em nova aba.                           |
-| RF08–RF12, RF15, RF18, RF22      | Favoritos idempotentes, biblioteca privada, grupos, arraste e controles acessíveis, versões, preferências por inclusão, reset por escopo e persistência no PostgreSQL.                                                                      |
-| RF13–RF14, RF26                  | Tema pessoal e oficial separados, paletas claro/escuro, fontes e tamanho, cores, bordas/foco, raio, sombras de cartões, ícones enviados/biblioteca, fundos e prévias.                                                                       |
-| RF16                             | Matriz de papéis no backend, realocação de responsabilidade, suspensão, proteção do proprietário e transferência atômica com índice único.                                                                                                  |
-| RF23–RF25                        | Componentes Radix/shadcn, rótulos, diálogos com título, foco, redução de movimento, validação de contraste e uploads privados reencodificados com limites. A conformidade completa de acessibilidade e navegadores ainda exige homologação. |
-| RF30, RF33                       | Política pública, somente cookies necessários, recibo versionado, ciência/recusa/retirada e nova escolha em mudança material. Nenhum analytics opcional integrado.                                                                          |
+- Página inicial institucional em coluna única, sem sidebar, busca, métricas ou ferramentas de edição visíveis. Logo original MOSAICO, fonte Work Sans local e paleta oficial laranja, com temas claro e escuro.
+- Seis links simulados, conforme autorização posterior do usuário, apontando para `example.com`. O aviso de demonstração aparece discretamente. Nome, descrição, URL, visibilidade, seleção e ordem podem ser alterados pela interface.
+- Ícone de conta no topo direito com login em diálogo; após entrar, a pessoa permanece na página institucional. Hambúrguer fechado inicialmente em todas as larguras e após navegar. Logout limpa o cache privado e retorna à página da empresa.
+- Espaço pessoal em lista e favoritos; edição, grupos, ordem, estilos, fundos e biblioteca preservados em contextos secundários. Ajustes avançados de aparência recolhidos por padrão.
+- Administração empresarial em `/admin/*` e acesso técnico separado em `/gestao/entrar`, com console em `/gestao/*`. Rotas antigas `/app/*` redirecionam para as equivalentes.
+- Publicação explícita com `visibility` e `showOnHomepage`. A migração 004 não publica dados existentes. Somente papéis empresariais autorizados gerenciam os links oficiais. Seleção pública exclui conteúdo pessoal, outras organizações, links internos, links arquivados e grupos arquivados.
+- Imagens continuam privadas. A leitura pública limita-se a ícones corporativos atualmente publicados e ao logo corporativo explicitamente autorizado; novas consultas são bloqueadas após revogação. Rotas privadas e cookies de autenticação existentes foram mantidos.
+- Contrato OpenAPI atualizado para 64 rotas e documentação ajustada à nova direção.
 
-Há rotas para acesso, ajuda, convite, cookies, painel, favoritos, empresa, biblioteca pessoal, aparência, conta, catálogo administrativo, pessoas/convites, organização, auditoria, contas técnicas e segurança. Edição e confirmação usam diálogos, evitando telas duplicadas.
+## Validação executada
 
-## Verificações executadas
+| Verificação                 | Resultado                                                                                                             |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Geração Prisma              | Cliente gerado e migração aditiva aplicada ao banco local.                                                            |
+| `npm test`                  | **33 testes aprovados**, com PostgreSQL real isolado, incluindo as 27 regressões existentes.                          |
+| `npm run lint`              | Aprovado.                                                                                                             |
+| `npm run typecheck`         | Aprovado para frontend, servidor, ferramentas e testes.                                                               |
+| `npm run build`             | Frontend e servidor compilados, sem aviso de tamanho de chunk.                                                        |
+| `npm run docs:api`          | 64 rotas geradas.                                                                                                     |
+| `git diff --check`          | Sem erros de whitespace.                                                                                              |
+| Seed demonstrativo repetido | Preservou a descrição já editada e os dados existentes. Marcadores local e de auditoria impedem recriação automática. |
 
-| Comando                         | Resultado local                                                              |
-| ------------------------------- | ---------------------------------------------------------------------------- |
-| `npm run db:generate`           | Cliente Prisma gerado após as três migrações.                                |
-| `npm run lint`                  | Aprovado.                                                                    |
-| `npm run typecheck`             | Aprovado para interface, servidor, scripts e testes.                         |
-| `npm test`                      | 27 testes aprovados com PostgreSQL real.                                     |
-| `npm run build`                 | Frontend e servidor compilados; chunks separados sem aviso de tamanho.       |
-| `npm run docs:api`              | Contrato gerado para 61 rotas.                                               |
-| Auditoria npm após atualizações | Zero vulnerabilidades reportadas.                                            |
-| `git diff --cached --check`     | Diff conferido; SQL gerado preservado sem reescrever migrações já aplicadas. |
+Os testes novos cobrem projeção pública mínima, seleção/visibilidade, retirada/arquivamento, imagens autorizadas/revogadas, papel de membro, contexto técnico, links pessoais, outra organização e destinos de intranet. Houve falhas observadas antes da implementação da página anônima, publicação e adaptação do contraste; os demais testes novos são regressões.
 
-Na validação por teclado, focar o controle de mover grupo e pressionar Enter alterou a ordem e confirmou o salvamento. Também foi validada a edição do nome pela interface, com o nome demonstrativo original restaurado ao terminar.
+No **BrowserOS neo**, foram verificados:
 
-O provider de tema da SPA acompanha `prefers-color-scheme`, sincroniza a preferência visual entre abas e preserva a escolha no servidor. A checagem final em uma nova aba não registrou erros ou avisos no console; as emulações de sistema escuro/claro produziram os dois estados esperados.
+- Visual claro/escuro e coluna central em viewport de **320, 375, 768, 1440 e 1920 px**, sem rolagem horizontal. Em 320 px, a coluna mede 280 px; em desktop, limita-se a 600 px.
+- Login pelo ícone, retorno à raiz e menu fechado. Logout remove o hambúrguer e apresenta novamente o ícone de entrada.
+- Abrir menu por teclado, fechar com Escape e devolver o foco ao acionador.
+- Abrir o espaço pessoal, entrar na edição e concluir retornando à apresentação simples.
+- Alterar a descrição de um link oficial, salvar, recarregar a raiz e confirmar o texto persistido.
+- Ajustes avançados de aparência inicialmente recolhidos, com modo e paleta acessíveis diretamente.
+- Work Sans efetivamente aplicada; destaque renderizado como `rgb(242, 80, 23)` e texto `rgb(17, 17, 22)`. Tema institucional volta ao normal ao sair do contexto pessoal.
 
-Os comandos reproduzíveis estão no README. A suíte usa PostgreSQL real, todas as migrações e duas organizações. Ela cobre isolamento por IDs conhecidos, papéis, favorito, concorrência, movimentação, arquivamento/restauração, convite e worker, credenciais e revogação, JWT inválido, política de cookies, uploads privados, tema e recuperação de backup.
+As capturas foram inspecionadas durante a execução. O Neo apresentou falha ao reter seus arquivos de saída; as imagens não foram adicionadas ao repositório. Os tamanhos móveis foram emulados no navegador, não em aparelhos físicos. Homologação com leitor de tela, Safari/Firefox e dispositivos reais continua pendente.
 
-O teste de recuperação cria outro schema, aplica as mesmas migrações, restaura um arquivo criptografado e confirma login, catálogo, painel e imagem privada por HTTP. Ele não sobrescreve o banco de desenvolvimento.
+## Autoavaliação técnica
 
-A auditoria npm foi executada e as dependências vulneráveis foram atualizadas. `nodemailer` e `sharp` receberam versões corrigidas; `vitest` foi atualizado para 5.1.2. O Prisma permanece em 6.19.0, com overrides restritos de `effect` e `deepmerge-ts` no pacote de configuração. Geração do cliente e aplicação das migrações foram revalidadas após os overrides. Eles devem ser removidos quando houver atualização compatível do Prisma que os torne desnecessários.
+Revisados os arquivos novos e o diff da implementação em relação ao estado anterior: rotas, publicação, autenticação, migração, isolamento de dados/imagens, preservação de versões, limpeza de tema/cache, seed, componentes, responsividade e contrato.
 
-O BrowserOS neo foi usado para verificar criação de link com tag, favorito, criação de grupo, movimentação entre grupos, navegação móvel e salvamento de modo escuro. Foram medidas larguras de 320, 375, 768 e 1920 px sem overflow horizontal do painel. A sessão local também conserva cookies Secure em localhost. Não houve teste em aparelho físico nem certificação WCAG.
+Achados corrigidos durante a revisão:
 
-Verificação HTTP do Vite identificou exposição de diretórios locais no desenvolvimento. O bloqueio explícito passou a retornar 403 para `.local/acesso.txt`, `.local/keys.json`, `server/config.ts` e `.env`. A versão de produção serve somente `dist/web`.
+- **Média — contraste:** o branco fixo dos botões não atendia ao laranja oficial. A escolha do primeiro plano e a validação passaram a considerar o par realmente renderizado.
+- **Média — personalização:** o tema pessoal poderia contaminar a página institucional, e texto/fonte personalizados não acompanhavam todos os tokens. O escopo visual agora tem limpeza, preferência de modo separada e cores coerentes para os itens.
+- **Média — inicialização:** depender somente de um evento sujeito à retenção poderia recriar demonstrações no futuro. O marcador local persistente complementa a auditoria; registros editados continuam preservados.
+- **Baixa — revisão:** removida a reformatação desnecessária do PRD original; somente a nota de atualização foi acrescentada.
 
-## Revisão técnica
+Não ficaram achados críticos ou altos conhecidos no diff desta implementação. Esta autoavaliação não substitui a revisão independente de outro desenvolvedor e não aprova merge.
 
-Escopo: arquivos adicionados e diff integral contra a `main`, incluindo API, modelos/migrações, worker, scripts operacionais, configuração, contratos, UI e componentes shadcn gerados. Arquivos gerados foram conferidos pela configuração/fonte e pelos checks; o lockfile foi auditado. Esta é autoavaliação técnica, sem aprovação independente.
+## Como revisar
 
-| Gravidade | Achado e correção                                                                                                                                                                                            |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Alta      | Vite servia arquivos privados locais. Diretórios de credenciais, backend e operação foram explicitamente bloqueados; HEAD passou de 200 para 403.                                                            |
-| Alta      | Dependências de imagem/email e ferramentas continham avisos de segurança. Foram atualizadas e revalidadas.                                                                                                   |
-| Alta      | Política pública podia variar entre empresas. Seleção de deployment passou a ser explícita/configurável e determinística.                                                                                    |
-| Alta      | Duas rotações rápidas podiam fazer uma requisição antiga revogar a família dentro da disputa. Histórico de hashes por cinco segundos passou a preservar a janela; reutilização posterior continua revogando. |
-| Alta      | Aceite concorrente de convite precisava validar token/versão e credencial atuais dentro da transação. Essas condições passaram a ser rechecadas antes de ativar a associação.                                |
-| Média     | Posições após exclusões podiam colidir. Novas posições usam máximo + 1; unicidade diferível protege substituições transacionais de ordem.                                                                    |
-| Média     | Faltavam invariantes no banco. Foram adicionados XOR, índices parciais de proprietário/convite/defaults/tags e triggers de escopo.                                                                           |
-| Média     | A purga podia falhar nas dependências do painel e a suspensão global não tinha data. A ordem de exclusão foi corrigida, a desativação ganhou timestamp e a reativação recria painel ausente.                 |
-| Média     | Formulários podiam usar versões novas com campos antigos. Os rascunhos preservam a versão inicial e oferecem descarte/recarregamento explícito.                                                              |
-| Média     | Menu móvel permanecia aberto depois de navegar. Ele passa a fechar na troca de rota.                                                                                                                         |
-| Média     | Timeouts SMTP eram passados como defaults de mensagem. A configuração agora usa opções do transporte, TLS e bloqueio de acesso a arquivos/URLs.                                                              |
+1. Executar `npm run dev` e abrir `http://localhost:5174`.
+2. Verificar a página anônima e os dois temas. Os destinos são de demonstração.
+3. Usar uma conta do arquivo local ignorado `.local/acesso.txt` pelo ícone de pessoa. Conferir menu inicialmente fechado e espaço pessoal.
+4. Como proprietário/editor, abrir **Gerenciar links da empresa**, editar um link e selecionar a visibilidade e **Mostrar na página inicial**. Conferir com sessão anônima que somente links públicos selecionados aparecem.
+5. Desmarcar a seleção ou arquivar um link e recarregar a página anônima. Conferir a remoção.
+6. Entrar pelo endereço técnico separado para revisar a gestão de credenciais. Não há senha padrão publicada nem cadastro público.
 
-Nenhum achado crítico conhecido permanece nos fluxos locais revisados. Isso não atesta segurança de infraestrutura ainda não configurada ou compatibilidade de provedores não ensaiados.
+## Pendências de entrega remota
 
-## Skills utilizadas
-
-- **shadcn:** preset oficial `radix-nova`, componentes instalados via CLI, documentação consultada e composição com FieldGroup/Field, SelectGroup, DialogTitle, Card, Empty, Alert, Tabs, Sidebar e Sonner. Os wrappers foram preservados e ajustes locais de tradução/cookies ficaram explícitos.
-- **frontend-design:** direção visual própria, com marca em mosaico, Manrope local, verde floresta, cartões de recursos e hierarquia de navegação voltada ao trabalho diário.
-- **ui-ux-pro-max:** pesquisa de design e revisão de contraste, teclado, responsividade e estados de interação, adaptadas ao portal privado.
-- **tdd:** ciclos observados de teste falhando e passando nos novos comportamentos na fronteira HTTP/worker/recuperação. Código anterior à solicitação recebeu regressões; não se alega que todo o projeto nasceu em TDD.
-
-O ZIP de 28 skills mencionado na seção 23 do PRD não foi anexado nesta tarefa. Sua instalação e uso não foram presumidos nem declarados.
-
-## Pendências de lançamento
-
-- Criar/configurar repositório remoto e abrir PR somente com autorização; revisão independente e checks obrigatórios antes de merge.
-- Configurar domínio, HTTPS, ambientes, bancos e storage persistente privados, SMTP, segredos, deploy da API e worker, backups agendados e alertas.
-- Aprovar conteúdo real, identidade, política de privacidade, canais de suporte, fornecedores e prazos de retenção com a empresa.
-- Executar carga com 500 membros/100 sessões/2.000 links, medir p95 e Web Vitals, testar leitores de tela, dispositivos e versões de navegadores do PRD.
-- Ensaiar recuperação e reaplicação de exclusões/credenciais em homologação e medir RPO/RTO. O ensaio local não substitui esse aceite.
-- Validar entrega SMTP e bucket S3 reais; somente prévia de email e storage local foram exercitados.
-
-Não há PR, Preview remota ou Production publicados. Os critérios de lançamento da seção 22 permanecem abertos até essas etapas serem concluídas e aprovadas.
+Repositório remoto, PR e Preview hospedada indisponíveis neste projeto. A aplicação está disponível localmente na porta 5174. Antes do lançamento: substituir os destinos simulados, configurar infraestrutura e organização do deployment, executar homologação e obter revisão independente. As regras de proteção de `main`, checks e vínculo Vercel exigem repositório e autorização específicos; nenhuma configuração foi presumida.

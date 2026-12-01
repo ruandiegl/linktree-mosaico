@@ -45,9 +45,9 @@ const foreign = {
 await transaction(async (tx) => {
   const org = await tx.organization.create({
     data: {
-      name: "Mosaico Labs",
+      name: "Mosaico & Co.",
       slug: "mosaico-labs",
-      description: "Conectando pessoas, ferramentas e boas ideias.",
+      description: "Gerar vendas é o nosso trabalho.",
       supportContact:
         "Entre em contato com a equipe de tecnologia da Mosaico Labs.",
     },

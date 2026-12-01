@@ -90,7 +90,7 @@ export function CookiePreferencesButton() {
     </>
   );
 }
-export function CookieNotice() {
+export function CookieNotice({ compact = false }: { compact?: boolean }) {
   const preferences = useApi<{ recorded: boolean; policyVersion: number }>(
     ["cookies"],
     "/cookie-preferences",
@@ -111,6 +111,23 @@ export function CookieNotice() {
       setPending(false);
     }
   }
+  if (compact)
+    return (
+      <aside className="cookie-inline" aria-label="Aviso de cookies">
+        <p>
+          Usamos somente cookies necessários.{" "}
+          <Link to="/privacidade/cookies">Saiba mais</Link>
+        </p>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={pending}
+          onClick={acknowledge}
+        >
+          Entendi
+        </Button>
+      </aside>
+    );
   return (
     <aside className="cookie-notice" aria-label="Aviso de cookies">
       <Card size="sm">

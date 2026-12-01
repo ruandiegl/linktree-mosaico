@@ -240,12 +240,23 @@ for (const personal of [false, true]) {
               );
             const data = {
               ...base,
+              visibility:
+                input.visibility ??
+                (existing && "visibility" in existing
+                  ? existing.visibility
+                  : "PRIVATE"),
+              showOnHomepage:
+                input.showOnHomepage ??
+                (existing && "showOnHomepage" in existing
+                  ? existing.showOnHomepage
+                  : false),
               sectionId: section.id,
               responsibleMembershipId: responsible.id,
               featured: input.featured,
               seedOnboarding: input.seedOnboarding,
               lastReviewedAt: new Date(),
             };
+            if (data.visibility === "PUBLIC") validateUrl(url);
             saved = existing
               ? await tx.catalogLink.update({
                   where: { id: linkId },
@@ -271,6 +282,11 @@ for (const personal of [false, true]) {
               existing ? "catalog.link.updated" : "catalog.link.created",
               "CatalogLink",
               saved.id,
+              "",
+              {
+                visibility: data.visibility,
+                showOnHomepage: data.showOnHomepage,
+              },
             );
           }
           const reference = personal

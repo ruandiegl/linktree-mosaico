@@ -43,6 +43,8 @@ export function LinkEditor({
       "",
   );
   const [featured, setFeatured] = useState(!!link?.featured);
+  const [visibility, setVisibility] = useState(link?.visibility || "PRIVATE");
+  const [homepage, setHomepage] = useState(!!link?.showOnHomepage);
   const [seed, setSeed] = useState(!!link?.seedOnboarding);
   const [pending, setPending] = useState(false);
   const responsibles = useApi<{ id: string; user: { displayName: string } }[]>(
@@ -94,6 +96,7 @@ export function LinkEditor({
           dashboardSectionId: official ? undefined : section || undefined,
           addToDashboard: !official && !link,
           featured,
+          ...(official ? { visibility, showOnHomepage: homepage } : {}),
           seedOnboarding: seed,
           responsibleMembershipId:
             official && responsible !== "current" ? responsible : undefined,
@@ -170,7 +173,7 @@ export function LinkEditor({
                 field="background"
                 label="Cor do cartão"
                 type="color"
-                defaultValue={link?.style.background || "#e6f3df"}
+                defaultValue={link?.style.background || "#ffffff"}
               />
             </div>
             <CardAppearanceFields style={link?.style} />
@@ -186,6 +189,33 @@ export function LinkEditor({
             )}{" "}
             {official && (
               <>
+                <Choice
+                  label="Quem pode ver este link?"
+                  value={visibility}
+                  onChange={(value) =>
+                    setVisibility(value as "PUBLIC" | "PRIVATE")
+                  }
+                  options={[
+                    { value: "PRIVATE", label: "Somente pessoas da empresa" },
+                    { value: "PUBLIC", label: "Público — qualquer pessoa" },
+                  ]}
+                />
+                <Field orientation="horizontal">
+                  <Switch
+                    id="homepage"
+                    checked={homepage}
+                    onCheckedChange={setHomepage}
+                  />
+                  <FieldLabel htmlFor="homepage">
+                    Mostrar na página inicial
+                  </FieldLabel>
+                </Field>
+                {visibility === "PUBLIC" && homepage && (
+                  <p className="text-sm text-muted-foreground">
+                    Ao salvar, o nome, a descrição, o endereço e o ícone ficarão
+                    visíveis para qualquer visitante.
+                  </p>
+                )}
                 <Choice
                   label="Responsável pelo link"
                   value={responsible}
@@ -207,9 +237,7 @@ export function LinkEditor({
                     checked={featured}
                     onCheckedChange={setFeatured}
                   />
-                  <FieldLabel htmlFor="featured">
-                    Destacar no catálogo
-                  </FieldLabel>
+                  <FieldLabel htmlFor="featured">Destacar o link</FieldLabel>
                 </Field>
                 <Field orientation="horizontal">
                   <Switch id="seed" checked={seed} onCheckedChange={setSeed} />

@@ -552,11 +552,30 @@ route(
   "/assets/{id}",
   "Remover imagem sem referências e enfileirar remoção física",
 );
+route(
+  "get",
+  "/public/home",
+  "Marca e links explicitamente públicos da organização da implantação",
+  undefined,
+  "PUBLIC",
+);
+route(
+  "get",
+  "/organization/home",
+  "Links selecionados da própria organização, incluindo internos",
+);
+route(
+  "get",
+  "/public/assets/{id}",
+  "Imagem corporativa atualmente autorizada na página pública",
+  undefined,
+  "PUBLIC",
+);
 const output = {
   openapi: "3.1.0",
   info: {
     title: "Mosaico Links API",
-    version: "1.0.0",
+    version: "1.1.0",
     description:
       "MVP do PRD 1.1. Sem endpoints de cadastro público ou troca de senha própria. Mutações exigem Origin e CSRF. JWT de acesso em cookie HttpOnly Secure; renovação usa cookie separado. Motivos de auditoria nunca devem conter credenciais. Precedência: identidade oficial → tema pessoal → estilo da inclusão. Regras de escopo, contraste, URL, XOR e permissão também são validadas transacionalmente no serviço.",
   },

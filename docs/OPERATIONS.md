@@ -10,6 +10,16 @@ O `Dockerfile` prepara o frontend e a API; use o mesmo artefato para a API (`npm
 
 O workflow em `.github/workflows/checks.yml` executa instalação, geração Prisma, lint, tipos, testes e build em Windows. Só passará a executar remotamente depois de um repositório e PR autorizados. Configurar proteção de `main`, revisão independente e checks obrigatórios requer autorização específica; nenhuma configuração remota foi aplicada.
 
+## Publicação dos links e imagens
+
+A migração 004 adiciona `visibility` e `showOnHomepage`. Links existentes permanecem privados e fora da página inicial. Somente editores, administradores e proprietários alteram esses campos. `featured` e `seedOnboarding` não autorizam publicação. Destinos públicos são validados sem exceções de intranet.
+
+`GET /public/home` usa exclusivamente a organização definida por `DEPLOYMENT_ORGANIZATION_ID` (ou a mais antiga, fallback de desenvolvimento). Configure esse ID explicitamente em produção. A resposta contém somente marca e campos de navegação. `GET /organization/home` exige sessão empresarial e usa a própria organização.
+
+Assets continuam em storage privado. `GET /public/assets/:id` só entrega ícone corporativo referenciado por link atualmente público e selecionado, ou o logo corporativo atual com `logoPublic` habilitado. Despublicar/arquivar ou retirar a autorização fecha novas leituras; respostas não são armazenadas em cache. `/assets/:id` continua autenticado. Logos/fonte estáticos ficam em `public/`; manuais e referências ficam fora do build e bloqueados no Vite.
+
+O desenvolvimento cria seis links simulados em example.com uma única vez, registrando `home.demo.initialized`. O script recusa produção e preserva alterações. Para banco externo de desenvolvimento, execute `npx tsx scripts/seed-home-demo.ts` após o seed, se desejado. Esses seeds não são o catálogo de produção.
+
 ## Configuração de produção
 
 | Variável                                  | Finalidade                                                                                                                                                                                                                    |

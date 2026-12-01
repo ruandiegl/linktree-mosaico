@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Mosaico Links API",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "MVP do PRD 1.1. Sem endpoints de cadastro público ou troca de senha própria. Mutações exigem Origin e CSRF. JWT de acesso em cookie HttpOnly Secure; renovação usa cookie separado. Motivos de auditoria nunca devem conter credenciais. Precedência: identidade oficial → tema pessoal → estilo da inclusão. Regras de escopo, contraste, URL, XOR e permissão também são validadas transacionalmente no serviço."
   },
   "servers": [
@@ -5963,6 +5963,152 @@
           }
         }
       }
+    },
+    "/public/home": {
+      "get": {
+        "summary": "Marca e links explicitamente públicos da organização da implantação",
+        "tags": [
+          "PUBLIC"
+        ],
+        "security": [],
+        "x-access-context": "PUBLIC",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso. Listas paginadas usam {data,total,nextCursor}; grupos/tags retornam arrays."
+          },
+          "400": {
+            "description": "Validação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida ou credenciais rejeitadas"
+          },
+          "403": {
+            "description": "Papel, contexto, CSRF ou reautenticação insuficiente"
+          },
+          "404": {
+            "description": "Registro inexistente no escopo autorizado"
+          },
+          "409": {
+            "description": "Versão antiga, referência em uso ou disputa de renovação"
+          },
+          "413": {
+            "description": "Tamanho excedido"
+          },
+          "429": {
+            "description": "Limite de tentativas"
+          }
+        }
+      }
+    },
+    "/organization/home": {
+      "get": {
+        "summary": "Links selecionados da própria organização, incluindo internos",
+        "tags": [
+          "PORTAL"
+        ],
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "x-access-context": "PORTAL",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso. Listas paginadas usam {data,total,nextCursor}; grupos/tags retornam arrays."
+          },
+          "400": {
+            "description": "Validação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida ou credenciais rejeitadas"
+          },
+          "403": {
+            "description": "Papel, contexto, CSRF ou reautenticação insuficiente"
+          },
+          "404": {
+            "description": "Registro inexistente no escopo autorizado"
+          },
+          "409": {
+            "description": "Versão antiga, referência em uso ou disputa de renovação"
+          },
+          "413": {
+            "description": "Tamanho excedido"
+          },
+          "429": {
+            "description": "Limite de tentativas"
+          }
+        }
+      }
+    },
+    "/public/assets/{id}": {
+      "get": {
+        "summary": "Imagem corporativa atualmente autorizada na página pública",
+        "tags": [
+          "PUBLIC"
+        ],
+        "security": [],
+        "x-access-context": "PUBLIC",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso. Listas paginadas usam {data,total,nextCursor}; grupos/tags retornam arrays."
+          },
+          "400": {
+            "description": "Validação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida ou credenciais rejeitadas"
+          },
+          "403": {
+            "description": "Papel, contexto, CSRF ou reautenticação insuficiente"
+          },
+          "404": {
+            "description": "Registro inexistente no escopo autorizado"
+          },
+          "409": {
+            "description": "Versão antiga, referência em uso ou disputa de renovação"
+          },
+          "413": {
+            "description": "Tamanho excedido"
+          },
+          "429": {
+            "description": "Limite de tentativas"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6065,6 +6211,16 @@
           },
           "featured": {
             "default": false,
+            "type": "boolean"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "PRIVATE",
+              "PUBLIC"
+            ]
+          },
+          "showOnHomepage": {
             "type": "boolean"
           },
           "seedOnboarding": {
@@ -6211,6 +6367,9 @@
                 "type": "null"
               }
             ]
+          },
+          "logoPublic": {
+            "type": "boolean"
           },
           "backgroundKind": {
             "type": "string",
@@ -6441,6 +6600,9 @@
                 "type": "null"
               }
             ]
+          },
+          "logoPublic": {
+            "type": "boolean"
           },
           "backgroundKind": {
             "anyOf": [
@@ -6963,6 +7125,9 @@
                     "type": "null"
                   }
                 ]
+              },
+              "logoPublic": {
+                "type": "boolean"
               },
               "backgroundKind": {
                 "anyOf": [
@@ -7489,6 +7654,9 @@
                     "type": "null"
                   }
                 ]
+              },
+              "logoPublic": {
+                "type": "boolean"
               },
               "backgroundKind": {
                 "type": "string",

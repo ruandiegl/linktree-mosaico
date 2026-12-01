@@ -10,6 +10,7 @@ import { Failure } from "@/components/common";
 import { queryClient } from "@/lib/api";
 import App from "./App";
 import "./index.css";
+import "./linktree.css";
 class ErrorBoundary extends Component<
   { children: ReactNode },
   { failed: boolean }

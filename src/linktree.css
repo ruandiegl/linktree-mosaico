@@ -1,0 +1,230 @@
+.linktree-shell {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--background);
+  background-image: var(--workspace-background, none);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+.linktree-header {
+  width: min(100% - 40px, 640px);
+  margin: 0 auto;
+  padding: 28px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+}
+.linktree-main {
+  width: min(100% - 40px, 600px);
+  margin: 0 auto;
+  flex: 1;
+  outline: none;
+}
+.linktree-secondary {
+  width: min(100% - 40px, 1000px);
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+.linktree-profile {
+  text-align: center;
+  padding: 44px 0 38px;
+}
+.linktree-profile h1 {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+}
+.official-logo {
+  width: 248px;
+  height: auto;
+  max-width: 85%;
+  object-fit: contain;
+}
+.official-logo.logo-on-orange {
+  background: #f25017;
+  padding: 14px 18px;
+  box-sizing: content-box;
+  border-radius: 3px;
+}
+.profile-handle {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 15px 0 0;
+  letter-spacing: -0.02em;
+}
+.profile-description {
+  font-size: 14px;
+  color: var(--muted-foreground);
+  margin: 14px auto 0;
+  line-height: 1.65;
+  max-width: 440px;
+}
+.linktree-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.demo-caption {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  text-align: center;
+  margin: 22px 0 0;
+}
+.linktree-footer {
+  width: min(100% - 40px, 600px);
+  margin: 44px auto 0;
+  padding: 0 0 24px;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.linktree-footer > a {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+.linktree-footer [data-slot="button"] {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.cookie-inline {
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 14px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  text-align: left;
+}
+.cookie-inline p {
+  margin: 0;
+}
+.cookie-inline a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.linktree-menu {
+  padding: 24px;
+  overflow-y: auto;
+}
+.linktree-menu [data-slot="sheet-header"] {
+  padding: 16px 0 26px;
+}
+.linktree-menu nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.linktree-menu nav a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  min-height: 44px;
+  border-radius: 5px;
+  font-size: 14px;
+}
+.linktree-menu nav a:hover,
+.linktree-menu nav a[aria-current="page"] {
+  background: var(--accent);
+}
+.linktree-menu nav svg {
+  width: 18px;
+  height: 18px;
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+}
+.menu-section {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin: 24px 12px 8px;
+}
+.login-form {
+  padding-top: 12px;
+}
+.login-help {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.simple-login {
+  min-height: 100svh;
+  width: min(100% - 40px, 360px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+  margin: auto;
+  padding: 40px 0;
+}
+.login-logo {
+  width: 210px;
+  margin: auto;
+  background: #f25017;
+  padding: 14px;
+  box-sizing: content-box;
+  border-radius: 3px;
+}
+.login-card h1 {
+  font-size: 25px;
+  margin-bottom: 6px;
+}
+.login-card > p {
+  color: var(--muted-foreground);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+.personal-profile {
+  text-align: center;
+  padding: 28px 0 36px;
+}
+.personal-profile h1 {
+  font-size: 24px;
+  margin-top: 16px;
+}
+.personal-profile p {
+  font-size: 14px;
+  color: var(--muted-foreground);
+  margin-top: 6px;
+}
+.personal-group {
+  margin-bottom: 26px;
+}
+.personal-group h2 {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  margin-bottom: 10px;
+  letter-spacing: 0;
+}
+@media (max-width: 640px) {
+  .linktree-header {
+    padding-top: 18px;
+    min-height: 62px;
+  }
+  .linktree-profile {
+    padding: 34px 0 30px;
+  }
+  .official-logo {
+    width: 220px;
+  }
+  .linktree-secondary {
+    padding-top: 26px;
+  }
+  .linktree-footer {
+    margin-top: 32px;
+  }
+  .cookie-inline {
+    align-items: flex-start;
+  }
+}

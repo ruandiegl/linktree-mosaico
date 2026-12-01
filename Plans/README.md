@@ -12,9 +12,9 @@ Planejamentos de implementação deste projeto. Cada solicitação de um novo pl
 
 ## Índice
 
-| Índice | Tarefa                                            | Plano                                                      | Situação                                             |
-| ------ | ------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------- |
-| 001    | Simplificar a experiência para o formato Linktree | [simplificar-linktree-001.md](simplificar-linktree-001.md) | Planejamento registrado; implementação não iniciada. |
+| Índice | Tarefa                                            | Plano                                                      | Situação                                                |
+| ------ | ------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------- |
+| 001    | Simplificar a experiência para o formato Linktree | [simplificar-linktree-001.md](simplificar-linktree-001.md) | Implementado localmente; validação em docs/DELIVERY.md. |
 
 O próximo novo planejamento deve usar o índice **002**.
 

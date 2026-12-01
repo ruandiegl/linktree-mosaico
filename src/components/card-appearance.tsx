@@ -10,13 +10,13 @@ export function CardAppearanceFields({ style = {} }: { style?: CardStyle }) {
         field="cardText"
         label="Texto do cartão"
         type="color"
-        defaultValue={style.color || "#183c30"}
+        defaultValue={style.color || "#111116"}
       />
       <TextField
         field="cardBorder"
         label="Borda do cartão"
         type="color"
-        defaultValue={style.border || "#d8e3dc"}
+        defaultValue={style.border || "#dcdce2"}
       />
       <Choice
         label="Formato do cartão"

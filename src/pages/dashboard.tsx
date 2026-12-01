@@ -133,12 +133,18 @@ const normalize = (text: string) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase("pt-BR");
-export function DashboardPage({ profile }: { profile: Profile }) {
+export function DashboardPage({
+  profile,
+  editor = false,
+}: {
+  profile: Profile;
+  editor?: boolean;
+}) {
   const query = useApi<DashboardData>(["dashboard"], "/me/dashboard");
   const data = query.data;
   const favoritesOnly = useLocation().pathname.endsWith("/favoritos");
   const [search, setSearch] = useState("");
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(editor);
   const [adding, setAdding] = useState(false);
   const [styleIcon, setStyleIcon] = useState("Globe");
   const [dialog, setDialog] = useState<{
@@ -355,9 +361,7 @@ export function DashboardPage({ profile }: { profile: Profile }) {
         <div>
           <p className="greeting">Olá, {profile.displayName.split(" ")[0]}.</p>
           <h1>
-            {favoritesOnly
-              ? "Seus favoritos, bem aqui."
-              : "Seu dia, em um só lugar."}
+            {favoritesOnly ? "Seus favoritos, bem aqui." : "Editar meu espaço"}
           </h1>
           <p className="text-muted-foreground">
             {favoritesOnly
@@ -405,7 +409,10 @@ export function DashboardPage({ profile }: { profile: Profile }) {
           <Button
             variant={editing ? "secondary" : "outline"}
             disabled={pending}
-            onClick={() => setEditing(!editing)}
+            onClick={() => {
+              if (editor) window.location.assign("/meu-espaco");
+              else setEditing(!editing);
+            }}
           >
             <SlidersHorizontal data-icon="inline-start" />
             {editing ? "Concluir edição" : "Organizar"}

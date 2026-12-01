@@ -10,18 +10,20 @@ import {
 type Mode = "light" | "dark" | "system";
 const storageKey = "mosaico-color-mode";
 const mode = (value: string | null): Mode =>
-  value === "light" || value === "dark" ? value : "system";
+  value === "system" ? "system" : value === "light" ? "light" : "dark";
 const Context = createContext<{
   theme: Mode;
   resolvedTheme: "light" | "dark";
   setTheme: (value: string) => void;
+  setThemeOverride: (value: Mode | undefined) => void;
 } | null>(null);
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [override, setThemeOverride] = useState<Mode>();
   const [theme, setSelected] = useState<Mode>(() => {
     try {
       return mode(localStorage.getItem(storageKey));
     } catch {
-      return "system";
+      return "dark";
     }
   });
   const [systemDark, setSystemDark] = useState(
@@ -49,14 +51,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("storage", sync);
     };
   }, []);
+  const selected = override || theme;
   const resolvedTheme =
-    theme === "system" ? (systemDark ? "dark" : "light") : theme;
+    selected === "system" ? (systemDark ? "dark" : "light") : selected;
   useLayoutEffect(() => {
     document.documentElement.classList.toggle("dark", resolvedTheme === "dark");
     document.documentElement.style.colorScheme = resolvedTheme;
   }, [resolvedTheme]);
   return (
-    <Context value={{ theme, resolvedTheme, setTheme }}>{children}</Context>
+    <Context value={{ theme, resolvedTheme, setTheme, setThemeOverride }}>
+      {children}
+    </Context>
   );
 }
 export function useTheme() {

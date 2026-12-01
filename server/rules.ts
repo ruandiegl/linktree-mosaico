@@ -38,6 +38,7 @@ export const themeSchema = paletteSchema.extend({
   radius: z.enum(["soft", "square", "round"]).optional(),
   backgroundAssetId: id.nullable().optional(),
   logoAssetId: id.nullable().optional(),
+  logoPublic: z.boolean().optional(),
   backgroundKind: z.enum(["solid", "gradient", "image"]).optional(),
   gradient: z.enum(["forest", "ocean", "iris"]).optional(),
   baseSize: z.enum(["small", "medium", "large"]).optional(),
@@ -109,6 +110,8 @@ export const linkSchema = z.object({
   style: styleSchema.default({}),
   sectionId: id.optional(),
   featured: z.boolean().default(false),
+  visibility: z.enum(["PRIVATE", "PUBLIC"]).optional(),
+  showOnHomepage: z.boolean().optional(),
   seedOnboarding: z.boolean().default(false),
   responsibleMembershipId: id.optional(),
   tagIds: z.array(id).max(10).default([]),
@@ -190,8 +193,8 @@ export function contrast(a: string, b: string) {
 }
 export function validateTheme(theme: z.infer<typeof themeSchema>) {
   for (const [palette, background, surface] of [
-    [theme, "#f5f8f6", "#ffffff"],
-    [theme.dark, "#14251e", "#20372b"],
+    [theme, "#fafafa", "#ffffff"],
+    [theme.dark, "#111116", "#1b1b23"],
   ] as const) {
     if (palette?.focus)
       for (const adjacent of [
@@ -205,9 +208,9 @@ export function validateTheme(theme: z.infer<typeof themeSchema>) {
           "O foco do teclado precisa ter contraste de pelo menos 3:1.",
         );
   }
-  const text = theme.text || "#183c30";
+  const text = theme.text || "#111116";
   for (const background of [
-    theme.background || "#f5f8f6",
+    theme.background || "#fafafa",
     theme.surface || "#ffffff",
   ])
     ensure(
@@ -218,11 +221,11 @@ export function validateTheme(theme: z.infer<typeof themeSchema>) {
     );
   if (theme.dark)
     for (const background of [
-      theme.dark.background || "#14251e",
-      theme.dark.surface || "#20372b",
+      theme.dark.background || "#111116",
+      theme.dark.surface || "#1b1b23",
     ])
       ensure(
-        contrast(theme.dark.text || "#edf5ef", background) >= 4.5,
+        contrast(theme.dark.text || "#ffffff", background) >= 4.5,
         400,
         "LOW_CONTRAST",
         "Confira também o contraste das cores do modo escuro.",
@@ -231,7 +234,7 @@ export function validateTheme(theme: z.infer<typeof themeSchema>) {
     (value): value is string => !!value,
   ))
     ensure(
-      contrast(accent, "#ffffff") >= 4.5,
+      Math.max(contrast(accent, "#111116"), contrast(accent, "#ffffff")) >= 4.5,
       400,
       "LOW_CONTRAST",
       "Escolha uma cor de destaque que mantenha o contraste dos botões.",
@@ -240,7 +243,7 @@ export function validateTheme(theme: z.infer<typeof themeSchema>) {
 export function validateStyle(style: z.infer<typeof styleSchema>) {
   if (style.background || style.color)
     ensure(
-      contrast(style.color || "#183c30", style.background || "#ffffff") >= 4.5,
+      contrast(style.color || "#111116", style.background || "#ffffff") >= 4.5,
       400,
       "LOW_CONTRAST",
       "O texto do cartão precisa ter contraste de pelo menos 4,5:1.",

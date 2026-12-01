@@ -35,6 +35,7 @@ export default defineConfig({
         "**/scripts/**",
         "**/tests/**",
         "**/prisma/**",
+        "**/Plans/**",
       ],
     },
     proxy: { "/api": "http://127.0.0.1:4310" },

@@ -679,6 +679,10 @@ administration.patch(
                   id: assetId!,
                   organizationId: orgId(req),
                   ownerMembershipId: null,
+                  ...(assetId === input.theme.logoAssetId &&
+                  input.theme.logoPublic
+                    ? { purpose: "CORPORATE_LOGO" }
+                    : {}),
                 },
               }),
               404,

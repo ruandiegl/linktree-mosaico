@@ -1,13 +1,19 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/manrope";
+@font-face {
+  font-family: "Work Sans";
+  src: url("/fonts/work-sans-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-sans: "Work Sans", system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -125,57 +131,57 @@
     @apply bg-background text-foreground;
   }
   html {
-    @apply font-sans;
+    font-family: var(--font-sans, "Work Sans", system-ui, sans-serif);
   }
 }
 
 :root {
-  --background: #f5f8f6;
-  --foreground: #183c30;
+  --background: #fafafa;
+  --foreground: #111116;
   --card: #fff;
-  --card-foreground: #183c30;
+  --card-foreground: #111116;
   --popover: #fff;
-  --popover-foreground: #183c30;
-  --primary: #245943;
-  --primary-foreground: #fff;
-  --secondary: #e4eee7;
-  --secondary-foreground: #24523e;
-  --muted: #edf2ef;
-  --muted-foreground: #52685b;
-  --accent: #e4eee7;
-  --accent-foreground: #173e32;
-  --border: #dce5df;
-  --input: #cedbd3;
-  --ring: #397455;
-  --radius: 0.85rem;
-  --sidebar: #173e32;
-  --sidebar-foreground: #eff7f1;
-  --sidebar-primary: #d6edce;
-  --sidebar-primary-foreground: #173e32;
-  --sidebar-accent: #2c5443;
+  --popover-foreground: #111116;
+  --primary: #f25017;
+  --primary-foreground: #111116;
+  --secondary: #efeff2;
+  --secondary-foreground: #111116;
+  --muted: #efeff2;
+  --muted-foreground: #61616e;
+  --accent: #efeff2;
+  --accent-foreground: #111116;
+  --border: #dcdce2;
+  --input: #c8c8d0;
+  --ring: #bf3909;
+  --radius: 0.4rem;
+  --sidebar: #16161c;
+  --sidebar-foreground: #fff;
+  --sidebar-primary: #f25017;
+  --sidebar-primary-foreground: #111116;
+  --sidebar-accent: #2c2c36;
   --sidebar-accent-foreground: #fff;
-  --sidebar-border: #355c4c;
-  --sidebar-ring: #d6edce;
-  --sidebar-muted: #c1d2c6;
+  --sidebar-border: #363641;
+  --sidebar-ring: #fb8627;
+  --sidebar-muted: #b9bac7;
 }
 .dark {
-  --background: #14251e;
-  --foreground: #edf5ef;
-  --card: #20372b;
-  --card-foreground: #edf5ef;
-  --popover: #20372b;
-  --popover-foreground: #edf5ef;
-  --primary: #b9dcb0;
-  --primary-foreground: #173e32;
-  --secondary: #2b4435;
-  --secondary-foreground: #edf5ef;
-  --muted: #243c2f;
-  --muted-foreground: #b9cdbe;
-  --accent: #2b4435;
-  --accent-foreground: #edf5ef;
-  --border: #3a5545;
-  --input: #4d6955;
-  --ring: #b9dcb0;
+  --background: #111116;
+  --foreground: #ffffff;
+  --card: #1b1b23;
+  --card-foreground: #ffffff;
+  --popover: #1b1b23;
+  --popover-foreground: #ffffff;
+  --primary: #f25017;
+  --primary-foreground: #111116;
+  --secondary: #272730;
+  --secondary-foreground: #ffffff;
+  --muted: #272730;
+  --muted-foreground: #b9bac7;
+  --accent: #272730;
+  --accent-foreground: #ffffff;
+  --border: #32323e;
+  --input: #494956;
+  --ring: #fb8627;
 }
 @layer base {
   body {

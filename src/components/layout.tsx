@@ -19,7 +19,7 @@ import {
   LogOut,
   LifeBuoy,
 } from "lucide-react";
-import { useTheme } from "@/lib/theme";
+import { WorkspaceTheme } from "@/components/workspace-theme";
 import { toast } from "sonner";
 import {
   SidebarProvider,
@@ -42,8 +42,8 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Brand, roleName } from "@/components/common";
 import { CookiePreferencesButton } from "@/components/cookies";
-import { api, queryClient, useApi } from "@/lib/api";
-import type { Dashboard, Profile } from "@/lib/types";
+import { api, queryClient } from "@/lib/api";
+import type { Profile } from "@/lib/types";
 
 function CloseMobileNavigationOnRoute() {
   const { pathname } = useLocation();
@@ -55,89 +55,6 @@ function CloseMobileNavigationOnRoute() {
 export function Shell({ profile }: { profile: Profile }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { setTheme, resolvedTheme } = useTheme();
-  const panel = useApi<Dashboard>(
-    ["dashboard"],
-    "/me/dashboard",
-    profile.context === "PORTAL",
-  );
-  const personal = pathname.startsWith("/app") && pathname !== "/app/empresa";
-  useEffect(() => {
-    setTheme(personal ? panel.data?.mode || "system" : "system");
-  }, [personal, panel.data?.mode, setTheme]);
-  useEffect(() => {
-    const global = profile.organization?.theme;
-    const overrides = personal ? panel.data?.themeOverrides : undefined;
-    const theme = {
-      ...global,
-      ...overrides,
-      dark: { ...global?.dark, ...overrides?.dark },
-    };
-    const palette = resolvedTheme === "dark" ? theme.dark : theme;
-    const root = document.documentElement;
-    const mapping = {
-      accent: "--primary",
-      background: "--background",
-      surface: "--card",
-      text: "--foreground",
-      border: "--border",
-      focus: "--ring",
-    } as const;
-    const properties = [
-      ...Object.values(mapping),
-      "--primary-foreground",
-      "--font-sans",
-      "--radius",
-      "--workspace-background",
-      "font-size",
-    ];
-    for (const [key, variable] of Object.entries(mapping)) {
-      const value = palette[key as keyof typeof mapping];
-      if (value) root.style.setProperty(variable, value);
-      else root.style.removeProperty(variable);
-    }
-    if (palette.accent)
-      root.style.setProperty("--primary-foreground", "#ffffff");
-    else root.style.removeProperty("--primary-foreground");
-    if (theme.font)
-      root.style.setProperty(
-        "--font-sans",
-        {
-          humanist: '"Manrope Variable", sans-serif',
-          system: "system-ui, sans-serif",
-          serif: "Georgia, serif",
-        }[theme.font],
-      );
-    if (theme.radius)
-      root.style.setProperty(
-        "--radius",
-        { soft: ".85rem", square: ".3rem", round: "1.4rem" }[theme.radius],
-      );
-    if (theme.baseSize)
-      root.style.fontSize = { small: "14px", medium: "16px", large: "18px" }[
-        theme.baseSize
-      ];
-    const gradients = {
-      forest: "linear-gradient(135deg,#e7f0e8,#d2e2cf)",
-      ocean: "linear-gradient(135deg,#e3f0f8,#c9dfe9)",
-      iris: "linear-gradient(135deg,#f0e9f5,#dcd1e9)",
-    };
-    const background =
-      theme.backgroundKind === "image" && theme.backgroundAssetId
-        ? `linear-gradient(color-mix(in srgb,var(--background),transparent 8%),color-mix(in srgb,var(--background),transparent 8%)),url(/api/v1/assets/${theme.backgroundAssetId})`
-        : theme.backgroundKind === "gradient"
-          ? `linear-gradient(color-mix(in srgb,var(--background),transparent 15%),color-mix(in srgb,var(--background),transparent 15%)),${gradients[theme.gradient || "forest"]}`
-          : "none";
-    root.style.setProperty("--workspace-background", background);
-    return () => {
-      for (const property of properties) root.style.removeProperty(property);
-    };
-  }, [
-    personal,
-    profile.organization?.theme,
-    panel.data?.themeOverrides,
-    resolvedTheme,
-  ]);
   const basic = [
     { path: "/app", label: "Meu painel", icon: LayoutGrid },
     { path: "/app/favoritos", label: "Favoritos", icon: Star },
@@ -188,6 +105,7 @@ export function Shell({ profile }: { profile: Profile }) {
     <SidebarProvider
       style={{ "--sidebar-width": "15.5rem" } as React.CSSProperties}
     >
+      <WorkspaceTheme profile={profile} personal={false} />
       <CloseMobileNavigationOnRoute />
       <a href="#main" className="skip-link">
         Ir para o conteúdo

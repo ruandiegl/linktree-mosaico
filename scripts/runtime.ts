@@ -98,6 +98,11 @@ try {
     })
   )
     throw new Error("Falha no seed.");
+  if (
+    !test &&
+    (await run(["node_modules/tsx/dist/cli.mjs", "scripts/seed-home-demo.ts"]))
+  )
+    throw new Error("Falha na página demonstrativa.");
   const code = test
     ? await run([
         "node_modules/vitest/vitest.mjs",
