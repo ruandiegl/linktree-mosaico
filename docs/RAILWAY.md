@@ -6,7 +6,7 @@ Ambiente isolado autorizado em 01/12/2026. O Docker local e seus dados foram pre
 - Ambiente: `apresentacao` (`72d6b591-ddee-4ac7-91e7-01201982a0ea`).
 - URL publicada: <https://web-apresentacao.up.railway.app>.
 - Estado confirmado: web, worker e PostgreSQL online, uma réplica ativa de cada, sem trabalho de deploy pendente. Contas, conteúdo público e armazenamento validados.
-- Deployment final web: `ab8ce604-f988-4956-a601-f136b1ba17a8`; worker: `a3c3c10c-afa5-4514-8eef-b1b09faf863e`. Código da aplicação: `dfb0c96`, branch `feat/centralizador-links`.
+- Deployment atual web: `741935ec-429a-47dc-8273-c10b6760d707`; worker: `a3c3c10c-afa5-4514-8eef-b1b09faf863e`. Código da interface: `92c7f12`, branch `feat/centralizador-links`.
 
 ## Serviços
 
@@ -49,6 +49,8 @@ Validação remota concluída:
 - Novo deployment sem bootstrap preservou contas e links; sessão continuou válida, favoritos foram gravados e a página anônima continuou correta após logout.
 
 O histórico do Railway mantém as duas falhas iniciais de pre-deploy por URL vazia; não são falhas das réplicas atuais. A revisão técnica examinou imagem, exclusão de segredos, referências, permissões e idempotência do bootstrap. As referências e o procedimento de novo deploy foram corrigidos durante a validação. Revisão independente permanece pendente.
+
+Atualização da interface em 01/12/2026: botão de remoção com círculo vermelho de 26 px e área de toque preservada em 44 × 44 px, usando variante própria do Button shadcn. A regra global de tamanho foi considerada na redução visual. “Página inicial” aparece no menu principal e no menu lateral administrativo/técnico; o retorno fecha o menu e sai do modo de edição. Lint, tipos e build Linux aprovados. BrowserOS neo confirmou navegação a partir da gestão pública e do catálogo, encerramento da edição e tamanho/cor renderizados no site publicado. Sem mudanças de API, banco ou worker. Token temporário de envio revogado após a atualização.
 
 Após autenticar a CLI com o token via variável de processo, publicar cada serviço explicitamente:
 
