@@ -83,6 +83,9 @@ export async function validateIcon(
         "CalendarDays",
         "LifeBuoy",
         "GraduationCap",
+        "Instagram",
+        "Youtube",
+        "Linkedin",
         ...[
           "instagram",
           "facebook",

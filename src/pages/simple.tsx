@@ -59,7 +59,7 @@ import { WorkspaceTheme } from "@/components/workspace-theme";
 import { PageTransition } from "@/components/page-transition";
 import { LinkTile } from "@/components/link-tile";
 import { IdentityHeader } from "@/components/identity-header";
-import type { Dashboard, Profile, Section } from "@/lib/types";
+import type { CardStyle, Dashboard, Profile, Section } from "@/lib/types";
 import type { SocialLink } from "@/lib/social-links";
 
 type HomeLink = {
@@ -69,6 +69,7 @@ type HomeLink = {
   description: string;
   url: string;
   icon: string;
+  style?: CardStyle;
   featured?: boolean;
 };
 type Home = {
@@ -441,7 +442,7 @@ export function LinkRow({
   return (
     <li className="space-card">
       <div className="space-card-content">
-        <LinkTile link={link} publicAsset={publicAsset} />
+        <LinkTile link={link} style={link.style} publicAsset={publicAsset} />
       </div>
     </li>
   );

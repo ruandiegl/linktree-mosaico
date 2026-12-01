@@ -3,10 +3,71 @@ import { afterAll, expect, test } from "vitest";
 import { app } from "../server/app.js";
 import { db } from "../server/config.js";
 import { HttpClient } from "./http.js";
+import sharp from "sharp";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 
 const accounts = JSON.parse(readFileSync(".local/access.json", "utf8"));
 afterAll(async () => {
   await db.$disconnect();
+});
+
+test("ícone personalizado de um link projetado continua protegido contra retenção e exclusão", async () => {
+  const owner = new HttpClient(app);
+  const user = new HttpClient(app);
+  await owner.login(accounts[0]);
+  await user.login(accounts[1]);
+  const link = (
+    await owner.call("post", "/admin/catalog/links", {
+      title: "Ícone de link projetado",
+      url: "https://example.com/icone-projetado",
+      showOnHomepage: true,
+    })
+  ).body;
+  const image = await sharp({
+    create: { width: 2, height: 2, channels: 3, background: "#F25017" },
+  })
+    .png()
+    .toBuffer();
+  const uploaded = await user.upload(image, "PERSONAL_ICON");
+  expect(uploaded.status).toBe(201);
+  const assetId = uploaded.body.id;
+  let home = (await user.call("get", "/me/home")).body;
+  expect(
+    (
+      await user.call("patch", `/me/home/items/${link.id}`, {
+        version: home.version,
+        styleOverrides: { icon: `asset:${assetId}` },
+      })
+    ).status,
+  ).toBe(200);
+  expect(
+    (await user.call("get", "/me/dashboard")).body.items.some(
+      (item: { catalogLinkId?: string }) => item.catalogLinkId === link.id,
+    ),
+  ).toBe(false);
+  // Aging the fixture lets the real worker exercise the documented retention path.
+  await db.asset.update({
+    where: { id: assetId },
+    data: { createdAt: new Date(Date.now() - 2 * 86400000) },
+  });
+  await promisify(execFile)(
+    process.execPath,
+    ["node_modules/tsx/dist/cli.mjs", "server/worker.ts", "--once"],
+    { env: { ...process.env, MAIL_MODE: "preview" } },
+  );
+  expect((await user.call("get", `/assets/${assetId}`)).status).toBe(200);
+  expect((await user.call("delete", `/assets/${assetId}`)).status).toBe(409);
+  home = (await user.call("get", "/me/home")).body;
+  expect(
+    (
+      await user.call("patch", `/me/home/items/${link.id}`, {
+        version: home.version,
+        styleOverrides: { icon: null },
+      })
+    ).status,
+  ).toBe(200);
+  expect((await user.call("delete", `/assets/${assetId}`)).status).toBe(200);
 });
 
 test("restaurar padrões inclui preferências projetadas sem apagar favoritos", async () => {

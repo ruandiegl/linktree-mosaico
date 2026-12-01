@@ -236,6 +236,7 @@ test("publicação exibe somente links selecionados e públicos, enquanto o inte
       visibility: "PUBLIC",
       showOnHomepage: true,
       featured: true,
+      style: { background: "#114b5f", color: "#ffffff", radius: "round" },
     })
   ).body;
   const internal = (
@@ -257,12 +258,18 @@ test("publicação exibe somente links selecionados e públicos, enquanto o inte
   const link = response.body.links.find(
     (link: { id: string }) => link.id === published.id,
   );
+  expect(link.style).toEqual({
+    background: "#114b5f",
+    color: "#ffffff",
+    radius: "round",
+  });
   expect(Object.keys(link).sort()).toEqual([
     "createdAt",
     "description",
     "featured",
     "icon",
     "id",
+    "style",
     "title",
     "url",
   ]);

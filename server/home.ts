@@ -5,7 +5,7 @@ import { orgId, editorRoles } from "./domain.js";
 import { ensure, id, AppError, homePatchSchema } from "./rules.js";
 import { defaultSocialLinks } from "./home-defaults.js";
 import { storage } from "./storage.js";
-import { themeSchema } from "./rules.js";
+import { styleSchema, themeSchema } from "./rules.js";
 export const home = Router();
 const publicWhere = {
   archivedAt: null,
@@ -36,6 +36,7 @@ async function response(organizationId?: string, authenticated = false) {
           url: true,
           icon: true,
           featured: true,
+          style: true,
           createdAt: true,
           section: { select: { id: true, name: true, position: true } },
         },
@@ -51,7 +52,10 @@ async function response(organizationId?: string, authenticated = false) {
       logoLightUrl: logo || "/brand/mosaico-logo.svg",
       socialLinks: theme.publicHome?.socialLinks ?? defaultSocialLinks,
     },
-    links: links.map(({ section: _section, ...link }) => link),
+    links: links.map(({ section: _section, style, ...link }) => ({
+      ...link,
+      style: styleSchema.omit({ icon: true }).parse(style),
+    })),
     categories: [
       ...new Map(links.map((link) => [link.section.id, link.section])).values(),
     ]

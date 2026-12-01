@@ -3,6 +3,30 @@ import { readFileSync } from "node:fs";
 import { app } from "../server/app.js";
 import { db } from "../server/config.js";
 import { HttpClient } from "./http.js";
+
+test.each(["Instagram", "Youtube", "Linkedin"])(
+  "seletor permite salvar o ícone %s em links pessoais e oficiais",
+  async (icon) => {
+    const editor = new HttpClient(app);
+    await editor.login(accounts[2]);
+    for (const path of ["/me/links", "/admin/catalog/links"]) {
+      const created = await editor.call("post", path, {
+        title: `Canal ${icon}`,
+        url: `https://example.com/icon-${icon.toLowerCase()}`,
+        icon,
+      });
+      expect(created.status).toBe(201);
+      expect(created.body.icon).toBe(icon);
+      expect(
+        (
+          await editor.call("post", `${path}/${created.body.id}/archive`, {
+            version: created.body.version,
+          })
+        ).status,
+      ).toBe(200);
+    }
+  },
+);
 const accounts = JSON.parse(readFileSync(".local/access.json", "utf8"));
 afterAll(() => db.$disconnect());
 test("edição de conteúdo não altera links oficiais nem deixa uma gravação parcial em erro", async () => {
