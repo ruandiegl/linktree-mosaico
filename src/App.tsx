@@ -6,20 +6,15 @@ import { Blank, Loading, Failure } from "@/components/common";
 import { CookiePolicy } from "@/components/cookies";
 import { AccessHelp, Invite } from "@/pages/access";
 import { LoginPage } from "@/components/login-form";
-import {
-  SimpleShell,
-  CompanyHome,
-  PersonalHome,
-  useSession,
-} from "@/pages/simple";
+import { SimpleShell, CompanyHome, useSession } from "@/pages/simple";
 import type { Profile } from "@/lib/types";
 
 const Shell = lazy(() =>
   import("@/components/layout").then((module) => ({ default: module.Shell })),
 );
-const DashboardPage = lazy(() =>
-  import("@/pages/dashboard").then((module) => ({
-    default: module.DashboardPage,
+const PersonalHome = lazy(() =>
+  import("@/pages/personal-space").then((module) => ({
+    default: module.PersonalHome,
   })),
 );
 const CatalogPage = lazy(() =>
@@ -161,7 +156,7 @@ export default function App() {
             <Route
               path="/meu-espaco/editar"
               element={portal(
-                logged && <DashboardPage profile={logged} editor />,
+                logged && <PersonalHome profile={logged} editor />,
               )}
             />
             <Route path="/empresa" element={portal(<CatalogPage />)} />

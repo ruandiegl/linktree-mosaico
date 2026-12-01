@@ -7,5 +7,6 @@ function luminance(hex: string) {
 export function buttonForeground(accent: string) {
   const light = luminance(accent);
   const dark = luminance("#111116");
-  return (light + 0.05) / (dark + 0.05) >= 4.5 ? "#111116" : "#ffffff";
+  if ((light + 0.05) / (dark + 0.05) >= 4.5) return "#111116";
+  return 1.05 / (light + 0.05) >= 4.5 ? "#ffffff" : "#000000";
 }

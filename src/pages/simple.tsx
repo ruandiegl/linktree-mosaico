@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -6,7 +6,6 @@ import {
   UserRound,
   Sun,
   Moon,
-  ChevronRight,
   Pencil,
   Link2,
   Star,
@@ -43,23 +42,16 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import {
-  Item as Row,
-  ItemMedia,
-  ItemContent,
-  ItemTitle,
-  ItemDescription,
-  ItemActions,
-} from "@/components/ui/item";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { CookieNotice, CookiePreferencesButton } from "@/components/cookies";
 import { LoginForm } from "@/components/login-form";
-import { Blank, Failure, Loading, linkIcon } from "@/components/common";
+import { Blank, Failure, Loading } from "@/components/common";
 import { api, ApiError, queryClient, useApi } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
 import { WorkspaceTheme } from "@/components/workspace-theme";
-import { buttonForeground } from "@/lib/contrast";
-import type { Dashboard, Profile, CardStyle } from "@/lib/types";
+import { LinkTile } from "@/components/link-tile";
+import { IdentityHeader } from "@/components/identity-header";
+import type { Dashboard, Profile } from "@/lib/types";
 
 type HomeLink = {
   id: string;
@@ -276,8 +268,9 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
         tabIndex={-1}
         className={cn(
           "linktree-main",
-          !["/", "/meu-espaco", "/favoritos"].includes(pathname) &&
-            "linktree-secondary",
+          !["/", "/meu-espaco", "/meu-espaco/editar", "/favoritos"].includes(
+            pathname,
+          ) && "linktree-secondary",
         )}
       >
         <Outlet />
@@ -304,75 +297,13 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
 export function LinkRow({
   link,
   publicAsset = false,
-  style,
-  compact = false,
 }: {
   link: HomeLink;
   publicAsset?: boolean;
-  style?: CardStyle;
-  compact?: boolean;
 }) {
-  const Icon = linkIcon(style?.icon || link.icon);
-  const icon = style?.icon || link.icon;
-  const customPalette = !!(style?.background || style?.color);
-  const email = link.url.startsWith("mailto:");
-  const custom: CSSProperties = {
-    background: style?.background || (style?.color ? "#ffffff" : undefined),
-    color:
-      style?.color ||
-      (style?.background ? buttonForeground(style.background) : undefined),
-    borderColor: style?.border,
-    borderRadius: style?.radius
-      ? { square: "3px", soft: "10px", round: "24px" }[style.radius]
-      : undefined,
-    boxShadow: style?.shadow
-      ? {
-          none: "none",
-          soft: "0 3px 10px #00000012",
-          raised: "0 8px 24px #00000020",
-        }[style.shadow]
-      : undefined,
-  };
   return (
     <li>
-      <Row
-        variant={link.featured ? "featured" : "linktree"}
-        size="linktree"
-        asChild
-        data-custom-palette={customPalette}
-        data-compact={compact}
-        style={custom}
-      >
-        <a
-          href={link.url}
-          target={email ? undefined : "_blank"}
-          rel="noopener noreferrer"
-          referrerPolicy="no-referrer"
-          aria-label={`${link.title} (${email ? "abrir email" : "abre em nova aba"})`}
-        >
-          <ItemMedia variant="linktree" aria-hidden="true">
-            {icon.startsWith("asset:") ? (
-              <img
-                src={`/api/v1/${publicAsset ? "public/" : ""}assets/${icon.slice(6)}`}
-                alt=""
-                width="24"
-                height="24"
-              />
-            ) : (
-              <Icon />
-            )}
-          </ItemMedia>
-          <ItemContent>
-            <ItemTitle>{link.title}</ItemTitle>
-            {link.description && (
-              <ItemDescription>{link.description}</ItemDescription>
-            )}
-          </ItemContent>
-          <ItemActions aria-hidden="true">
-            <ChevronRight />
-          </ItemActions>
-        </a>
-      </Row>
+      <LinkTile link={link} publicAsset={publicAsset} />
     </li>
   );
 }
@@ -389,7 +320,6 @@ export function CompanyHome({ profile }: { profile?: Profile | null }) {
       ),
     refetchInterval: 30000,
   });
-  const { resolvedTheme } = useTheme();
   if (query.isPending) return <Loading />;
   if (query.error || !query.data)
     return <Failure error={query.error} retry={() => void query.refetch()} />;
@@ -403,24 +333,7 @@ export function CompanyHome({ profile }: { profile?: Profile | null }) {
   });
   return (
     <section className="linktree-page">
-      <header className="linktree-profile">
-        <h1>
-          <img
-            className={
-              resolvedTheme === "light" &&
-              brand.logoLightUrl.startsWith("/brand/")
-                ? "official-logo logo-on-orange"
-                : "official-logo"
-            }
-            src={resolvedTheme === "dark" ? brand.logoUrl : brand.logoLightUrl}
-            alt={brand.name}
-            width="270"
-            height="42"
-          />
-        </h1>
-        <p className="profile-handle">Mosaico &amp; Co.</p>
-        <p className="profile-description">{brand.description}</p>
-      </header>
+      <IdentityHeader {...brand} />
       {links.length ? (
         <ul className="linktree-links" aria-label="Links da Mosaico">
           {links.map((link) => (
@@ -437,69 +350,6 @@ export function CompanyHome({ profile }: { profile?: Profile | null }) {
         <p className="demo-caption">
           Links de demonstração · em breve, nossos canais oficiais.
         </p>
-      )}
-    </section>
-  );
-}
-export function PersonalHome({
-  profile,
-  favorites = false,
-}: {
-  profile: Profile;
-  favorites?: boolean;
-}) {
-  const query = useApi<Dashboard>(["dashboard"], "/me/dashboard");
-  if (query.isPending) return <Loading />;
-  if (query.error || !query.data)
-    return <Failure error={query.error} retry={() => void query.refetch()} />;
-  const dashboard = query.data;
-  const items = dashboard.items.filter((item) => !favorites || item.favorite);
-  return (
-    <section className="linktree-page">
-      <header className="personal-profile">
-        <Avatar className="size-16 mx-auto">
-          <AvatarFallback className="text-xl">
-            {profile.displayName.slice(0, 1)}
-          </AvatarFallback>
-        </Avatar>
-        <h1>{favorites ? "Meus favoritos" : profile.displayName}</h1>
-        <p>{favorites ? "Seus atalhos de sempre." : "Meu espaço de links"}</p>
-      </header>
-      {items.length ? (
-        dashboard.sections.map((section) => {
-          const group = items
-            .filter((item) => item.dashboardSectionId === section.id)
-            .sort((a, b) => a.position - b.position);
-          return group.length ? (
-            <section className="personal-group" key={section.id}>
-              <h2>{section.name}</h2>
-              <ul className="linktree-links">
-                {group.map((item) => (
-                  <LinkRow
-                    key={item.id}
-                    compact={dashboard.density === "compact"}
-                    link={{
-                      ...item.link,
-                      title: item.labelOverride || item.link.title,
-                      featured: false,
-                    }}
-                    style={{ ...item.link.style, ...item.styleOverrides }}
-                  />
-                ))}
-              </ul>
-            </section>
-          ) : null;
-        })
-      ) : (
-        <Blank
-          title="Seu espaço começa aqui"
-          description="Adicione seus links favoritos pelo menu."
-          action={
-            <Button asChild>
-              <Link to="/meu-espaco/editar">Adicionar meu primeiro link</Link>
-            </Button>
-          }
-        />
       )}
     </section>
   );

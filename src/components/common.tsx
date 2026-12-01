@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { brandGlyphs } from "@/components/brand-icons";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   Empty,
@@ -59,7 +60,8 @@ const glyphs: Record<string, LucideIcon> = {
   LifeBuoy,
   GraduationCap,
 };
-export const linkIcon = (name: string): LucideIcon => glyphs[name] || Globe;
+export const linkIcon = (name: string): LucideIcon =>
+  glyphs[name] || brandGlyphs[name] || Globe;
 export const iconOptions = Object.keys(glyphs).map((value) => ({
   value,
   label: (

@@ -32,3 +32,13 @@ Tema pessoal e imagens privadas são aplicados apenas ao espaço pessoal e retir
 **frontend-design** orientou a composição fiel ao pedido. **ui-ux-pro-max** confirmou a direção minimalista na busca explícita por estilo; a sugestão genérica de hero comercial foi descartada. **shadcn** orientou a instalação do Item oficial e a composição dos controles. **tdd** foi aplicado às fronteiras HTTP/PostgreSQL: página anônima, publicação e contraste tiveram falha observada antes da implementação. As demais verificações novas de isolamento e imagens são regressões, sem alegar escrita anterior ao código.
 
 O pacote completo permanece em `Plans/referencias/`; somente logos e fonte necessários são servidos em `public/`. A documentação da identidade e o PDF não são publicados pelo Vite nem pelo build.
+
+## Edição na mesma apresentação — plano 002
+
+Consulta e edição pessoais compartilham `IdentityHeader` e `LinkTile` com a página institucional. A edição mantém a largura de 600 px; adiciona controles de remoção, ações e arraste nas faixas, sem a antiga grade de dashboard. Categorias aparecem como subtítulos. Preferências e cores já salvas são preservadas.
+
+O arraste usa dnd-kit já instalado, lista vertical e overlay. Vizinhos se deslocam com transição de 220 ms; a faixa ativa deixa uma posição tracejada. Mouse, toque com pressão prolongada, teclado e menus oferecem caminhos equivalentes. A pequena oscilação é exclusiva da edição e para com movimento reduzido, assim como a animação de soltura.
+
+Busca e filtros ficam no próprio espaço pessoal. Resultados são calculados localmente enquanto se digita; a ordem por nome/data não altera a ordem salva. Arraste fica indisponível com filtros ativos, com ação explícita para limpá-los. A cor escolhida define automaticamente um texto contrastante, incluindo preto puro para cinzas intermediários.
+
+Ícones padrão usam Lucide; 17 marcas usam caminhos SVG locais do pacote [Simple Icons](https://github.com/simple-icons/simple-icons), sem consultas a CDNs. O seletor visual usa Popover e ToggleGroup do shadcn, com busca e separação entre padrão e marcas. O backend mantém uma lista fechada de identificadores permitidos.

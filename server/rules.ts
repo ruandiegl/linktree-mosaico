@@ -234,7 +234,11 @@ export function validateTheme(theme: z.infer<typeof themeSchema>) {
     (value): value is string => !!value,
   ))
     ensure(
-      Math.max(contrast(accent, "#111116"), contrast(accent, "#ffffff")) >= 4.5,
+      Math.max(
+        contrast(accent, "#111116"),
+        contrast(accent, "#ffffff"),
+        contrast(accent, "#000000"),
+      ) >= 4.5,
       400,
       "LOW_CONTRAST",
       "Escolha uma cor de destaque que mantenha o contraste dos botões.",

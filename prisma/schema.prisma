@@ -194,6 +194,7 @@ model DashboardItem {
   favorite Boolean @default(false)
   labelOverride String?
   styleOverrides Json @default("{}")
+  createdAt DateTime @default(now()) @db.Timestamptz
   position Int
   @@unique([dashboardId,catalogLinkId])
   @@unique([dashboardId,personalLinkId])

@@ -14,6 +14,8 @@ import {
   stylePatchSchema,
   themePatchSchema,
   mergeOverrides,
+  linkSchema,
+  validateUrl,
 } from "./rules.js";
 import {
   addItem,
@@ -215,6 +217,7 @@ dashboard.patch("/me/dashboard/items/:id", async (req, res) => {
       favorite: z.boolean().optional(),
       labelOverride: z.string().trim().max(100).nullable().optional(),
       styleOverrides: stylePatchSchema.optional(),
+      personalLink: linkSchema.extend({ version }).optional(),
     })
     .parse(req.body);
   res.json(
@@ -225,6 +228,40 @@ dashboard.patch("/me/dashboard/items/:id", async (req, res) => {
         include: { catalogLink: true, personalLink: true },
       });
       ensure(item, 404, "NOT_FOUND", "Cartão não encontrado.");
+      if (input.personalLink) {
+        const link = item.personalLink;
+        ensure(
+          link && link.ownerMembershipId === req.auth!.membershipId,
+          403,
+          "FORBIDDEN",
+          "Somente seus links pessoais podem ser alterados aqui.",
+        );
+        ensure(
+          link.version === input.personalLink.version,
+          409,
+          "VERSION_CONFLICT",
+          "O link mudou em outra sessão. Atualize antes de continuar.",
+        );
+        const personal = input.personalLink;
+        const url = validateUrl(
+          personal.url,
+          req.auth!.membership!.organization.allowedInternalTargets,
+        );
+        await validateIcon(tx, req, personal.icon, true);
+        validateStyle(personal.style);
+        await tx.personalLink.update({
+          where: { id: link.id },
+          data: {
+            title: personal.title,
+            description: personal.description,
+            url,
+            normalizedUrl: url,
+            icon: personal.icon,
+            style: personal.style,
+            version: { increment: 1 },
+          },
+        });
+      }
       await validateIcon(
         tx,
         req,
@@ -239,7 +276,8 @@ dashboard.patch("/me/dashboard/items/:id", async (req, res) => {
       if (styleOverrides)
         validateStyle(
           styleSchema.parse({
-            ...((item.catalogLink || item.personalLink)?.style as object),
+            ...((input.personalLink?.style ||
+              (item.catalogLink || item.personalLink)?.style) as object),
             ...styleOverrides,
           }),
         );

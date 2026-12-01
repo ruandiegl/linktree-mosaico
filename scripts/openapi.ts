@@ -37,6 +37,7 @@ const schemas: Record<string, z.ZodType> = {
     favorite: z.boolean().optional(),
     labelOverride: z.string().max(100).nullable().optional(),
     styleOverrides: stylePatchSchema.optional(),
+    personalLink: linkSchema.extend({ version }).optional(),
   }),
   DashboardPatch: z.object({
     version,

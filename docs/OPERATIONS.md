@@ -12,6 +12,8 @@ O workflow em `.github/workflows/checks.yml` executa instalação, geração Pri
 
 ## Publicação dos links e imagens
 
+A migração 005 acrescenta `DashboardItem.createdAt` para ordenar inclusões por data. Inclusões anteriores recebem a data da migração; não há reconstrução de datas históricas. O `PATCH /me/dashboard/items/:id` aceita `personalLink` com versão própria para atualizar o conteúdo pessoal junto às preferências em uma transação. Conteúdo de links oficiais não pode ser alterado por esse campo; versões obsoletas e validações inválidas desfazem a operação inteira.
+
 A migração 004 adiciona `visibility` e `showOnHomepage`. Links existentes permanecem privados e fora da página inicial. Somente editores, administradores e proprietários alteram esses campos. `featured` e `seedOnboarding` não autorizam publicação. Destinos públicos são validados sem exceções de intranet.
 
 `GET /public/home` usa exclusivamente a organização definida por `DEPLOYMENT_ORGANIZATION_ID` (ou a mais antiga, fallback de desenvolvimento). Configure esse ID explicitamente em produção. A resposta contém somente marca e campos de navegação. `GET /organization/home` exige sessão empresarial e usa a própria organização.

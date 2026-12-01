@@ -71,6 +71,7 @@ export type LinkRecord = {
 };
 export type Item = {
   id: string;
+  createdAt: string;
   catalogLinkId?: string;
   personalLinkId?: string;
   dashboardSectionId: string;

@@ -1,3 +1,56 @@
+# Entrega local — edição do espaço Linktree
+
+O [plano 002](../Plans/editar-espaco-linktree-002.md) foi executado em 30/11/2026 na branch `feat/centralizador-links`, sobre `912317e`. A experiência anterior do plano 001 continua descrita abaixo como histórico. Repositório sem remoto; nenhuma publicação, PR ou configuração de produção foi feita.
+
+## Resultado atual
+
+- “Meu espaço” e “Editar meu espaço” usam o mesmo cabeçalho e as mesmas faixas da página Linktree, com coluna de 600 px. O editor antigo em grade foi substituído.
+- Em edição: X no canto superior direito, oscilação discreta, arraste vertical com vizinhos animados e posição tracejada. Há alternativas por teclado e menus de mover para cima/baixo ou trocar categoria.
+- Modal curto para criar/editar com nome, descrição, endereço, cor e seletor visual de ícones. São 13 opções padrão e 17 marcas, incluindo Instagram, Facebook, Figma, WhatsApp e GitHub. Links oficiais recebem somente preferências pessoais; seus endereços não são alterados pela pessoa.
+- Categorias como subtítulos, criação, renomeação, ordenação e remoção com realocação dos links para a categoria principal.
+- Busca instantânea em nome, descrição e URL, sem exigir acentos. Filtros por categoria, favoritos e origem, com ordem manual, recentes, antigos e A–Z/Z–A. Ordenação de resultados não altera a ordem salva. Filtros ativos suspendem o arraste manual e oferecem ação de limpeza.
+- Remover pelo X retira a inclusão do espaço; a biblioteca e o catálogo original são preservados.
+- Migração 005 aditiva para data da inclusão. Edição de conteúdo pessoal e preferências ocorre na mesma transação, com versões e rollback. Datas anteriores não conhecidas recebem a data da migração.
+
+## Validação desta implementação
+
+| Verificação         | Resultado                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------- |
+| `npm test`          | **37 testes aprovados**, PostgreSQL real isolado; 33 regressões anteriores e quatro testes novos. |
+| `npm run lint`      | Aprovado.                                                                                         |
+| `npm run typecheck` | Aprovado para frontend, servidor, ferramentas e testes.                                           |
+| `npm run build`     | Aprovado, frontend e servidor; sem aviso de tamanho de chunk.                                     |
+| `npm run docs:api`  | Contrato atualizado, 64 rotas.                                                                    |
+| `git diff --check`  | Sem erros.                                                                                        |
+
+Ciclos de falha observada antes da implementação: data da inclusão, ícones de marcas permitidos e edição conjunta com preferências antigas. Regressões adicionais verificam rollback em erro e recusa de alteração de conteúdo oficial.
+
+No BrowserOS neo, com conta local existente e preservação dos dados anteriores:
+
+- Criar categoria e link de demonstração pelo formulário, selecionar Instagram, escolher categoria e salvar.
+- Encontrar “Documentação” por `documentacao`, Webmail por trecho da descrição sem acentos e por `outlook.office`. Busca sem correspondência apresenta orientação e limpeza.
+- Arrastar o link com mouse entre categorias, recarregar e confirmar a persistência. Organizar por teclado e confirmar a nova ordem depois de o salvamento concluir.
+- Observar deslocamentos de `+101/-101 px` com transição de `0.22s`, placeholder com borda `dashed` e animação `space-wiggle`. Escape preservou a ordem anterior.
+- Ativar o arraste por pressão prolongada com toque emulado e cancelar. Emulação de movimento reduzido desativou a oscilação.
+- Filtrar favoritos, categoria e últimos adicionados; o link novo apareceu primeiro nos resultados de recentes.
+- Editar descrição, endereço e cor do link pessoal. Cinza `#777777` recebeu texto preto, com atualização confirmada na interface.
+- Remover o link temporário pelo X e conferir o estado sem resultados. Dados e preferências anteriores não foram reinicializados.
+- Em viewport de 375 px, largura de conteúdo de 375 px, sem rolagem horizontal. A validação usou navegador emulado, não aparelhos físicos.
+
+## Autoavaliação técnica
+
+Revisados o diff e os arquivos novos: separação de rotas, arraste entre categorias, cancelamento, ordenação completa incluindo inclusões arquivadas, filtros sem mutação da ordem, formulário, biblioteca de ícones, migração, escopo do conteúdo e versões.
+
+Achados corrigidos: edição pessoal poderia deixar o nome/cor antigos em preferências (**média**), resolvida com gravação transacional; ordenar recentes mantendo grupos impedia uma ordenação global (**média**), resolvida com lista de resultados; cinzas intermediários exigiam um terceiro primeiro plano para contraste (**baixa**), resolvida com preto puro. Verificados rollback e recusa de alteração oficial pela nova operação. Nenhum achado crítico ou alto conhecido permanece nesta implementação.
+
+A autoavaliação não substitui a revisão independente. Homologação com leitor de tela, outros navegadores e aparelhos físicos continua pendente, assim como remoto, PR e Preview hospedada.
+
+Para revisar: abrir `http://localhost:5174`, entrar com uma conta de `.local/acesso.txt`, acessar **Editar meu espaço**, criar categoria/link, arrastar, pesquisar e filtrar. A URL direta é `/meu-espaco/editar`. Nenhum segredo está incluído no commit.
+
+---
+
+## Histórico — entrega do plano 001
+
 # Entrega local — experiência Linktree
 
 Plano executado: [simplificar-linktree-001](../Plans/simplificar-linktree-001.md), em 30/11/2026. Branch `feat/centralizador-links`, reutilizada. Repositório independente, sem remoto; `main` permanece no commit inicial `60aa850`. A pasta vizinha `Site-Mosaico` foi preservada. Nenhum push, PR, merge, configuração Vercel ou deploy foi feito.

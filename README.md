@@ -30,6 +30,10 @@ A página inicial está em `/`. Entre pelo ícone de pessoa no topo direito. O m
 
 Os programadores usam `/gestao/entrar`; o console fica separado da experiência comum. Os links simulados são criados uma vez no desenvolvimento e nunca em produção. Alterações posteriores são preservadas.
 
+Em **Editar meu espaço**, as mesmas faixas recebem X para remover, menu de ações e arraste vertical com preview pontilhado. Arraste com mouse, mantenha pressionado no celular ou use espaço e setas no teclado. O menu também oferece mover para cima/baixo e trocar de categoria. **Adicionar link** abre o formulário com nome, descrição, endereço, cor e ícones padrão ou de marcas; **Nova categoria** cria um subtítulo para separar os links. O X retira o link do espaço e preserva sua origem na biblioteca.
+
+A pesquisa encontra nome, descrição e endereço sem exigir acentos. **Filtros** combina categoria, favoritos, origem e ordenação por adição ou nome. A ordenação por nome/data mostra uma lista de resultados; a ordem manual mantém os subtítulos. Limpe busca e filtros para reorganizar manualmente. Edições são salvas automaticamente.
+
 ## Funcionalidades
 
 - Página institucional sem login, com seleção explícita de links públicos e proteção dos links internos.
