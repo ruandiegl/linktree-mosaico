@@ -12,11 +12,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { buttonForeground } from "@/lib/contrast";
 
-// Only the three colors with confirmed HEX values in the supplied brand manual.
+// Confirmed brand colors and the existing dark card surface requested for links.
 const palette = [
   { name: "Laranja principal", color: "#f25017" },
   { name: "Laranja de apoio", color: "#fb8627" },
   { name: "Branco", color: "#ffffff" },
+  { name: "Escuro", color: "#1b1b23" },
 ];
 const validHex = /^#[0-9a-f]{6}$/i;
 
@@ -92,7 +93,11 @@ export function LinkColorPicker({
             </span>
           </ToggleGroupItem>
         ))}
-        <ToggleGroupItem value="custom" aria-label="Cor personalizada">
+        <ToggleGroupItem
+          value="custom"
+          aria-label="Cor personalizada"
+          className="col-span-2"
+        >
           <Palette aria-hidden="true" />
           <span className="link-color-option">
             <span>Cor personalizada</span>

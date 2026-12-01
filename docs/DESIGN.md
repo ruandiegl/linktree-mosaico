@@ -30,7 +30,7 @@ Conferidos requisitos do plano 005 e pedido de substituir o CRM pelo padrão da 
 
 ## Paleta dos links — 01/12/2026
 
-Criação e edição, tanto no espaço pessoal quanto no catálogo/página pública, compartilham LinkColorPicker. As opções rápidas são as três cores com HEX confirmado na seção 5.3 da identidade fornecida: Laranja principal `#F25017`, Laranja de apoio `#FB8627` e Branco `#FFFFFF`. Amarelo e preto/grafite não recebem HEX institucional inventado.
+Criação e edição, tanto no espaço pessoal quanto no catálogo/página pública, compartilham LinkColorPicker. As opções rápidas são as três cores com HEX confirmado na seção 5.3 da identidade fornecida: Laranja principal `#F25017`, Laranja de apoio `#FB8627` e Branco `#FFFFFF`, mais **Escuro `#1B1B23`**, solicitado pelo usuário e igual à superfície das caixas do tema dark (`--card`). Esse tom reutiliza o token da interface; não atribui um HEX institucional novo à marca. A opção personalizada ocupa uma linha própria após as quatro cores.
 
 Cor personalizada permite seletor nativo ou entrada `#RRGGBB`; valores incompletos/inválidos impedem o envio do formulário. Cores próprias já salvas abrem nesse modo e não são substituídas por um preset. Ao alternar entre presets e a opção personalizada, a última cor própria válida é preservada enquanto o diálogo fica aberto. Nomes, códigos, estado selecionado e marca de seleção acompanham as amostras; o uso não depende apenas da percepção de cores.
 
