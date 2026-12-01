@@ -64,6 +64,7 @@ test("publicação exibe somente links selecionados e públicos, enquanto o inte
     (link: { id: string }) => link.id === published.id,
   );
   expect(Object.keys(link).sort()).toEqual([
+    "createdAt",
     "description",
     "featured",
     "icon",

@@ -1,6 +1,7 @@
 import type { Request } from "express";
 import { db, type Tx } from "./config.js";
 import { ensure, normalize, id } from "./rules.js";
+import { homeSection } from "./home-state.js";
 
 export const orgId = (req: Request) => req.auth!.membership!.organizationId;
 export const memberId = (req: Request) => req.auth!.membershipId!;
@@ -144,6 +145,11 @@ export async function addItem(
     favorite?: boolean;
   },
 ) {
+  if (input.dashboardSectionId)
+    input = {
+      ...input,
+      dashboardSectionId: await homeSection(tx, req, input.dashboardSectionId),
+    };
   ensure(
     !!input.catalogLinkId !== !!input.personalLinkId,
     400,

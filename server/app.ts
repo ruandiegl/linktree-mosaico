@@ -15,6 +15,7 @@ import { dashboard } from "./dashboard.js";
 import { administration } from "./administration.js";
 import { files } from "./files.js";
 import { home } from "./home.js";
+import { unifiedHome } from "./unified-home.js";
 
 export const app = express();
 app.disable("x-powered-by");
@@ -54,6 +55,7 @@ app.use((req, res, next) => {
     );
   next();
 });
+app.use("/api/v1/me/home/order", express.json({ limit: "192kb" }));
 app.use(express.json({ limit: "96kb" }), cookieParser());
 app.get("/api/v1/health/live", (_req, res) => res.json({ status: "ok" }));
 app.get("/api/v1/health/ready", async (_req, res) => {
@@ -112,7 +114,7 @@ api.use(
     },
   }),
 );
-api.use(home, identity, catalog, dashboard, administration, files);
+api.use(home, unifiedHome, identity, catalog, dashboard, administration, files);
 app.use("/api/v1", api);
 app.use("/api", (_req, res) =>
   res

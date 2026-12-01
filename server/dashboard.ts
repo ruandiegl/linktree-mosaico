@@ -2,6 +2,8 @@ import { Router } from "express";
 import { z } from "zod";
 import { db, transaction } from "./config.js";
 import { requireAuth, portal } from "./auth.js";
+import { homeState, retainHomePositions } from "./home-state.js";
+import { homeSnapshot } from "./home-projection.js";
 import {
   id,
   version,
@@ -328,8 +330,14 @@ dashboard.post("/me/dashboard/reset", async (req, res) => {
     .parse(req.body);
   await transaction(async (tx) => {
     const data = await getDashboard(req, tx);
+    const before = await homeSnapshot(req, tx);
+    const state = homeState.parse(data.homeOverrides);
     await bumpDashboard(tx, data.id, input.version);
     if (input.scope !== "ORDER") {
+      for (const preference of Object.values(state.items)) {
+        preference.styleOverrides = {};
+        preference.labelOverride = null;
+      }
       await tx.dashboard.update({
         where: { id: data.id },
         data: {
@@ -351,6 +359,22 @@ dashboard.post("/me/dashboard/reset", async (req, res) => {
     });
     if (input.scope === "ALL") {
       const fallback = data.sections.find((s) => s.isDefault)!;
+      state.categories = {};
+      for (const category of await tx.catalogSection.findMany({
+        where: { organizationId: req.auth!.membership!.organizationId },
+      }))
+        state.categories[category.id] = { targetId: fallback.id };
+      state.order = [
+        {
+          id: fallback.id,
+          itemIds: [
+            ...new Set([
+              ...before.order.flatMap((section) => section.itemIds),
+              ...state.order.flatMap((section) => section.itemIds),
+            ]),
+          ],
+        },
+      ];
       for (const [position, item] of items.entries())
         await tx.dashboardItem.update({
           where: { id: item.id },
@@ -370,6 +394,26 @@ dashboard.post("/me/dashboard/reset", async (req, res) => {
       });
     }
     if (input.scope === "ORDER") {
+      const current = await homeSnapshot(req, tx);
+      const names = new Map(
+        current.items.map((item) => [
+          item.id,
+          item.labelOverride || item.link.title,
+        ]),
+      );
+      state.order = retainHomePositions(
+        state.order,
+        [...current.sections]
+          .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+          .map((section) => ({
+            id: section.id,
+            itemIds: [
+              ...current.order.find((s) => s.id === section.id)!.itemIds,
+            ].sort((a, b) =>
+              (names.get(a) || a).localeCompare(names.get(b) || b, "pt-BR"),
+            ),
+          })),
+      );
       const sections = [...data.sections].sort((a, b) =>
         a.name.localeCompare(b.name, "pt-BR"),
       );
@@ -395,6 +439,10 @@ dashboard.post("/me/dashboard/reset", async (req, res) => {
           });
       }
     }
+    await tx.dashboard.update({
+      where: { id: data.id },
+      data: { homeOverrides: state },
+    });
   });
   res.json({ ok: true });
 });

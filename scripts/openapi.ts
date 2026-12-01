@@ -50,6 +50,25 @@ const schemas: Record<string, z.ZodType> = {
     version,
     sections: z.array(z.object({ id, itemIds: z.array(id) })).max(30),
   }),
+  HomeOrder: z.object({
+    version,
+    sections: z
+      .array(z.object({ id, itemIds: z.array(id).max(2500) }))
+      .max(300),
+  }),
+  HomeItemPatch: z.object({
+    version,
+    favorite: z.boolean().optional(),
+    hidden: z.boolean().optional(),
+    labelOverride: z.string().trim().max(100).nullable().optional(),
+    styleOverrides: stylePatchSchema.optional(),
+  }),
+  RestoreHomeItem: z.object({
+    version,
+    catalogLinkId: id.optional(),
+    personalLinkId: id.optional(),
+    dashboardSectionId: id.optional(),
+  }),
   CatalogOrder: z.object({
     version,
     sectionIds: z.array(id),
@@ -385,6 +404,54 @@ route(
   "get",
   "/me/dashboard",
   "Consultar painel ativo e ordem com posições arquivadas",
+);
+route(
+  "get",
+  "/me/home",
+  "Consultar página única; leitura sem efeitos, ordem canônica e preferências pessoais",
+);
+route(
+  "get",
+  "/me/home/saved",
+  "Listar links permitidos ausentes da página, inclusive ocultados",
+);
+route(
+  "post",
+  "/me/home/items",
+  "Reincluir link salvo ou oculto sem duplicar",
+  "RestoreHomeItem",
+  "PORTAL",
+  true,
+);
+route(
+  "patch",
+  "/me/home/items/{id}",
+  "Personalizar favorito, rótulo, estilo ou ocultação pelo ID canônico",
+  "HomeItemPatch",
+);
+route(
+  "delete",
+  "/me/home/items/{id}",
+  "Ocultar pessoalmente sem apagar o link original",
+  "Version",
+);
+route(
+  "put",
+  "/me/home/order",
+  "Substituir a ordem completa da página única, preservando referências inativas",
+  "HomeOrder",
+);
+route(
+  "patch",
+  "/me/home/sections/{id}",
+  "Renomear categoria só para a própria conta",
+  "Section",
+);
+route(
+  "delete",
+  "/me/home/sections/{id}",
+  "Remover categoria pessoal e realocar links",
+  "RemoveGroup",
 );
 route(
   "patch",

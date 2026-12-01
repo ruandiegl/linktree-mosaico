@@ -35,6 +35,8 @@ async function response(organizationId?: string, authenticated = false) {
           url: true,
           icon: true,
           featured: true,
+          createdAt: true,
+          section: { select: { id: true, name: true, position: true } },
         },
         orderBy: [{ position: "asc" }, { id: "asc" }],
       })
@@ -47,7 +49,19 @@ async function response(organizationId?: string, authenticated = false) {
       logoUrl: logo || "/brand/mosaico-logo.svg",
       logoLightUrl: logo || "/brand/mosaico-logo.svg",
     },
-    links,
+    links: links.map(({ section: _section, ...link }) => link),
+    categories: [
+      ...new Map(links.map((link) => [link.section.id, link.section])).values(),
+    ]
+      .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id))
+      .map((section) => ({
+        id: section.id,
+        name: section.name,
+        position: section.position,
+        itemIds: links
+          .filter((link) => link.section.id === section.id)
+          .map((link) => link.id),
+      })),
   };
 }
 home.get("/public/home", async (_req, res) => res.json(await response()));

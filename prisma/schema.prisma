@@ -162,6 +162,7 @@ model Dashboard {
   membershipId String @unique @db.Uuid
   membership Membership @relation(fields:[membershipId],references:[id],onDelete:Cascade)
   themeOverrides Json @default("{}")
+  homeOverrides Json @default("{}")
   mode String @default("system")
   layout String @default("grid")
   density String @default("comfortable")
