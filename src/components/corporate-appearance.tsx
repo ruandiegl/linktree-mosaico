@@ -66,7 +66,7 @@ export function CorporateAppearance({
     }
   }
   return (
-    <Card className="mt-6">
+    <Card variant="plain" className="mt-10">
       <CardHeader>
         <CardTitle>Identidade visual da empresa</CardTitle>
         <CardDescription>

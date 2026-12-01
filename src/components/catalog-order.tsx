@@ -24,11 +24,7 @@ export function CatalogOrder() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button
-        className="mb-6 ml-2"
-        variant="outline"
-        onClick={() => setOpen(true)}
-      >
+      <Button variant="outline" onClick={() => setOpen(true)}>
         <ListOrdered data-icon="inline-start" />
         Ordem oficial
       </Button>

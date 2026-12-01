@@ -9,7 +9,10 @@ import {
   InputGroupAddon,
 } from "@/components/ui/input-group";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { LinkCard } from "@/components/link-card";
+import { LinkTile } from "@/components/link-tile";
+import { ManagementHeader, ManagementMenu } from "@/components/management";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
 import { LinkEditor } from "@/components/link-editor";
 import { CatalogTools } from "@/components/catalog-tools";
 import { CatalogOrder } from "@/components/catalog-order";
@@ -101,52 +104,33 @@ export function CatalogPage({
   }
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <p className="greeting">
-            {publicPage
-              ? "Página pública"
-              : personal
-                ? "Sua coleção particular"
-                : administrative
-                  ? "Administração"
-                  : "Mosaico Labs"}
-          </p>
-          <h1>
-            {publicPage
-              ? "Links da página pública"
-              : personal
-                ? "Links que são só seus."
-                : administrative
-                  ? "Catálogo da empresa"
-                  : "Encontre o próximo caminho."}
-          </h1>
-          <p className="text-muted-foreground">
-            {publicPage
-              ? "Adicione os links da página, escolha os ícones e controle o que os visitantes podem ver."
-              : personal
-                ? "Guarde o que importa, sem compartilhar com o restante da equipe."
-                : administrative
-                  ? "Mantenha os recursos oficiais organizados e atualizados."
-                  : "As ferramentas e os recursos que conectam nossa equipe."}
-          </p>
-        </div>
+      <ManagementHeader
+        embedded={publicPage}
+        title={
+          publicPage
+            ? "Links e categorias"
+            : personal
+              ? "Meus links"
+              : "Catálogo da empresa"
+        }
+        description={
+          publicPage
+            ? "Escolha o que seus visitantes podem ver."
+            : "Os recursos oficiais da Mosaico, organizados por categoria."
+        }
+      >
         {(personal || administrative) && (
-          <Button size="lg" onClick={() => setEditor("new")}>
+          <Button onClick={() => setEditor("new")}>
             <Plus data-icon="inline-start" />
-            {publicPage
-              ? "Adicionar link à página"
-              : administrative
-                ? "Adicionar link oficial"
-                : "Adicionar link"}
+            Adicionar link
           </Button>
         )}
-      </div>
+      </ManagementHeader>
       {administrative && (
-        <>
+        <div className="management-organize">
           <CatalogTools />
           <CatalogOrder />
-        </>
+        </div>
       )}
       <div className="workspace-toolbar">
         <InputGroup className="max-w-md">
@@ -214,10 +198,6 @@ export function CatalogPage({
         />
       ) : (
         <>
-          <p className="result-count">
-            {query.data.total}{" "}
-            {query.data.total === 1 ? "link disponível" : "links disponíveis"}
-          </p>
           {(personal ? [{ id: "", name: "" }] : sections.data || []).map(
             (section) => {
               const links = query.data!.data.filter(
@@ -231,7 +211,10 @@ export function CatalogPage({
                       <h2>{section.name}</h2>
                     </div>
                   )}
-                  <div className="links-grid">
+                  <ul
+                    className="management-link-list"
+                    aria-label={"Links de " + (section.name || "sua coleção")}
+                  >
                     {links.map((link) => {
                       const item = dashboard.data?.items.find(
                         (item) =>
@@ -239,74 +222,97 @@ export function CatalogPage({
                           item.personalLinkId === link.id,
                       );
                       return (
-                        <div key={link.id}>
-                          <LinkCard
-                            link={link}
-                            personal={personal}
-                            favorite={item?.favorite}
-                            included={!!item}
-                            published={
-                              publicPage
-                                ? link.visibility === "PUBLIC"
-                                : undefined
-                            }
-                            onFavorite={
-                              publicPage ? undefined : () => void favorite(link)
-                            }
-                            onAdd={
-                              state !== "archived" && !publicPage
-                                ? () =>
-                                    void run(
-                                      "/me/dashboard/items",
-                                      "POST",
-                                      {
-                                        [personal
-                                          ? "personalLinkId"
-                                          : "catalogLinkId"]: link.id,
-                                      },
-                                      "Link adicionado ao painel.",
-                                    )
-                                : undefined
-                            }
-                            onEdit={
-                              personal || administrative
-                                ? () => setEditor(link)
-                                : undefined
-                            }
-                            onArchive={
-                              (personal || administrative) &&
-                              state !== "archived"
-                                ? () =>
-                                    void run(
-                                      `${base}/${link.id}/archive`,
-                                      "POST",
-                                      { version: link.version },
-                                      "Link arquivado. Suas preferências foram preservadas.",
-                                    )
-                                : undefined
-                            }
-                          />
-                          {state === "archived" && (
-                            <Button
-                              variant="outline"
-                              className="mt-3 w-full"
-                              onClick={() =>
-                                void run(
-                                  `${base}/${link.id}/restore`,
-                                  "POST",
-                                  { version: link.version },
-                                  "Link restaurado.",
-                                )
-                              }
-                            >
-                              <ArchiveRestore data-icon="inline-start" />
-                              Restaurar link
-                            </Button>
+                        <li key={link.id}>
+                          <div className="management-link">
+                            <LinkTile
+                              link={link}
+                              style={link.style}
+                              showArrow={false}
+                            />
+                            <div className="management-link-actions">
+                              <ManagementMenu label={"Opções de " + link.title}>
+                                {!publicPage && (
+                                  <DropdownMenuItem
+                                    onSelect={() => void favorite(link)}
+                                  >
+                                    {item?.favorite
+                                      ? "Remover dos favoritos"
+                                      : "Favoritar link"}
+                                  </DropdownMenuItem>
+                                )}
+                                {!publicPage && state !== "archived" && (
+                                  <DropdownMenuItem
+                                    disabled={!!item}
+                                    onSelect={() =>
+                                      void run(
+                                        "/me/dashboard/items",
+                                        "POST",
+                                        {
+                                          [personal
+                                            ? "personalLinkId"
+                                            : "catalogLinkId"]: link.id,
+                                        },
+                                        "Link adicionado ao seu espaço.",
+                                      )
+                                    }
+                                  >
+                                    {item
+                                      ? "Já está no seu espaço"
+                                      : "Adicionar ao meu espaço"}
+                                  </DropdownMenuItem>
+                                )}
+                                {(personal || administrative) && (
+                                  <DropdownMenuItem
+                                    onSelect={() => setEditor(link)}
+                                  >
+                                    Editar link
+                                  </DropdownMenuItem>
+                                )}
+                                {(personal || administrative) &&
+                                  (state === "archived" ? (
+                                    <DropdownMenuItem
+                                      onSelect={() =>
+                                        void run(
+                                          base + "/" + link.id + "/restore",
+                                          "POST",
+                                          { version: link.version },
+                                          "Link restaurado.",
+                                        )
+                                      }
+                                    >
+                                      <ArchiveRestore />
+                                      Restaurar link
+                                    </DropdownMenuItem>
+                                  ) : (
+                                    <DropdownMenuItem
+                                      onSelect={() =>
+                                        void run(
+                                          base + "/" + link.id + "/archive",
+                                          "POST",
+                                          { version: link.version },
+                                          "Link arquivado. Suas preferências foram preservadas.",
+                                        )
+                                      }
+                                    >
+                                      Arquivar link
+                                    </DropdownMenuItem>
+                                  ))}
+                              </ManagementMenu>
+                            </div>
+                          </div>
+                          {publicPage && (
+                            <div className="management-link-status">
+                              <Badge variant="outline">
+                                {link.visibility === "PUBLIC"
+                                  ? "Publicado para visitantes"
+                                  : "Oculto para visitantes"}
+                              </Badge>
+                            </div>
                           )}
-                        </div>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
                 </section>
               );
             },

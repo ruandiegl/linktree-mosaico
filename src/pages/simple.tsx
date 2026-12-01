@@ -15,6 +15,8 @@ import {
   LifeBuoy,
   Globe,
   House,
+  ShieldCheck,
+  ClipboardList,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -109,10 +111,50 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
   const navigate = useNavigate();
   const { theme, setTheme } = useTheme();
   const portal = profile?.context === "PORTAL";
+  const managementLinks =
+    profile?.context === "PLATFORM"
+      ? [
+          { to: "/gestao", label: "Contas e credenciais", icon: UserRound },
+          {
+            to: "/gestao/seguranca",
+            label: "Segurança e política",
+            icon: ShieldCheck,
+          },
+        ]
+      : portal && ["OWNER", "ADMIN", "EDITOR"].includes(profile?.role || "")
+        ? [
+            {
+              to: "/admin/pagina-publica",
+              label: "Página pública",
+              icon: Globe,
+            },
+            { to: "/admin/catalogo", label: "Catálogo", icon: ClipboardList },
+            ...(["OWNER", "ADMIN"].includes(profile?.role || "")
+              ? [
+                  {
+                    to: "/admin/membros",
+                    label: "Pessoas e convites",
+                    icon: UserRound,
+                  },
+                  {
+                    to: "/admin/organizacao",
+                    label: "Organização",
+                    icon: Settings,
+                  },
+                  {
+                    to: "/admin/auditoria",
+                    label: "Auditoria",
+                    icon: ShieldCheck,
+                  },
+                ]
+              : []),
+          ]
+        : [];
   const dashboard = useApi<Dashboard>(["dashboard"], "/me/dashboard", portal);
   const [themePending, setThemePending] = useState(false);
   useEffect(() => {
     setMenu(false);
+    if (pathname !== "/") setEditing(false);
   }, [pathname]);
   useEffect(() => {
     if (location.state?.edit && profile !== undefined) {
@@ -204,7 +246,7 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
         </a>
         <header className="linktree-header">
           <div>
-            {portal && (
+            {profile && (
               <Sheet open={menu} onOpenChange={setMenu}>
                 <SheetTrigger asChild>
                   <Button
@@ -239,31 +281,24 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
                         Ajuda de acesso
                       </Link>
                     </SheetClose>
-                    {["OWNER", "ADMIN", "EDITOR"].includes(
-                      profile?.role || "",
-                    ) && (
+                    {managementLinks.length > 0 && (
                       <>
-                        <span className="menu-section">Administração</span>
-                        <SheetClose asChild>
-                          <Link to="/admin/pagina-publica">
-                            <Globe />
-                            Gerenciar página pública
-                          </Link>
-                        </SheetClose>
-                        <SheetClose asChild>
-                          <Link to="/admin/catalogo">
-                            <Settings />
-                            Gerenciar links da empresa
-                          </Link>
-                        </SheetClose>
-                        {["OWNER", "ADMIN"].includes(profile?.role || "") && (
-                          <SheetClose asChild>
-                            <Link to="/admin/membros">
-                              <UserRound />
-                              Pessoas e convites
+                        <span className="menu-section">
+                          {portal ? "Administração" : "Gestão técnica"}
+                        </span>
+                        {managementLinks.map(({ to, label, icon: Icon }) => (
+                          <SheetClose asChild key={to}>
+                            <Link
+                              to={to}
+                              aria-current={
+                                pathname === to ? "page" : undefined
+                              }
+                            >
+                              <Icon />
+                              {label}
                             </Link>
                           </SheetClose>
-                        )}
+                        ))}
                       </>
                     )}
                   </nav>

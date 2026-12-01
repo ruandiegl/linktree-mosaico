@@ -16,34 +16,35 @@ export function usePagedApi<T>(key: string[], path: string) {
   );
   return {
     ...result,
-    pager: (
-      <nav
-        className="my-5 flex flex-wrap items-center gap-3"
-        aria-label="Paginação"
-      >
-        <Button
-          variant="outline"
-          disabled={cursors.length === 1 || result.isFetching}
-          onClick={() => setPage({ path, cursors: cursors.slice(0, -1) })}
+    pager:
+      cursors.length === 1 && !result.data?.nextCursor ? null : (
+        <nav
+          className="my-5 flex flex-wrap items-center gap-3"
+          aria-label="Paginação"
         >
-          Anterior
-        </Button>
-        <span className="text-sm text-muted-foreground">
-          Página {cursors.length}
-          {result.data?.total !== undefined
-            ? ` · ${result.data.total} registros`
-            : ""}
-        </span>
-        <Button
-          variant="outline"
-          disabled={!result.data?.nextCursor || result.isFetching}
-          onClick={() =>
-            setPage({ path, cursors: [...cursors, result.data!.nextCursor!] })
-          }
-        >
-          Próxima
-        </Button>
-      </nav>
-    ),
+          <Button
+            variant="outline"
+            disabled={cursors.length === 1 || result.isFetching}
+            onClick={() => setPage({ path, cursors: cursors.slice(0, -1) })}
+          >
+            Anterior
+          </Button>
+          <span className="text-sm text-muted-foreground">
+            Página {cursors.length}
+            {result.data?.total !== undefined
+              ? ` · ${result.data.total} registros`
+              : ""}
+          </span>
+          <Button
+            variant="outline"
+            disabled={!result.data?.nextCursor || result.isFetching}
+            onClick={() =>
+              setPage({ path, cursors: [...cursors, result.data!.nextCursor!] })
+            }
+          >
+            Próxima
+          </Button>
+        </nav>
+      ),
   };
 }

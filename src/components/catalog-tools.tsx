@@ -59,7 +59,7 @@ export function CatalogTools() {
   }
   return (
     <>
-      <Button variant="outline" className="mb-6" onClick={() => setOpen(true)}>
+      <Button variant="outline" onClick={() => setOpen(true)}>
         <FolderCog data-icon="inline-start" />
         Grupos e tags oficiais
       </Button>

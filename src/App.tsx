@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { lazy, Suspense, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -9,9 +9,6 @@ import { LoginPage } from "@/components/login-form";
 import { SimpleShell, CompanyHome, useSession } from "@/pages/simple";
 import type { Profile } from "@/lib/types";
 
-const Shell = lazy(() =>
-  import("@/components/layout").then((module) => ({ default: module.Shell })),
-);
 const PersonalHome = lazy(() =>
   import("@/pages/personal-space").then((module) => ({
     default: module.PersonalHome,
@@ -193,62 +190,62 @@ export default function App() {
                 )
               }
             />
+            <Route
+              element={
+                profile.isPending ? (
+                  <Loading />
+                ) : logged ? (
+                  <Outlet />
+                ) : (
+                  <Navigate
+                    to={`${location.pathname.startsWith("/gestao") ? "/gestao/entrar" : "/entrar"}?next=${encodeURIComponent(location.pathname)}`}
+                    replace
+                  />
+                )
+              }
+            >
+              <Route
+                path="/admin/catalogo"
+                element={portal(<CatalogPage administrative />, [
+                  "OWNER",
+                  "ADMIN",
+                  "EDITOR",
+                ])}
+              />
+              <Route
+                path="/admin/membros"
+                element={portal(logged && <MembersPage profile={logged} />, [
+                  "OWNER",
+                  "ADMIN",
+                ])}
+              />
+              <Route
+                path="/admin/organizacao"
+                element={portal(
+                  logged && <OrganizationPage profile={logged} />,
+                  ["OWNER", "ADMIN"],
+                )}
+              />
+              <Route
+                path="/admin/auditoria"
+                element={portal(<AuditPage />, ["OWNER", "ADMIN"])}
+              />
+              <Route path="/gestao" element={technical(<TechnicalPage />)} />
+              <Route
+                path="/gestao/seguranca"
+                element={technical(<SecurityPage />)}
+              />
+              <Route
+                path="/gestao/usuarios/:id/credenciais"
+                element={technical(<TechnicalPage />)}
+              />
+            </Route>
           </Route>
           <Route path="/entrar" element={<LoginPage />} />
           <Route path="/gestao/entrar" element={<LoginPage technical />} />
           <Route path="/ajuda-acesso" element={<AccessHelp />} />
           <Route path="/convite" element={<Invite />} />
           <Route path="/privacidade/cookies" element={<CookiePolicy />} />
-          <Route
-            element={
-              profile.isPending ? (
-                <Loading />
-              ) : logged ? (
-                <Shell profile={logged} />
-              ) : (
-                <Navigate
-                  to={`${location.pathname.startsWith("/gestao") ? "/gestao/entrar" : "/entrar"}?next=${encodeURIComponent(location.pathname)}`}
-                  replace
-                />
-              )
-            }
-          >
-            <Route
-              path="/admin/catalogo"
-              element={portal(<CatalogPage administrative />, [
-                "OWNER",
-                "ADMIN",
-                "EDITOR",
-              ])}
-            />
-            <Route
-              path="/admin/membros"
-              element={portal(logged && <MembersPage profile={logged} />, [
-                "OWNER",
-                "ADMIN",
-              ])}
-            />
-            <Route
-              path="/admin/organizacao"
-              element={portal(logged && <OrganizationPage profile={logged} />, [
-                "OWNER",
-                "ADMIN",
-              ])}
-            />
-            <Route
-              path="/admin/auditoria"
-              element={portal(<AuditPage />, ["OWNER", "ADMIN"])}
-            />
-            <Route path="/gestao" element={technical(<TechnicalPage />)} />
-            <Route
-              path="/gestao/seguranca"
-              element={technical(<SecurityPage />)}
-            />
-            <Route
-              path="/gestao/usuarios/:id/credenciais"
-              element={technical(<TechnicalPage />)}
-            />
-          </Route>
           {Object.entries({
             "/app/aparencia": "/aparencia",
             "/app/conta": "/minha-conta",

@@ -26,6 +26,7 @@ export function LinkTile({
   interactive = true,
   dragProps,
   favoriteSpace = false,
+  showArrow = true,
 }: {
   link: LinkTileData;
   style?: CardStyle;
@@ -34,6 +35,7 @@ export function LinkTile({
   interactive?: boolean;
   dragProps?: HTMLAttributes<HTMLDivElement>;
   favoriteSpace?: boolean;
+  showArrow?: boolean;
 }) {
   const name = style?.icon || link.icon;
   const Icon = linkIcon(name);
@@ -74,9 +76,11 @@ export function LinkTile({
           <ItemDescription>{link.description}</ItemDescription>
         )}
       </ItemContent>
-      <ItemActions aria-hidden="true" style={{ color: custom.color }}>
-        {interactive ? <ChevronRight /> : <GripVertical />}
-      </ItemActions>
+      {(!interactive || showArrow) && (
+        <ItemActions aria-hidden="true" style={{ color: custom.color }}>
+          {interactive ? <ChevronRight /> : <GripVertical />}
+        </ItemActions>
+      )}
     </>
   );
   const email = link.url.startsWith("mailto:");

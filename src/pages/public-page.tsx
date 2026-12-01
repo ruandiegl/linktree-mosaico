@@ -28,6 +28,7 @@ import { Busy, Failure, Loading, TextField } from "@/components/common";
 import { api, refreshData } from "@/lib/api";
 import type { SocialLink } from "@/lib/social-links";
 import { CatalogPage } from "@/pages/catalog";
+import { ManagementHeader } from "@/components/management";
 
 type Settings = {
   version: number;
@@ -41,39 +42,45 @@ type Channel = SocialLink & { key: string };
 
 export function PublicPageAdmin() {
   return (
-    <Tabs defaultValue="links">
-      <TabsList
-        aria-label="Administrar página pública"
-        className="grid w-full max-w-md grid-cols-2 group-data-horizontal/tabs:h-auto"
-      >
-        <TabsTrigger
+    <>
+      <ManagementHeader
+        title="Página pública"
+        description="Cuide dos links e da identidade que seus visitantes veem."
+      />
+      <Tabs defaultValue="links">
+        <TabsList
+          aria-label="Administrar página pública"
+          className="grid w-full max-w-md grid-cols-2 group-data-horizontal/tabs:h-auto"
+        >
+          <TabsTrigger
+            value="links"
+            className="min-h-11 min-w-0 whitespace-normal"
+          >
+            Links e categorias
+          </TabsTrigger>
+          <TabsTrigger
+            value="header"
+            className="min-h-11 min-w-0 whitespace-normal"
+          >
+            Cabeçalho e redes sociais
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent
           value="links"
-          className="min-h-11 min-w-0 whitespace-normal"
+          forceMount
+          className="data-[state=inactive]:hidden"
         >
-          Links e categorias
-        </TabsTrigger>
-        <TabsTrigger
+          <CatalogPage administrative publicPage />
+        </TabsContent>
+        <TabsContent
           value="header"
-          className="min-h-11 min-w-0 whitespace-normal"
+          forceMount
+          className="data-[state=inactive]:hidden"
         >
-          Cabeçalho e redes sociais
-        </TabsTrigger>
-      </TabsList>
-      <TabsContent
-        value="links"
-        forceMount
-        className="data-[state=inactive]:hidden"
-      >
-        <CatalogPage administrative publicPage />
-      </TabsContent>
-      <TabsContent
-        value="header"
-        forceMount
-        className="data-[state=inactive]:hidden"
-      >
-        <HeaderSettings />
-      </TabsContent>
-    </Tabs>
+          <HeaderSettings />
+        </TabsContent>
+      </Tabs>
+    </>
   );
 }
 function HeaderSettings() {
@@ -167,17 +174,14 @@ function SettingsForm({
   }
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <h1>Cabeçalho da página pública</h1>
-          <p className="mt-3 text-muted-foreground">
-            O conteúdo salvo aqui fica visível para qualquer visitante.
-          </p>
-        </div>
-      </div>
+      <ManagementHeader
+        embedded
+        title="Cabeçalho e redes sociais"
+        description="O conteúdo salvo aqui fica visível para qualquer visitante."
+      />
       <form id="public-page-form" onSubmit={save}>
         <fieldset disabled={pending} className="min-w-0">
-          <Card>
+          <Card variant="plain">
             <CardHeader>
               <CardTitle>Identidade da empresa</CardTitle>
               <CardDescription>
@@ -250,7 +254,7 @@ function SettingsForm({
               </FieldGroup>
             </CardContent>
           </Card>
-          <Card className="mt-6">
+          <Card variant="plain" className="mt-10">
             <CardHeader>
               <CardTitle>Redes sociais</CardTitle>
               <CardDescription>

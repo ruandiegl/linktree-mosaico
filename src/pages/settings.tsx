@@ -1,4 +1,6 @@
 import { useState, type FormEvent, type CSSProperties } from "react";
+import { ManagementHeader } from "@/components/management";
+import { LinkTile } from "@/components/link-tile";
 import {
   Monitor,
   Moon,
@@ -131,18 +133,13 @@ function AppearanceForm({ panel }: { panel: Dashboard }) {
   }
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <p className="greeting">Um espaço com a sua cara</p>
-          <h1>Seu jeito de trabalhar.</h1>
-          <p className="text-muted-foreground">
-            Experimente uma aparência. Só muda para você depois de salvar.
-          </p>
-        </div>
-      </div>
+      <ManagementHeader
+        title="Minha aparência"
+        description="Experimente uma aparência. Só muda para você depois de salvar."
+      />
       <div className="settings-grid">
         <form onSubmit={save} className="settings-stack">
-          <Card>
+          <Card variant="plain">
             <CardHeader>
               <CardTitle>Aparência do painel</CardTitle>
               <CardDescription>
@@ -408,30 +405,21 @@ function AppearanceForm({ panel }: { panel: Dashboard }) {
             }
           >
             <h2 className="mb-5">Meu dia a dia</h2>
-            <Card
-              style={
-                {
-                  "--primary": palette.accent || "#f25017",
-                  "--card":
-                    palette.surface || (editingDark ? "#1b1b23" : "#ffffff"),
-                  "--card-foreground":
-                    palette.text || (editingDark ? "#ffffff" : "#111116"),
-                } as CSSProperties
-              }
-            >
-              <CardHeader>
-                <CardTitle>Seu próximo atalho</CardTitle>
-                <CardDescription>
-                  Uma pequena amostra de como o painel vai ficar.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm">mosaico.local</p>
-              </CardContent>
-              <CardFooter>
-                <Badge variant="outline">Oficial da empresa</Badge>
-              </CardFooter>
-            </Card>
+            <LinkTile
+              link={{
+                title: "Seu próximo atalho",
+                description: "Uma amostra de como seus links vão ficar.",
+                url: "https://example.com",
+                icon: "Link2",
+              }}
+              style={{
+                background:
+                  palette.surface || (editingDark ? "#1b1b23" : "#ffffff"),
+                color: palette.text || (editingDark ? "#ffffff" : "#111116"),
+                border: palette.border,
+                radius: theme.radius,
+              }}
+            />
           </div>
           <p className="text-sm text-muted-foreground">
             Os estilos próprios de cada cartão continuam preservados. O tema só
@@ -512,17 +500,13 @@ export function AccountPage({ profile }: { profile: Profile }) {
   }
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <h1>Conta e segurança</h1>
-          <p className="mt-3 text-muted-foreground">
-            Seu acesso, suas sessões e suas preferências.
-          </p>
-        </div>
-      </div>
+      <ManagementHeader
+        title="Conta e segurança"
+        description="Seu acesso, suas sessões e suas preferências."
+      />
       <div className="settings-grid">
         <div className="settings-stack">
-          <Card>
+          <Card variant="plain">
             <CardHeader>
               <CardTitle>Seu perfil</CardTitle>
               <CardDescription>
@@ -599,7 +583,7 @@ export function AccountPage({ profile }: { profile: Profile }) {
               )}
             </CardFooter>
           </Card>
-          <Card>
+          <Card variant="plain">
             <CardHeader>
               <CardTitle>Privacidade e cookies</CardTitle>
               <CardDescription>
@@ -611,7 +595,7 @@ export function AccountPage({ profile }: { profile: Profile }) {
             </CardContent>
           </Card>
         </div>
-        <Card>
+        <Card variant="plain">
           <CardHeader>
             <CardTitle>Sessões ativas</CardTitle>
             <CardDescription>

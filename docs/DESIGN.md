@@ -1,6 +1,34 @@
 # Direção visual — Mosaico & Co.
 
-## Direção vigente — plano 003
+## Direção vigente — plano 005
+
+Todas as telas de administração e gestão técnica passam a usar o mesmo SimpleShell da página principal: coluna de até 600 px, marca centralizada, menu hambúrguer fechado, conta e aparência no topo, sem barra lateral fixa. [Plano 005](../Plans/remover-layout-crm-005.md). A referência é o Linktree Mosaico aprovado pelo usuário.
+
+Pessoas e convites são listas de Item com ações em DropdownMenu. Criação de usuários, redefinição de senha, convites e gerenciamento de acesso preservam os diálogos e permissões. Catálogo e página pública reaproveitam LinkTile, com categorias, menus, pesquisa e arquivamento; a grade anterior foi retirada. A auditoria é uma lista cronológica, com descrições para ações conhecidas e detalhes expansíveis que mantêm códigos e identificadores completos.
+
+Organização, identidade, conta e aparência usam formulários em uma coluna. Card recebe uma variante `plain` para apresentar seções sem painéis de dashboard; os estilos padrão de cards e da página principal continuam disponíveis. Paginação aparece quando há outras páginas. A prévia de aparência também usa LinkTile.
+
+SimpleShell concentra os atalhos conforme contexto e papel, incluindo Organização, Auditoria e rotas técnicas. Rotas, APIs, dados, guardas de autorização e contextos PORTAL/PLATFORM são preservados. PageTransition permanece montado entre as rotas e aplica GSAP com saída de 120 ms e entrada de 220 ms; contas diferentes têm fronteiras distintas e movimento reduzido é respeitado.
+
+A alteração não exige migração, credenciais novas ou configuração de ambiente.
+
+### Revisão Standards — 005
+
+Diff completo do incremento desde `00ce13f` revisado, incluindo remoção do Shell, rotas, contexto de autenticação, listas, menus, Card plain, estilos e paginação. Nenhum achado relevante novo; controles do catálogo permanecem fora das âncoras. A revisão automatizada não substitui aprovação humana independente.
+
+### Revisão Spec — 005
+
+Conferidos requisitos do plano 005 e pedido de substituir o CRM pelo padrão da página principal. Funcionalidades e permissões anteriores permanecem acessíveis. Nenhum achado relevante novo. As três pendências anteriores em REVIEW-GITHUB.md continuam fora deste incremento.
+
+### Validação — 005
+
+- `npm run lint`, `npm run build` (inclui os três projetos TypeScript), `git diff --check`: aprovados.
+- `npm run docker:test`: 60 testes em seis arquivos aprovados com PostgreSQL real. API e banco não foram alterados; não foram criados testes que reproduzissem a marcação visual.
+- Docker local atualizado preservando dados. No BrowserOS neo: Pessoas, Catálogo, Organização e Auditoria navegados pelo menu, com fechamento ao trocar de rota; editor de link, criação de usuário e redefinição de senha abertos; Escape fecha o diálogo. Menus técnicos e Segurança também conferidos. Colaborador recebeu recusa de acesso a Pessoas e menu sem atalhos administrativos.
+- Temas claro e escuro conferidos; modo original Sistema restaurado. Na tela Pessoas: coluna de 600 px em viewport de 1680 px, sem overflow horizontal, zero tabelas e zero sidebars. Não houve mudança nas senhas existentes durante este ensaio.
+- Aparelho móvel, leitor de tela e ensaio dinâmico de concorrência não realizados. CSS mantém a coluna fluida, quebra de textos e controles de toque. Deploy e checks remotos serão registrados no PR #1.
+
+## Histórico — plano 003
 
 A implementação atual usa uma página única em `/`, com categorias para organizar os links oficiais e pessoais. Lápis e conta ficam no canto superior direito; aparência está no menu da conta. Ferramentas de edição aparecem no próprio lugar, com GSAP, e estrelas independentes permitem favoritar as faixas. Busca e filtros fazem parte da página principal. O tema pessoal passa a cobrir toda a página autenticada.
 

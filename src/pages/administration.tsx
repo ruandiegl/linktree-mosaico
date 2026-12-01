@@ -27,13 +27,32 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
-  TableRow,
-  TableCell,
-} from "@/components/ui/table";
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
+  ManagementHeader,
+  ManagementMenu,
+  ManagementSection,
+} from "@/components/management";
+import {
+  Mail,
+  UserRound,
+  ClipboardList,
+  ChevronDown,
+  Settings,
+} from "lucide-react";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
@@ -155,197 +174,173 @@ export function MembersPage({ profile }: { profile: Profile }) {
   }
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <h1>Pessoas e acessos</h1>
-          <p className="mt-3 text-muted-foreground">
-            Cada pessoa com seu acesso. Cada espaço com sua privacidade.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button onClick={() => setCredentialsTarget("new")}>
-            <UserPlus data-icon="inline-start" />
-            Criar usuário
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setError(undefined);
-              setInviteOpen(true);
-            }}
-          >
-            <UserPlus data-icon="inline-start" />
-            Convidar pessoa
-          </Button>
-        </div>
-      </div>
+      <ManagementHeader
+        title="Pessoas e acessos"
+        description="Cada pessoa com seu acesso. Cada espaço com sua privacidade."
+      >
+        <Button onClick={() => setCredentialsTarget("new")}>
+          <UserPlus data-icon="inline-start" />
+          Criar usuário
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => {
+            setError(undefined);
+            setInviteOpen(true);
+          }}
+        >
+          <Mail data-icon="inline-start" />
+          Convidar pessoa
+        </Button>
+      </ManagementHeader>
       {members.isPending ? (
         <Loading />
       ) : members.error ? (
         <Failure error={members.error} />
       ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle>Quem faz parte da equipe</CardTitle>
-            <CardDescription>
-              Os papéis controlam o catálogo e a administração da empresa.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Pessoa</TableHead>
-                  <TableHead>Papel</TableHead>
-                  <TableHead>Acesso</TableHead>
-                  <TableHead>
-                    <span className="sr-only">Ações</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {members.data?.data.map((member) => (
-                  <TableRow key={member.id}>
-                    <TableCell>
-                      <p>{member.user.displayName}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {member.user.emailNormalized}
-                      </p>
-                    </TableCell>
-                    <TableCell>{roleName[member.role]}</TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          member.status === "ACTIVE" ? "secondary" : "outline"
+        <ManagementSection title="Sua equipe">
+          <ItemGroup aria-label="Pessoas da equipe">
+            {members.data?.data.map((member) => (
+              <Item
+                key={member.id}
+                role="listitem"
+                variant="linktree"
+                size="linktree"
+              >
+                <ItemMedia variant="linktree">
+                  <UserRound aria-hidden="true" />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle>{member.user.displayName}</ItemTitle>
+                  <ItemDescription>
+                    {member.user.emailNormalized}
+                  </ItemDescription>
+                  <div className="management-meta">
+                    <span>{roleName[member.role]}</span>
+                    <Badge
+                      variant={
+                        member.status === "ACTIVE" ? "secondary" : "outline"
+                      }
+                    >
+                      {statusLabel[member.status]}
+                    </Badge>
+                  </div>
+                </ItemContent>
+                <ItemActions>
+                  <ManagementMenu
+                    label={"Opções de " + member.user.displayName}
+                  >
+                    <DropdownMenuItem
+                      disabled={
+                        member.role === "OWNER" ||
+                        member.id === profile.membershipId ||
+                        (profile.role !== "OWNER" && member.role === "ADMIN")
+                      }
+                      onSelect={() => {
+                        setTarget(member);
+                        setMemberRole(member.role);
+                        setMemberStatus(member.status);
+                        setError(undefined);
+                      }}
+                    >
+                      <Settings />
+                      Gerenciar acesso
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      disabled={!member.canResetPassword}
+                      title={member.passwordResetUnavailableReason}
+                      onSelect={() => setCredentialsTarget(member)}
+                    >
+                      <KeyRound />
+                      Redefinir senha
+                    </DropdownMenuItem>
+                  </ManagementMenu>
+                </ItemActions>
+              </Item>
+            ))}
+          </ItemGroup>
+          {members.pager}
+        </ManagementSection>
+      )}
+      <ManagementSection
+        title="Convites enviados"
+        description="Convide quem já tem uma conta ou crie um novo usuário acima."
+      >
+        {invites.isPending ? (
+          <Loading />
+        ) : invites.error ? (
+          <Failure error={invites.error} />
+        ) : !invites.data?.data.length ? (
+          <Blank
+            title="Nenhum convite enviado"
+            description="Os convites para sua equipe aparecerão aqui."
+          />
+        ) : (
+          <>
+            <ItemGroup aria-label="Convites da equipe">
+              {invites.data.data.map((invite) => (
+                <Item
+                  key={invite.id}
+                  role="listitem"
+                  variant="linktree"
+                  size="linktree"
+                >
+                  <ItemMedia variant="linktree">
+                    <Mail aria-hidden="true" />
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemTitle>{invite.emailNormalized}</ItemTitle>
+                    <ItemDescription>
+                      {statusLabel[invite.status]} — válido até{" "}
+                      {new Date(invite.expiresAt).toLocaleDateString("pt-BR")}
+                    </ItemDescription>
+                  </ItemContent>
+                  <ItemActions>
+                    <ManagementMenu
+                      label={"Opções do convite para " + invite.emailNormalized}
+                    >
+                      <DropdownMenuItem
+                        disabled={pending || invite.status === "ACCEPTED"}
+                        onSelect={() =>
+                          void run(
+                            () =>
+                              api(
+                                "/admin/invites/" + invite.id + "/resend",
+                                "POST",
+                                { version: invite.version },
+                              ),
+                            "Novo convite preparado.",
+                          )
                         }
                       >
-                        {statusLabel[member.status]}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={
-                            member.role === "OWNER" ||
-                            member.id === profile.membershipId ||
-                            (profile.role !== "OWNER" &&
-                              member.role === "ADMIN")
-                          }
-                          onClick={() => {
-                            setTarget(member);
-                            setMemberRole(member.role);
-                            setMemberStatus(member.status);
-                            setError(undefined);
-                          }}
-                        >
-                          Gerenciar
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={!member.canResetPassword}
-                          title={member.passwordResetUnavailableReason}
-                          onClick={() => setCredentialsTarget(member)}
-                        >
-                          <KeyRound data-icon="inline-start" />
-                          Redefinir senha
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            {members.pager}
-          </CardContent>
-        </Card>
-      )}
-      <Card className="mt-6">
-        <CardHeader>
-          <CardTitle>Convites enviados</CardTitle>
-          <CardDescription>
-            A credencial inicial é provisionada pela equipe técnica.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {!invites.data?.data.length ? (
-            <Blank
-              title="Sem convites pendentes"
-              description="Convide uma pessoa para começar o acesso dela à empresa."
-            />
-          ) : (
-            <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Estado</TableHead>
-                    <TableHead>Validade</TableHead>
-                    <TableHead>Ações</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {invites.data?.data.map((invite) => (
-                    <TableRow key={invite.id}>
-                      <TableCell>{invite.emailNormalized}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline">
-                          {statusLabel[invite.status]}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        {new Date(invite.expiresAt).toLocaleDateString("pt-BR")}
-                      </TableCell>
-                      <TableCell className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={pending || invite.status === "ACCEPTED"}
-                          onClick={() =>
-                            void run(
-                              () =>
-                                api(
-                                  `/admin/invites/${invite.id}/resend`,
-                                  "POST",
-                                  { version: invite.version },
-                                ),
-                              "Novo convite preparado.",
-                            )
-                          }
-                        >
-                          <RefreshCw data-icon="inline-start" />
-                          Reenviar
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          disabled={pending || invite.status !== "PENDING"}
-                          onClick={() =>
-                            void run(
-                              () =>
-                                api(
-                                  `/admin/invites/${invite.id}/revoke`,
-                                  "POST",
-                                  { version: invite.version },
-                                ),
-                              "Convite revogado.",
-                            )
-                          }
-                        >
-                          Revogar
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-              {invites.pager}
-            </>
-          )}
-        </CardContent>
-      </Card>
+                        <RefreshCw />
+                        Reenviar convite
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        disabled={pending || invite.status !== "PENDING"}
+                        onSelect={() =>
+                          void run(
+                            () =>
+                              api(
+                                "/admin/invites/" + invite.id + "/revoke",
+                                "POST",
+                                { version: invite.version },
+                              ),
+                            "Convite revogado.",
+                          )
+                        }
+                      >
+                        Revogar convite
+                      </DropdownMenuItem>
+                    </ManagementMenu>
+                  </ItemActions>
+                </Item>
+              ))}
+            </ItemGroup>
+            {invites.pager}
+          </>
+        )}
+      </ManagementSection>
       <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
         <DialogContent>
           <DialogHeader>
@@ -527,14 +522,10 @@ export function TechnicalPage() {
   }
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <p className="greeting">Área exclusiva da equipe técnica</p>
-          <h1>Contas e credenciais</h1>
-          <p className="text-muted-foreground">
-            Provisionamento e segurança, sem acesso aos painéis pessoais.
-          </p>
-        </div>
+      <ManagementHeader
+        title="Contas e credenciais"
+        description="Crie contas e gerencie acessos com segurança."
+      >
         <Button
           onClick={() => {
             setTarget("new");
@@ -543,9 +534,9 @@ export function TechnicalPage() {
           }}
         >
           <Plus data-icon="inline-start" />
-          Provisionar conta
+          Criar conta
         </Button>
-      </div>
+      </ManagementHeader>
       <InputGroup className="mb-6 max-w-md">
         <InputGroupInput
           value={search}
@@ -562,83 +553,70 @@ export function TechnicalPage() {
       ) : users.error ? (
         <Failure error={users.error} />
       ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle>Contas locais</CardTitle>
-            <CardDescription>
-              Definições e trocas de senha exigem confirmação da identidade e
-              reautenticação.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Conta</TableHead>
-                  <TableHead>Estado</TableHead>
-                  <TableHead>Ações técnicas</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {users.data?.data.map((user) => (
-                  <TableRow key={user.id}>
-                    <TableCell>
-                      <p>{user.displayName}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {user.emailNormalized}
-                      </p>
-                      {user.platformRole === "DEVELOPER_ADMIN" && (
-                        <Badge variant="outline">Programador</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell>{statusLabel[user.status]}</TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setTarget(user);
-                            setOperation("password");
-                            setError(undefined);
-                          }}
-                        >
-                          <KeyRound data-icon="inline-start" />
-                          Trocar senha
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setTarget(user);
-                            setOperation("sessions");
-                            setError(undefined);
-                          }}
-                        >
-                          Revogar sessões
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setTarget(user);
-                            setOperation("status");
-                            setError(undefined);
-                          }}
-                        >
-                          {user.status === "DISABLED"
-                            ? "Reativar"
-                            : "Suspender"}
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            {users.pager}
-          </CardContent>
-        </Card>
+        <ManagementSection
+          title="Contas locais"
+          description="Alterações sensíveis exigem confirmação da identidade e da sua senha."
+        >
+          <ItemGroup aria-label="Contas locais">
+            {users.data?.data.map((user) => (
+              <Item
+                key={user.id}
+                role="listitem"
+                variant="linktree"
+                size="linktree"
+              >
+                <ItemMedia variant="linktree">
+                  <UserRound aria-hidden="true" />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle>{user.displayName}</ItemTitle>
+                  <ItemDescription>{user.emailNormalized}</ItemDescription>
+                  <div className="management-meta">
+                    <span>{statusLabel[user.status]}</span>
+                    {user.platformRole === "DEVELOPER_ADMIN" && (
+                      <Badge variant="outline">Programador</Badge>
+                    )}
+                  </div>
+                </ItemContent>
+                <ItemActions>
+                  <ManagementMenu label={"Opções de " + user.displayName}>
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        setTarget(user);
+                        setOperation("password");
+                        setError(undefined);
+                      }}
+                    >
+                      <KeyRound />
+                      Redefinir senha
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        setTarget(user);
+                        setOperation("sessions");
+                        setError(undefined);
+                      }}
+                    >
+                      Encerrar sessões
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        setTarget(user);
+                        setOperation("status");
+                        setError(undefined);
+                      }}
+                    >
+                      {user.status === "DISABLED"
+                        ? "Reativar acesso"
+                        : "Suspender acesso"}
+                    </DropdownMenuItem>
+                  </ManagementMenu>
+                </ItemActions>
+              </Item>
+            ))}
+          </ItemGroup>
+          {users.pager}
+        </ManagementSection>
       )}
       <Dialog
         open={!!target}
@@ -759,6 +737,33 @@ export function TechnicalPage() {
   );
 }
 
+const auditActions: Record<string, string> = {
+  "membership.account.created": "Usuário criado",
+  "membership.password.changed": "Senha redefinida",
+  "membership.updated": "Acesso atualizado",
+  "security.account.provisioned": "Conta criada",
+  "security.password.changed": "Senha redefinida",
+  "security.sessions.revoked": "Sessões encerradas",
+  "invite.created": "Convite enviado",
+  "invite.resend": "Convite reenviado",
+  "invite.revoke": "Convite revogado",
+  "organization.updated": "Organização atualizada",
+  "home.settings.updated": "Página pública atualizada",
+  "catalog.link.created": "Link adicionado",
+  "catalog.link.updated": "Link atualizado",
+  "catalog.link.archive": "Link arquivado",
+  "catalog.link.restore": "Link restaurado",
+  "catalog.section.saved": "Categoria atualizada",
+  "catalog.reordered": "Ordem do catálogo atualizada",
+  "catalog.tag.created": "Tag criada",
+  "catalog.tag.updated": "Tag atualizada",
+  "catalog.tag.deleted": "Tag excluída",
+  "organization.ownership.transferred": "Propriedade transferida",
+};
+function auditActionName(action: string) {
+  return auditActions[action] || action;
+}
+
 export function AuditPage({ technical = false }: { technical?: boolean }) {
   const events = usePagedApi<{
     id: string;
@@ -773,62 +778,77 @@ export function AuditPage({ technical = false }: { technical?: boolean }) {
   );
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <h1>
-            {technical ? "Eventos de segurança" : "Auditoria administrativa"}
-          </h1>
-          <p className="mt-3 text-muted-foreground">
-            Histórico de operações, sem senhas ou conteúdo de links pessoais.
-          </p>
-        </div>
-      </div>
+      <ManagementHeader
+        title={technical ? "Eventos de segurança" : "Auditoria"}
+        description="Acompanhe as alterações feitas na Mosaico."
+      />
       {events.isPending ? (
         <Loading />
       ) : events.error ? (
         <Failure error={events.error} />
       ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle>Operações registradas</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Quando</TableHead>
-                  <TableHead>Ação</TableHead>
-                  <TableHead>Objeto</TableHead>
-                  <TableHead>Motivo</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {events.data?.data.map((event) => (
-                  <TableRow key={event.id}>
-                    <TableCell>
-                      {new Date(event.createdAt).toLocaleString("pt-BR")}
-                    </TableCell>
-                    <TableCell>{event.action}</TableCell>
-                    <TableCell>
-                      {event.entityType}
-                      <span className="block text-xs text-muted-foreground">
-                        {event.entityId.slice(0, 8)}
-                      </span>
-                    </TableCell>
-                    <TableCell>{event.reason || "—"}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            {events.pager}
-            {!events.data?.data.length && (
-              <Blank
-                title="Nenhuma operação registrada"
-                description="As próximas alterações administrativas aparecerão aqui."
-              />
-            )}
-          </CardContent>
-        </Card>
+        <ManagementSection
+          title="Histórico de atividades"
+          description="Sem senhas ou conteúdo de links pessoais."
+        >
+          {!events.data?.data.length ? (
+            <Blank
+              title="Nenhuma operação registrada"
+              description="As próximas alterações administrativas aparecerão aqui."
+            />
+          ) : (
+            <ItemGroup aria-label="Atividades registradas">
+              {events.data.data.map((event) => (
+                <Item
+                  key={event.id}
+                  role="listitem"
+                  variant="linktree"
+                  size="linktree"
+                >
+                  <ItemMedia variant="linktree">
+                    <ClipboardList aria-hidden="true" />
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemTitle>{auditActionName(event.action)}</ItemTitle>
+                    <ItemDescription>
+                      <time dateTime={event.createdAt}>
+                        {new Date(event.createdAt).toLocaleString("pt-BR")}
+                      </time>
+                    </ItemDescription>
+                    {event.reason && (
+                      <p className="management-reason">{event.reason}</p>
+                    )}
+                    <Collapsible>
+                      <CollapsibleTrigger asChild>
+                        <Button
+                          variant="link"
+                          size="sm"
+                          aria-label={
+                            "Detalhes de " + auditActionName(event.action)
+                          }
+                        >
+                          <ChevronDown data-icon="inline-end" />
+                          Ver detalhes
+                        </Button>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent>
+                        <dl className="management-event-details">
+                          <dt>Ação</dt>
+                          <dd>{event.action}</dd>
+                          <dt>Objeto</dt>
+                          <dd>{event.entityType}</dd>
+                          <dt>Identificador</dt>
+                          <dd>{event.entityId}</dd>
+                        </dl>
+                      </CollapsibleContent>
+                    </Collapsible>
+                  </ItemContent>
+                </Item>
+              ))}
+            </ItemGroup>
+          )}
+          {events.pager}
+        </ManagementSection>
       )}
     </>
   );
@@ -884,15 +904,11 @@ export function OrganizationPage({ profile }: { profile: Profile }) {
     );
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <h1>Organização</h1>
-          <p className="mt-3 text-muted-foreground">
-            Identidade, regras de acesso e suporte da empresa.
-          </p>
-        </div>
-      </div>
-      <Card>
+      <ManagementHeader
+        title="Organização"
+        description="Identidade, regras de acesso e suporte da empresa."
+      />
+      <Card variant="plain">
         <CardHeader>
           <CardTitle>Informações da empresa</CardTitle>
           <CardDescription>
@@ -964,7 +980,7 @@ export function OrganizationPage({ profile }: { profile: Profile }) {
       </Card>
       <CorporateAppearance organization={organization.data} />
       {profile.role === "OWNER" && (
-        <Card className="mt-6">
+        <Card variant="plain" className="mt-10">
           <CardHeader>
             <CardTitle>Continuidade administrativa</CardTitle>
             <CardDescription>
@@ -1069,7 +1085,7 @@ export function SecurityPage() {
   return (
     <>
       <AuditPage technical />
-      <Card className="mt-6">
+      <Card variant="plain" className="mt-10">
         <CardHeader>
           <CardTitle>Política de cookies</CardTitle>
           <CardDescription>
