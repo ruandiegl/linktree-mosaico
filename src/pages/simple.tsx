@@ -57,9 +57,7 @@ import { WorkspaceTheme } from "@/components/workspace-theme";
 import { PageTransition } from "@/components/page-transition";
 import { LinkTile } from "@/components/link-tile";
 import { IdentityHeader } from "@/components/identity-header";
-import { SpaceFilterBar } from "@/components/space-filters";
-import { emptyFilters, filterSpace } from "@/lib/space";
-import type { Dashboard, Item, Profile, Section } from "@/lib/types";
+import type { Dashboard, Profile, Section } from "@/lib/types";
 
 type HomeLink = {
   id: string;
@@ -430,7 +428,6 @@ export function LinkRow({
 }
 
 export function CompanyHome() {
-  const [filters, setFilters] = useState({ ...emptyFilters });
   const query = useQuery({
     queryKey: ["home", "public"],
     queryFn: () => api<Home>("/public/home", "GET", undefined, false),
@@ -440,41 +437,13 @@ export function CompanyHome() {
   if (query.error || !query.data)
     return <Failure error={query.error} retry={() => void query.refetch()} />;
   const { brand, links, categories } = query.data;
-  const items: Item[] = links.map((link, position) => ({
-    id: link.id,
-    createdAt: link.createdAt || new Date(0).toISOString(),
-    dashboardSectionId:
-      categories.find((c) => c.itemIds.includes(link.id))?.id || "",
-    favorite: false,
-    styleOverrides: {},
-    personal: false,
-    position,
-    link: { ...link, style: {}, version: 0 },
-  }));
-  const visible = filterSpace(items, filters);
-  const groups =
-    filters.sort === "manual"
-      ? categories
-      : [
-          {
-            id: "results",
-            name: "Resultados",
-            itemIds: visible.map((i) => i.id),
-          },
-        ];
   return (
     <section className="linktree-page">
       <IdentityHeader {...brand} />
-      <SpaceFilterBar
-        filters={filters}
-        onChange={setFilters}
-        sections={categories}
-      />
-      <div className="space-feedback">
-        <span role="status">{visible.length} links</span>
-      </div>
-      {groups.map((group) => {
-        const selected = visible.filter((i) => group.itemIds.includes(i.id));
+      {categories.map((group) => {
+        const selected = links.filter((link) =>
+          group.itemIds.includes(link.id),
+        );
         return selected.length ? (
           <section className="space-category" key={group.id}>
             <div className="space-category-heading">
@@ -484,31 +453,17 @@ export function CompanyHome() {
               className="linktree-links"
               aria-label={`Links de ${group.name}`}
             >
-              {selected.map((item) => (
-                <LinkRow key={item.id} link={item.link} publicAsset />
+              {selected.map((link) => (
+                <LinkRow key={link.id} link={link} publicAsset />
               ))}
             </ul>
           </section>
         ) : null;
       })}
-      {!visible.length && (
+      {!links.length && (
         <Blank
-          title={
-            links.length
-              ? "Nenhum link encontrado"
-              : "Nossos links chegam em breve"
-          }
-          description="Tente outro termo ou ajuste os filtros."
-          action={
-            links.length ? (
-              <Button
-                variant="outline"
-                onClick={() => setFilters({ ...emptyFilters })}
-              >
-                Limpar busca e filtros
-              </Button>
-            ) : undefined
-          }
+          title="Nossos links chegam em breve"
+          description="Os canais da Mosaico serão publicados aqui."
         />
       )}
       {links.some((link) => new URL(link.url).hostname === "example.com") && (

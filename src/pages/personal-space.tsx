@@ -429,21 +429,23 @@ function Space({
         onChange={setFilters}
         sections={dashboard.sections}
       />
-      <div className="space-feedback">
-        <span role="status" aria-live="polite">
-          {pending
-            ? "Salvando…"
-            : `${visible.length} de ${dashboard.items.length} links`}
-        </span>
-        {editor &&
-          (filtered ? (
-            <Button variant="link" size="sm" onClick={resetFilters}>
-              Limpar para reorganizar
-            </Button>
-          ) : (
-            <span>Arraste os links para organizar.</span>
-          ))}
-      </div>
+      {(pending || editor) && (
+        <div className="space-feedback">
+          {pending && (
+            <span role="status" aria-live="polite">
+              Salvando…
+            </span>
+          )}
+          {editor &&
+            (filtered ? (
+              <Button variant="link" size="sm" onClick={resetFilters}>
+                Limpar para reorganizar
+              </Button>
+            ) : (
+              <span>Arraste os links para organizar.</span>
+            ))}
+        </div>
+      )}
       {(error || backgroundError) && (
         <div className="mb-5">
           <Failure

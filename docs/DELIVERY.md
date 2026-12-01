@@ -2,6 +2,16 @@
 
 A entrega vigente é a [conteinerização do banco e da API — plano 004](DOCKER-004.md), executada em 01/12/2026. A interface continua sendo a [página única com edição no lugar e GSAP — plano 003](UNIFIED-HOME-003.md). Abaixo está o histórico das entregas anteriores.
 
+## Ajuste — página pública simples e redes sociais
+
+Em 01/12/2026, pesquisa e filtros passaram a aparecer somente na conta conectada. A página pública mostra os links diretamente por categoria. A contagem de links foi removida das duas apresentações; o editor mantém suas instruções e o aviso de salvamento.
+
+O cabeçalho compartilhado ganhou Instagram, YouTube e LinkedIn abaixo da descrição, em botões circulares shadcn de 44 px, com ícones Lucide monocromáticos, rótulos acessíveis e abertura segura em nova aba. Os destinos são simulados, conforme autorização anterior; ficam centralizados em [social-links.ts](../src/lib/social-links.ts) para substituição pelos canais aprovados.
+
+Validação no **BrowserOS neo**, com a versão final no Docker: três redes sociais, seis cards públicos, nenhuma contagem e nenhum controle de pesquisa/filtro/edição/favorito sem login. Na conta conectada, pesquisa e filtros aparecem, o painel de filtros abre e a pesquisa atualiza os resultados; sair da conta volta à apresentação simples. Capturas das duas apresentações foram inspecionadas.
+
+Lint, formatação e build Docker, incluindo typecheck e compilação de frontend/servidor, aprovados. Diff revisado: apresentação pública, cabeçalho, destinos de demonstração, categorias e feedback da edição; sem achados relevantes identificados. A suíte HTTP não foi repetida nesta alteração de interface. Branch `feat/centralizador-links`; revisão independente pendente, sem remoto/PR/Preview.
+
 ## Ajuste — edição e favoritos após login
 
 Em 01/12/2026, a página pública deixou de mostrar o lápis e as estrelas dos links. O lápis só é renderizado com sessão do portal; os favoritos continuam na página autenticada. A entrada permanece disponível no ícone de conta.

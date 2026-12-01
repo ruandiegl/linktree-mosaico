@@ -74,6 +74,12 @@
   line-height: 1.65;
   max-width: 440px;
 }
+.profile-socials {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
 .linktree-links {
   list-style: none;
   padding: 0;
