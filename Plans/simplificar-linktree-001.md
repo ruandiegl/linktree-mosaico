@@ -1,19 +1,22 @@
 # Simplificar o Mosaico Links para a experiência de um Linktree
 
-| Campo      | Valor                                                                       |
-| ---------- | --------------------------------------------------------------------------- |
-| Índice     | 001                                                                         |
-| Data       | 30 de novembro de 2026                                                      |
-| Projeto    | `MosaicoLabs/linktree`                                                      |
-| Situação   | Planejamento; sem implementação nesta entrega.                              |
-| Base       | Aplicação atual, commit `c704b1f`, e nova orientação do usuário.            |
-| Referência | [Imagem do Balta enviada pelo usuário](referencias/balta-linktree-001.png). |
+| Campo      | Valor                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Índice     | 001                                                                                                                                   |
+| Data       | 30 de novembro de 2026                                                                                                                |
+| Projeto    | `MosaicoLabs/linktree`                                                                                                                |
+| Situação   | Planejamento; sem implementação nesta entrega.                                                                                        |
+| Base       | Aplicação atual, commit `c704b1f`, e nova orientação do usuário.                                                                      |
+| Referência | [Imagem do Balta enviada pelo usuário](referencias/balta-linktree-001.png).                                                           |
+| Identidade | [Material da Mosaico & Co. fornecido pelo usuário](referencias/mosaico-identidade-001/README.md), incorporado ao plano em 30/11/2026. |
 
 ## 1. Objetivo e correção de direção
 
 A aplicação entregue possui funcionalidades úteis, mas apresenta navegação e densidade de um sistema administrativo. O novo objetivo é oferecer uma página de links que possa ser entendida imediatamente, tomando a imagem do Balta como referência direta de composição.
 
 A primeira tela deve mostrar a identidade da Mosaico e seus principais links, em uma coluna central. O acesso à conta fica em um ícone de pessoa no canto superior direito. Após o login, um menu hambúrguer inicialmente fechado oferece edição e funcionalidades adicionais. A administração técnica fica em uma área separada.
+
+A marca apresentada ao público será **Mosaico & Co.**, com a assinatura visual **MOSAICO** dos arquivos originais. `MosaicoLabs` continua sendo o nome da pasta de trabalho; ele não deve aparecer como nome da empresa no cabeçalho. A referência do Balta orienta a estrutura e a simplicidade. O pacote `mosaico_identidade.zip` orienta a marca, a tipografia, as cores e a comunicação.
 
 Esta orientação substitui as decisões de apresentação e navegação do PRD anterior: redirecionamento inicial para um painel, sidebar aberta, grade como apresentação principal e exposição constante de ferramentas. Autenticação, persistência, permissões, privacidade e funcionalidades já construídas devem ser reaproveitadas.
 
@@ -26,6 +29,7 @@ Esta orientação substitui as decisões de apresentação e navegação do PRD 
 5. Edição e demais funcionalidades acessadas a partir desse menu.
 6. Administração completa dos programadores em um espaço separado.
 7. Interação rápida, com nomes e ações que dispensem treinamento.
+8. Aplicar a identidade da Mosaico enviada posteriormente: logotipo original, Work Sans, laranjas institucionais e linguagem direta, preservando a experiência simples definida neste plano.
 
 ## 3. Experiência proposta
 
@@ -72,7 +76,7 @@ A edição pessoal nunca altera a página oficial. As opções administrativas n
 ### Composição
 
 - Coluna única centralizada, com largura máxima aproximada de 600 px.
-- Marca no centro, nome/identificação e descrição curta abaixo.
+- Logotipo original MOSAICO no centro, identificação Mosaico & Co. quando necessária e descrição curta abaixo. Usar “Gerar vendas é o nosso trabalho.” como opção de texto institucional já presente no material, sem criar um novo slogan.
 - Redes sociais apenas quando houver destinos reais da Mosaico configurados.
 - Links em faixas horizontais, com ícone à esquerda, título, descrição opcional e indicador de abertura à direita.
 - Toda a faixa deve ser clicável, com semântica de link.
@@ -85,7 +89,7 @@ VISITANTE                         APÓS LOGIN — MENU FECHADO
                          [Conta]  [☰]                         [Avatar]
 
           [Marca Mosaico]                    [Marca Mosaico]
-           Mosaico Labs                       Mosaico Labs
+          Mosaico & Co.                      Mosaico & Co.
           Descrição curta                    Descrição curta
        [Redes, se existentes]             [Redes, se existentes]
 
@@ -96,22 +100,49 @@ VISITANTE                         APÓS LOGIN — MENU FECHADO
        [Privacidade e cookies]             [Privacidade e cookies]
 ```
 
-### Tokens iniciais propostos
+### Identidade oficial e tokens de interface
 
-A composição e a densidade seguem a imagem enviada. A marca, os textos e os destinos devem ser os da Mosaico; não copiar o logotipo, campanhas ou conteúdo comercial do Balta.
+A identidade fornecida substitui a paleta verde e a fonte Manrope propostas na primeira versão deste plano. A coluna única, o tamanho dos links e a navegação permanecem baseados na imagem do Balta. O roxo da referência e a estética do dashboard anterior não definem a marca da Mosaico.
 
-| Token            | Proposta  | Uso                                    |
-| ---------------- | --------- | -------------------------------------- |
-| Fundo escuro     | `#111116` | Base próxima à referência.             |
-| Superfície       | `#1B1B23` | Links sem destaque.                    |
-| Borda            | `#353540` | Separação discreta das faixas.         |
-| Texto principal  | `#F4F4F5` | Títulos e ações sobre fundo escuro.    |
-| Texto secundário | `#B9BAC7` | Descrições.                            |
-| Destaque Mosaico | `#B9DCB0` | Faixas prioritárias, com texto escuro. |
+| Token             | Valor     | Classificação e uso                                                                                     |
+| ----------------- | --------- | ------------------------------------------------------------------------------------------------------- |
+| Laranja principal | `#F25017` | Cor documentada no pacote e nos vetores; identidade, destaque e ações principais.                       |
+| Laranja de apoio  | `#FB8627` | Cor documentada nos grafismos; detalhes e estados de apoio.                                             |
+| Branco            | `#FFFFFF` | Cor documentada; logotipo original e textos sobre superfícies escuras.                                  |
+| Fundo escuro      | `#111116` | Neutro funcional proposto para a experiência inspirada no Balta; não é um HEX institucional confirmado. |
+| Superfície escura | `#1B1B23` | Neutro funcional proposto para links sem destaque.                                                      |
+| Texto secundário  | `#B9BAC7` | Neutro funcional proposto, sujeito a verificação de contraste na superfície final.                      |
 
-Manrope local, já instalada, como família única. Títulos dos links em aproximadamente 16 px; descrições entre 13 e 14 px, com contraste validado. Marca centralizada e conteúdo dos links alinhado à esquerda. Faixas com altura confortável de aproximadamente 64–80 px, espaçamento de 12 px e cantos discretos.
+Derivar bordas discretas dos tokens funcionais, sem anunciar novos tons como cores oficiais. O material não confirma HEX institucional de amarelo ou preto/grafite. O tema claro continua previsto, com branco e laranjas institucionais; o escuro mantém a referência de navegação recebida. A recomendação de base clara do material é uma aplicação sugerida, não uma mudança do escopo para uma landing page comercial.
 
-Esses valores são proposta visual para a primeira implementação, não uma nova identidade de marca já aprovada. Manter claro/escuro/sistema sem obrigar a pessoa a configurar a aparência para usar a página.
+### Logotipo, ícone e grafismos
+
+- Usar [mosaico-logo.svg](referencias/mosaico-identidade-001/logos/mosaico-logo.svg), branco e transparente, sobre a superfície escura do cabeçalho.
+- Para aplicações que precisem do fundo institucional, usar a variante [mosaico-logo_bg.svg](referencias/mosaico-identidade-001/logos/mosaico-logo_bg.svg) ou uma aplicação compatível com o manual. Preservar proporção, cores e proteção da marca; não inventar uma versão preta ou laranja do vetor branco.
+- Substituir o favicon e o símbolo genérico atuais pelo ícone original apropriado: [transparente](referencias/mosaico-identidade-001/logos/mosaico-icon.svg) ou [com fundo](referencias/mosaico-identidade-001/logos/mosaico-icon_bg.svg). O ícone de pessoa para login continua sendo um controle funcional distinto da marca.
+- Não redesenhar a marca, redigitar “MOSAICO” em Work Sans, montar um mosaico genérico de quadrados ou acrescentar “Labs” ao logotipo.
+- Usar grafismos A/B/C originais somente se contribuírem para a composição, sem sobreposição aos textos ou repetição em cada link. Wallpapers e o personagem Saic não entram por padrão nessa tela mínima.
+- Consultar o manual para zona de proteção e aplicações reduzidas. Não inventar medidas mínimas oficiais que a consolidação não documenta.
+
+### Tipografia e comunicação
+
+Usar **Work Sans**, a família entregue no pacote, hospedada localmente. Substituir Manrope nos tokens de interface desta nova experiência. Preservar a [fonte variável original](referencias/mosaico-identidade-001/fontes/WorkSans-VariableFont_wght.ttf) e a [licença OFL](referencias/mosaico-identidade-001/fontes/OFL.txt); preparar WOFF2 para a web na implementação, com os caracteres acentuados necessários e sem uma chamada externa obrigatória ao Google Fonts.
+
+Aplicar 400 em textos, 500 em interações, 600 em ênfases e 700 em títulos, conforme a orientação de uso do material. Títulos dos links em aproximadamente 16 px; descrições entre 13 e 14 px, com contraste validado. Manter faixas de aproximadamente 64–80 px de altura, espaçamento de 12 px, cantos discretos e conteúdo alinhado à esquerda. Não usar caixa alta ou espaçamento artificial como decoração; preservar a caixa alta que já faz parte do vetor oficial.
+
+A comunicação deve ser direta, clara e responsável, com rótulos como “Entrar”, “Meu espaço”, “Editar” e “Salvar”. A Mosaico é apresentada como empresa de vendas. O slogan já fornecido é uma opção de descrição curta, sem importar o manifesto completo, promessas de desempenho, CTAs comerciais adicionais ou exemplos fictícios para a página de links. Domínios, contatos e redes sociais ainda não validados não devem ser inventados.
+
+### Contraste e adaptação técnica necessária
+
+O laranja institucional precisa ser aplicado sem reduzir a legibilidade. Cálculo dos pares sólidos para texto comum:
+
+| Fundo / texto         | Contraste aproximado | Aplicação prevista                                                                                                                  |
+| --------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `#F25017` / `#FFFFFF` | 3,54:1               | Não usar como combinação padrão de texto funcional pequeno. A aplicação do logotipo branco original deve ser tratada separadamente. |
+| `#F25017` / `#111116` | 5,32:1               | Par proposto para texto de botões e links preenchidos de laranja.                                                                   |
+| `#FB8627` / `#111116` | 7,66:1               | Par proposto para ações ou superfícies de apoio.                                                                                    |
+
+A implementação atual presume texto branco para a cor de destaque em `src/components/layout.tsx`, e `server/rules.ts` valida o destaque contra branco fixo. Planejar a adaptação dos tokens de primeiro plano e da validação para verificar o **par de cores realmente renderizado**. Não alterar o laranja oficial para contornar essa limitação nem afrouxar o contraste mínimo de 4,5:1 para texto comum. Conferir também foco, estados ativos/desabilitados e ambos os temas.
 
 ### Responsividade e interação
 
@@ -179,6 +210,8 @@ O PRD anterior protege todo o catálogo por login. A página inicial proposta ex
 | `src/pages/administration.tsx`                     | Manter a administração em rotas próprias e sem interferir no caminho de consulta de links.                                            |
 | `src/index.css` e `src/lib/theme.tsx`              | Adaptar tokens, largura, tipografia e superfícies; manter preferências e temas isolados por contexto.                                 |
 | `server/catalog.ts` / novo módulo público          | Preservar o catálogo autenticado e adicionar consulta pública mínima e filtrada.                                                      |
+| `server/rules.ts`                                  | Validar o par de destaque/primeiro plano para suportar o laranja oficial com texto escuro, mantendo contraste.                        |
+| `public/favicon.svg` e ativos de interface         | Aplicar os SVGs originais e Work Sans a partir das referências, sem distribuir manuais no bundle público.                             |
 | `server/files.ts`                                  | Preservar arquivos privados e tratar apenas a publicação explícita de identidade visual.                                              |
 | `prisma/schema.prisma` + nova migração             | Registrar seleção e visibilidade de publicação, com defaults seguros e sem editar migrações aplicadas.                                |
 | `tests/api.test.ts` e jornadas de navegador        | Proteger os fluxos existentes e verificar a nova experiência.                                                                         |
@@ -188,7 +221,7 @@ O PRD anterior protege todo o catálogo por login. A página inicial proposta ex
 
 ### Etapa 1 — Apresentação principal
 
-Criar o layout simples e a faixa de link, usando a referência preservada neste plano. Preparar a página da Mosaico com uma seleção de conteúdo identificada como local durante o desenvolvimento. Comparar visualmente a primeira tela com a imagem antes de expandir a edição.
+Criar o layout simples e a faixa de link, usando a estrutura do Balta e a identidade oficial preservadas neste plano. Preparar a página da Mosaico com uma seleção de conteúdo identificada como local durante o desenvolvimento. Comparar visualmente a primeira tela com a imagem antes de expandir a edição.
 
 **Resultado:** abrir a página e reconhecer marca e links como a finalidade do produto, sem moldura de dashboard.
 
@@ -237,6 +270,7 @@ As fronteiras propostas para TDD são as interfaces HTTP da aplicação e as jor
 | Área dos programadores     | Console acessível pelo contexto técnico separado, sem se tornar a página inicial comum.                                                 |
 | Retorno e logout           | Sem ciclos de redirecionamento; logout remove conteúdo pessoal da interface.                                                            |
 | Arquivamento/despublicação | Link deixa de aparecer na página pública nas consultas seguintes.                                                                       |
+| Identidade Mosaico         | SVG original, Work Sans carregada localmente, laranjas corretos e texto funcional legível nos dois temas.                               |
 | Aparência                  | Comparação com a referência confirma coluna única, hierarquia simples e faixas horizontais.                                             |
 | Dispositivos               | Verificar 320, 375, 768, 1440 e 1920 px, sem rolagem horizontal e com textos legíveis.                                                  |
 | Acessibilidade             | Validar foco, Escape, rótulos, contraste e alternativas ao arraste, incluindo revisão com leitor de tela.                               |
@@ -245,7 +279,7 @@ Na implementação, executar `npm run lint`, `npm run typecheck`, `npm test`, `n
 
 ## 11. Aplicação das skills
 
-- **frontend-design:** usar a imagem enviada como direção principal. A marca e a lista são protagonistas; eliminar a composição de dashboard da jornada comum.
+- **frontend-design:** usar a imagem do Balta para composição e o pacote da Mosaico para identidade. A marca e a lista são protagonistas; eliminar a composição de dashboard da jornada comum e substituir a proposta anterior de verde/Manrope por laranja/Work Sans.
 - **ui-ux-pro-max:** aplicar hierarquia, áreas de toque, teclado, contraste e comportamento responsivo. A busca de design retornou uma proposta genérica de diretório/marketplace, inadequada ao pedido; não adotar busca como hero, categorias comerciais ou CTAs de marketplace. As orientações verificadas de navegação por teclado e conteúdo não encoberto são aplicáveis.
 - **shadcn:** manter o preset `radix-nova` existente. Compor `Button`, `Avatar` com fallback, `Sheet` com título, `DropdownMenu` com grupos e formulários `FieldGroup`/`Field`. A faixa de recurso deve ser um link acessível, sem ferramentas embutidas em modo de consulta.
 - **tdd:** ciclos por comportamento nas fronteiras propostas, com PostgreSQL real para autorização/publicação e navegador para a experiência. Reaproveitar as regressões existentes, sem escrever um teste superficial por componente.
@@ -254,6 +288,6 @@ Na implementação, executar `npm run lint`, `npm run typecheck`, `npm test`, `n
 
 Este plano não inclui reescrever a autenticação, substituir a stack, criar outro CRM, apagar o sistema atual ou efetuar deploy. A migração é de apresentação e navegação, com publicação institucional explicitamente controlada.
 
-Antes de publicar, definir a seleção e a ordem dos links reais, quais são públicos ou internos, a descrição curta, os destinos sociais e a marca que aparecerá no cabeçalho. Isso não impede preparar a interface e os mecanismos de publicação em desenvolvimento.
+Antes de publicar, definir a seleção e a ordem dos links reais, quais são públicos ou internos e os destinos sociais. A identidade e os arquivos da marca já foram fornecidos e estão referenciados neste plano. A descrição pode usar o texto institucional curto indicado acima; contatos e URLs não confirmados no material continuam pendentes. Isso não impede preparar a interface e os mecanismos de publicação em desenvolvimento.
 
-A próxima ação de desenvolvimento é executar este plano, começando pela página visual simples. Nesta solicitação foram produzidos apenas o planejamento, seu índice e a cópia da referência.
+A próxima ação de desenvolvimento é executar este plano, começando pela página visual simples com a identidade oficial. Estas entregas produziram apenas o planejamento, seu índice, a referência de layout e os materiais de identidade necessários à implementação futura. A aplicação ainda não foi redesenhada.

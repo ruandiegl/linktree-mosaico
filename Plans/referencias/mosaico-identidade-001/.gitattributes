@@ -1,0 +1,7 @@
+# Preserve the supplied reference files without rewriting their line endings.
+logos/*.svg -text
+grafismos/*.svg -text
+fontes/*.ttf -text
+fontes/*.txt -text -whitespace
+mosaico-concept.pdf -text
+mosaico-identidade-visual.md -text -whitespace

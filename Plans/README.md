@@ -17,3 +17,5 @@ Planejamentos de implementação deste projeto. Cada solicitação de um novo pl
 | 001    | Simplificar a experiência para o formato Linktree | [simplificar-linktree-001.md](simplificar-linktree-001.md) | Planejamento registrado; implementação não iniciada. |
 
 O próximo novo planejamento deve usar o índice **002**.
+
+O plano **001** foi atualizado com a [identidade da Mosaico enviada pelo usuário](referencias/mosaico-identidade-001/README.md). Esta é uma revisão do mesmo planejamento; não consome um novo índice.
