@@ -2,6 +2,14 @@
 
 A entrega vigente é a [conteinerização do banco e da API — plano 004](DOCKER-004.md), executada em 01/12/2026. A interface continua sendo a [página única com edição no lugar e GSAP — plano 003](UNIFIED-HOME-003.md). Abaixo está o histórico das entregas anteriores.
 
+## Ajuste — edição e favoritos após login
+
+Em 01/12/2026, a página pública deixou de mostrar o lápis e as estrelas dos links. O lápis só é renderizado com sessão do portal; os favoritos continuam na página autenticada. A entrada permanece disponível no ícone de conta.
+
+Validado no **BrowserOS neo**, na instalação Docker: antes da correção havia sete controles privados visíveis sem login; depois, nenhum, mantendo os seis links públicos. Login exibiu o lápis e 12 estrelas; favoritar/desfavoritar funcionou e o item de teste voltou ao estado original. A edição abriu na mesma URL. Sair da conta durante a edição removeu novamente todos os controles privados.
+
+`npm test`: **47 testes aprovados**; lint e build Docker (incluindo typecheck, frontend e servidor) aprovados. Diff revisado: renderização condicional, remoção dos controles públicos e imports correspondentes, sem alterações de API ou migrações. Não foram encontrados achados relevantes nessa revisão. Branch `feat/centralizador-links`; revisão independente pendente, sem remoto/PR/Preview.
+
 ## Plano 002 — edição do espaço Linktree
 
 O [plano 002](../Plans/editar-espaco-linktree-002.md) foi executado em 30/11/2026 na branch `feat/centralizador-links`, sobre `912317e`. A experiência anterior do plano 001 continua descrita abaixo como histórico. Repositório sem remoto; nenhuma publicação, PR ou configuração de produção foi feita.

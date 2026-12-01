@@ -9,7 +9,6 @@ import {
   Monitor,
   Pencil,
   Check,
-  Star,
   Palette,
   Settings,
   LogOut,
@@ -53,7 +52,7 @@ import { LoginForm } from "@/components/login-form";
 import { Blank, Failure, Loading } from "@/components/common";
 import { api, ApiError, queryClient, useApi } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
-import { HomeControls, useHomeControls } from "@/lib/home-controls";
+import { HomeControls } from "@/lib/home-controls";
 import { WorkspaceTheme } from "@/components/workspace-theme";
 import { PageTransition } from "@/components/page-transition";
 import { LinkTile } from "@/components/link-tile";
@@ -254,17 +253,21 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
             )}
           </div>
           <div className="flex items-center gap-2">
-            <Button
-              variant="utility"
-              size="icon-touch"
-              aria-label={
-                editing && pathname === "/" ? "Concluir edição" : "Editar links"
-              }
-              aria-pressed={!!portal && editing && pathname === "/"}
-              onClick={requestEdit}
-            >
-              {portal && editing && pathname === "/" ? <Check /> : <Pencil />}
-            </Button>
+            {portal && (
+              <Button
+                variant="utility"
+                size="icon-touch"
+                aria-label={
+                  editing && pathname === "/"
+                    ? "Concluir edição"
+                    : "Editar links"
+                }
+                aria-pressed={editing && pathname === "/"}
+                onClick={requestEdit}
+              >
+                {editing && pathname === "/" ? <Check /> : <Pencil />}
+              </Button>
+            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -417,21 +420,10 @@ export function LinkRow({
   link: HomeLink;
   publicAsset?: boolean;
 }) {
-  const controls = useHomeControls();
   return (
     <li className="space-card">
       <div className="space-card-content">
-        <LinkTile link={link} publicAsset={publicAsset} favoriteSpace />
-        <Button
-          variant="ghost"
-          size="icon-touch"
-          className="space-star"
-          aria-label={`Favoritar ${link.title}`}
-          aria-pressed={false}
-          onClick={() => controls.requestFavorite(link.id)}
-        >
-          <Star />
-        </Button>
+        <LinkTile link={link} publicAsset={publicAsset} />
       </div>
     </li>
   );
