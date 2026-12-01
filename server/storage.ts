@@ -20,7 +20,10 @@ const s3 = bucket
   ? new S3Client({
       region: process.env.S3_REGION || "us-east-1",
       endpoint: process.env.S3_ENDPOINT,
-      forcePathStyle: !!process.env.S3_ENDPOINT,
+      forcePathStyle:
+        process.env.S3_FORCE_PATH_STYLE === undefined
+          ? !!process.env.S3_ENDPOINT
+          : process.env.S3_FORCE_PATH_STYLE === "true",
     })
   : null;
 function filePath(key: string) {

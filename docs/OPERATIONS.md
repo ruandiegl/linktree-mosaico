@@ -2,7 +2,7 @@
 
 ## Ambientes e publicação
 
-Use bancos, buckets, chaves e contas separados em desenvolvimento, homologação e produção. Este projeto não possui remoto Git, projeto Vercel ou ambiente de produção configurados. Nenhum push, PR, merge ou deploy foi executado.
+Use bancos, buckets, chaves e contas separados em desenvolvimento, homologação e produção. Este projeto não possui remoto Git, projeto Vercel ou ambiente de produção configurados. O ambiente de apresentação autorizado no Railway está documentado em [Railway](RAILWAY.md); ele não promove a branch para Production. Nenhum push, PR ou merge foi executado.
 
 O runtime possui uma API Express e um worker contínuo. O frontend pode ser servido pela API a partir de `dist/web` ou por um proxy de mesma origem. Uma hospedagem apenas estática não executa esses serviços. A configuração final da Vercel depende dessa decisão e não foi presumida nem alterada.
 
