@@ -27,12 +27,14 @@ export function LinkEditor({
   onClose,
   link,
   official = false,
+  publicDefaults = false,
   sections = [],
 }: {
   open: boolean;
   onClose: () => void;
   link?: LinkRecord;
   official?: boolean;
+  publicDefaults?: boolean;
   sections?: Section[];
 }) {
   const [icon, setIcon] = useState(link?.icon || "Globe");
@@ -43,8 +45,12 @@ export function LinkEditor({
       "",
   );
   const [featured, setFeatured] = useState(!!link?.featured);
-  const [visibility, setVisibility] = useState(link?.visibility || "PRIVATE");
-  const [homepage, setHomepage] = useState(!!link?.showOnHomepage);
+  const [visibility, setVisibility] = useState(
+    link?.visibility || (publicDefaults ? "PUBLIC" : "PRIVATE"),
+  );
+  const [homepage, setHomepage] = useState(
+    link ? !!link.showOnHomepage : publicDefaults,
+  );
   const [seed, setSeed] = useState(!!link?.seedOnboarding);
   const [pending, setPending] = useState(false);
   const responsibles = useApi<{ id: string; user: { displayName: string } }[]>(
@@ -96,7 +102,9 @@ export function LinkEditor({
           dashboardSectionId: official ? undefined : section || undefined,
           addToDashboard: !official && !link,
           featured,
-          ...(official ? { visibility, showOnHomepage: homepage } : {}),
+          ...(official
+            ? { visibility, showOnHomepage: publicDefaults || homepage }
+            : {}),
           seedOnboarding: seed,
           responsibleMembershipId:
             official && responsible !== "current" ? responsible : undefined,
@@ -124,16 +132,22 @@ export function LinkEditor({
       <DialogContent className="max-h-[90svh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {link
-              ? "Editar link"
-              : official
-                ? "Adicionar link oficial"
-                : "Um novo atalho para você"}
+            {publicDefaults
+              ? link
+                ? "Editar link da página"
+                : "Adicionar link à página"
+              : link
+                ? "Editar link"
+                : official
+                  ? "Adicionar link oficial"
+                  : "Um novo atalho para você"}
           </DialogTitle>
           <DialogDescription>
-            {official
-              ? "As alterações ficam disponíveis para toda a empresa."
-              : "Este link é pessoal. Só você pode ver e organizar."}
+            {publicDefaults
+              ? "Escolha os detalhes e a publicação deste link na página pública."
+              : official
+                ? "As alterações ficam disponíveis para toda a empresa."
+                : "Este link é pessoal. Só você pode ver e organizar."}
           </DialogDescription>
         </DialogHeader>
         <form id="link-form" onSubmit={save}>
@@ -190,27 +204,38 @@ export function LinkEditor({
             {official && (
               <>
                 <Choice
-                  label="Quem pode ver este link?"
+                  label={
+                    publicDefaults
+                      ? "Publicação do link"
+                      : "Quem pode ver este link?"
+                  }
                   value={visibility}
                   onChange={(value) =>
                     setVisibility(value as "PUBLIC" | "PRIVATE")
                   }
                   options={[
-                    { value: "PRIVATE", label: "Somente pessoas da empresa" },
+                    {
+                      value: "PRIVATE",
+                      label: publicDefaults
+                        ? "Oculto para visitantes"
+                        : "Somente pessoas da empresa",
+                    },
                     { value: "PUBLIC", label: "Público — qualquer pessoa" },
                   ]}
                 />
-                <Field orientation="horizontal">
-                  <Switch
-                    id="homepage"
-                    checked={homepage}
-                    onCheckedChange={setHomepage}
-                  />
-                  <FieldLabel htmlFor="homepage">
-                    Mostrar na página inicial
-                  </FieldLabel>
-                </Field>
-                {visibility === "PUBLIC" && homepage && (
+                {!publicDefaults && (
+                  <Field orientation="horizontal">
+                    <Switch
+                      id="homepage"
+                      checked={homepage}
+                      onCheckedChange={setHomepage}
+                    />
+                    <FieldLabel htmlFor="homepage">
+                      Mostrar na página inicial
+                    </FieldLabel>
+                  </Field>
+                )}
+                {visibility === "PUBLIC" && (publicDefaults || homepage) && (
                   <p className="text-sm text-muted-foreground">
                     Ao salvar, o nome, a descrição, o endereço e o ícone ficarão
                     visíveis para qualquer visitante.

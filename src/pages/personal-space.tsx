@@ -399,6 +399,7 @@ function Space({
       <IdentityHeader
         name={profile.organization?.name}
         description={profile.organization?.description}
+        socialLinks={profile.organization?.theme.publicHome?.socialLinks}
         logoUrl={
           profile.organization?.theme.logoAssetId
             ? `/api/v1/assets/${profile.organization.theme.logoAssetId}`

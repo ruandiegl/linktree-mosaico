@@ -12,6 +12,9 @@ import {
   CalendarDays,
   LifeBuoy,
   GraduationCap,
+  Instagram,
+  Youtube,
+  Linkedin,
   LoaderCircle,
   AlertCircle,
 } from "lucide-react";
@@ -59,6 +62,9 @@ const glyphs: Record<string, LucideIcon> = {
   CalendarDays,
   LifeBuoy,
   GraduationCap,
+  Instagram,
+  Youtube,
+  Linkedin,
 };
 export const linkIcon = (name: string): LucideIcon =>
   glyphs[name] || brandGlyphs[name] || Globe;
@@ -79,6 +85,9 @@ export const iconOptions = Object.keys(glyphs).map((value) => ({
       CalendarDays: "Calendário",
       LifeBuoy: "Suporte",
       GraduationCap: "Aprendizado",
+      Instagram: "Instagram",
+      Youtube: "YouTube",
+      Linkedin: "LinkedIn",
     } as Record<string, string>
   )[value],
 }));

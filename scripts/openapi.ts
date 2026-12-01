@@ -7,8 +7,10 @@ import {
   stylePatchSchema,
   id,
   version,
+  homePatchSchema,
 } from "../server/rules.js";
 const schemas: Record<string, z.ZodType> = {
+  PublicHomePatch: homePatchSchema,
   ProfilePatch: z.object({ version, name: z.string().trim().min(1).max(100) }),
   LinkInput: linkSchema,
   Theme: themeSchema,
@@ -223,6 +225,7 @@ function route(
         "featured",
         "status",
         "since",
+        "homepage",
         "until",
         "limit",
       ].map((name) => ({
@@ -248,6 +251,17 @@ for (const path of [
   "/public/cookie-policy",
 ])
   route("get", path, "Consultar informação pública", undefined, "PUBLIC");
+route(
+  "get",
+  "/admin/home",
+  "Consultar cabeçalho e redes da página pública; exige editor da organização da implantação",
+);
+route(
+  "patch",
+  "/admin/home",
+  "Editar a página pública com controle de versão; exige editor da organização da implantação",
+  "PublicHomePatch",
+);
 route("post", "/auth/login", "Entrar com credencial local", "Login", "PUBLIC");
 route(
   "post",

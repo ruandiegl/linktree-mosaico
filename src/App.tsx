@@ -17,6 +17,11 @@ const PersonalHome = lazy(() =>
     default: module.PersonalHome,
   })),
 );
+const PublicPageAdmin = lazy(() =>
+  import("@/pages/public-page").then((module) => ({
+    default: module.PublicPageAdmin,
+  })),
+);
 const CatalogPage = lazy(() =>
   import("@/pages/catalog").then((module) => ({ default: module.CatalogPage })),
 );
@@ -173,6 +178,18 @@ export default function App() {
                   portal(<AccountPage profile={logged} />)
                 ) : (
                   <Navigate to="/entrar?next=/minha-conta" replace />
+                )
+              }
+            />
+            <Route
+              path="/admin/pagina-publica"
+              element={
+                profile.isPending ? (
+                  <Loading />
+                ) : logged ? (
+                  portal(<PublicPageAdmin />, ["OWNER", "ADMIN", "EDITOR"])
+                ) : (
+                  <Navigate to="/entrar?next=/admin/pagina-publica" replace />
                 )
               }
             />

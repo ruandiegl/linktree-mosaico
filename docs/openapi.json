@@ -231,6 +231,129 @@
         }
       }
     },
+    "/admin/home": {
+      "get": {
+        "summary": "Consultar cabeçalho e redes da página pública; exige editor da organização da implantação",
+        "tags": [
+          "PORTAL"
+        ],
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "x-access-context": "PORTAL",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso. Listas paginadas usam {data,total,nextCursor}; grupos/tags retornam arrays."
+          },
+          "400": {
+            "description": "Validação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida ou credenciais rejeitadas"
+          },
+          "403": {
+            "description": "Papel, contexto, CSRF ou reautenticação insuficiente"
+          },
+          "404": {
+            "description": "Registro inexistente no escopo autorizado"
+          },
+          "409": {
+            "description": "Versão antiga, referência em uso ou disputa de renovação"
+          },
+          "413": {
+            "description": "Tamanho excedido"
+          },
+          "429": {
+            "description": "Limite de tentativas"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Editar a página pública com controle de versão; exige editor da organização da implantação",
+        "tags": [
+          "PORTAL"
+        ],
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "x-access-context": "PORTAL",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Deve ser exatamente APP_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtenha em GET /auth/csrf usando os mesmos cookies."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso. Listas paginadas usam {data,total,nextCursor}; grupos/tags retornam arrays."
+          },
+          "400": {
+            "description": "Validação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida ou credenciais rejeitadas"
+          },
+          "403": {
+            "description": "Papel, contexto, CSRF ou reautenticação insuficiente"
+          },
+          "404": {
+            "description": "Registro inexistente no escopo autorizado"
+          },
+          "409": {
+            "description": "Versão antiga, referência em uso ou disputa de renovação"
+          },
+          "413": {
+            "description": "Tamanho excedido"
+          },
+          "429": {
+            "description": "Limite de tentativas"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicHomePatch"
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/login": {
       "post": {
         "summary": "Entrar com credencial local",
@@ -1332,6 +1455,15 @@
             "description": "Aplicável conforme o contexto da lista."
           },
           {
+            "name": "homepage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Aplicável conforme o contexto da lista."
+          },
+          {
             "name": "until",
             "in": "query",
             "required": false,
@@ -1550,6 +1682,15 @@
           },
           {
             "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Aplicável conforme o contexto da lista."
+          },
+          {
+            "name": "homepage",
             "in": "query",
             "required": false,
             "schema": {
@@ -2419,6 +2560,15 @@
           },
           {
             "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Aplicável conforme o contexto da lista."
+          },
+          {
+            "name": "homepage",
             "in": "query",
             "required": false,
             "schema": {
@@ -4963,6 +5113,15 @@
             "description": "Aplicável conforme o contexto da lista."
           },
           {
+            "name": "homepage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Aplicável conforme o contexto da lista."
+          },
+          {
             "name": "until",
             "in": "query",
             "required": false,
@@ -5085,6 +5244,15 @@
           },
           {
             "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Aplicável conforme o contexto da lista."
+          },
+          {
+            "name": "homepage",
             "in": "query",
             "required": false,
             "schema": {
@@ -5290,6 +5458,15 @@
           },
           {
             "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Aplicável conforme o contexto da lista."
+          },
+          {
+            "name": "homepage",
             "in": "query",
             "required": false,
             "schema": {
@@ -5686,6 +5863,15 @@
             "description": "Aplicável conforme o contexto da lista."
           },
           {
+            "name": "homepage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Aplicável conforme o contexto da lista."
+          },
+          {
             "name": "until",
             "in": "query",
             "required": false,
@@ -5883,6 +6069,15 @@
           },
           {
             "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Aplicável conforme o contexto da lista."
+          },
+          {
+            "name": "homepage",
             "in": "query",
             "required": false,
             "schema": {
@@ -6710,6 +6905,76 @@
       }
     },
     "schemas": {
+      "PublicHomePatch": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "logoAssetId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "logoPublic": {
+            "type": "boolean"
+          },
+          "socialLinks": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "url": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                },
+                "icon": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60,
+                  "pattern": "^(?:[A-Za-z][A-Za-z0-9]*|brand:[a-z0-9-]+)$"
+                }
+              },
+              "required": [
+                "name",
+                "url",
+                "icon"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "additionalProperties": false
+      },
       "ProfilePatch": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -6888,6 +7153,46 @@
             "type": "string",
             "pattern": "^#[0-9a-f]{6}$"
           },
+          "publicHome": {
+            "type": "object",
+            "properties": {
+              "socialLinks": {
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "url": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    },
+                    "icon": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60,
+                      "pattern": "^(?:[A-Za-z][A-Za-z0-9]*|brand:[a-z0-9-]+)$"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "url",
+                    "icon"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "socialLinks"
+            ],
+            "additionalProperties": false
+          },
           "dark": {
             "type": "object",
             "properties": {
@@ -7057,6 +7362,46 @@
                 "type": "null"
               }
             ]
+          },
+          "publicHome": {
+            "type": "object",
+            "properties": {
+              "socialLinks": {
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60
+                    },
+                    "url": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048
+                    },
+                    "icon": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 60,
+                      "pattern": "^(?:[A-Za-z][A-Za-z0-9]*|brand:[a-z0-9-]+)$"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "url",
+                    "icon"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "socialLinks"
+            ],
+            "additionalProperties": false
           },
           "dark": {
             "anyOf": [
@@ -7711,6 +8056,46 @@
                     "type": "null"
                   }
                 ]
+              },
+              "publicHome": {
+                "type": "object",
+                "properties": {
+                  "socialLinks": {
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        "url": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2048
+                        },
+                        "icon": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60,
+                          "pattern": "^(?:[A-Za-z][A-Za-z0-9]*|brand:[a-z0-9-]+)$"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "url",
+                        "icon"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "socialLinks"
+                ],
+                "additionalProperties": false
               },
               "dark": {
                 "anyOf": [
@@ -8489,6 +8874,46 @@
               "focus": {
                 "type": "string",
                 "pattern": "^#[0-9a-f]{6}$"
+              },
+              "publicHome": {
+                "type": "object",
+                "properties": {
+                  "socialLinks": {
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        "url": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2048
+                        },
+                        "icon": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60,
+                          "pattern": "^(?:[A-Za-z][A-Za-z0-9]*|brand:[a-z0-9-]+)$"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "url",
+                        "icon"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "socialLinks"
+                ],
+                "additionalProperties": false
               },
               "dark": {
                 "type": "object",

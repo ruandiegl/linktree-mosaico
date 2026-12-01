@@ -13,6 +13,7 @@ import {
   Settings,
   LogOut,
   LifeBuoy,
+  Globe,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -58,6 +59,7 @@ import { PageTransition } from "@/components/page-transition";
 import { LinkTile } from "@/components/link-tile";
 import { IdentityHeader } from "@/components/identity-header";
 import type { Dashboard, Profile, Section } from "@/lib/types";
+import type { SocialLink } from "@/lib/social-links";
 
 type HomeLink = {
   id: string;
@@ -74,6 +76,7 @@ type Home = {
     description: string;
     logoUrl: string;
     logoLightUrl: string;
+    socialLinks: SocialLink[];
   };
   links: HomeLink[];
   categories: (Section & { itemIds: string[] })[];
@@ -229,6 +232,12 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
                     ) && (
                       <>
                         <span className="menu-section">Administração</span>
+                        <SheetClose asChild>
+                          <Link to="/admin/pagina-publica">
+                            <Globe />
+                            Gerenciar página pública
+                          </Link>
+                        </SheetClose>
                         <SheetClose asChild>
                           <Link to="/admin/catalogo">
                             <Settings />

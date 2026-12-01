@@ -41,6 +41,8 @@ Para um PostgreSQL externo, configure `DATABASE_URL`, execute `npm run db:migrat
 
 ## Usar e editar
 
+Para administrar o conteúdo visto sem login, use [Gerenciar página pública](http://localhost:5174/admin/pagina-publica). A conta local separada `pagina@mosaico.local` possui perfil de editor; a senha está em `.local/acesso-pagina-publica.txt`. A tela reúne links, categorias, publicação, logo e redes sociais. Consulte [acesso e permissões](docs/PUBLIC-PAGE-ADMIN.md).
+
 A página inicial está em `/`. Entre pelo ícone de pessoa no topo direito. O menu oferece **Meu espaço**, **Editar meu espaço**, **Meus links** e os ajustes da conta. Administradores e editores encontram **Gerenciar links da empresa**; no editor de cada link, escolhem a visibilidade e **Mostrar na página inicial**. **Ordem oficial** permite reorganizar os links. Trocar os endereços simulados usa o mesmo formulário, sem alterações de código.
 
 Os programadores usam `/gestao/entrar`; o console fica separado da experiência comum. Os links simulados são criados uma vez no desenvolvimento e nunca em produção. Alterações posteriores são preservadas.

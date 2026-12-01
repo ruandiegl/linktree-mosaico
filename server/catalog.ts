@@ -67,6 +67,9 @@ catalog.get(["/catalog/links", "/admin/catalog/links"], async (req, res) => {
   const rows = await db.catalogLink.findMany({
     where: {
       organizationId: orgId(req),
+      ...(administrative && req.query.homepage === "true"
+        ? { showOnHomepage: true }
+        : {}),
       ...(!administrative || req.query.status !== "archived"
         ? { archivedAt: null }
         : { archivedAt: { not: null } }),

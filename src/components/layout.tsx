@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   LogOut,
   LifeBuoy,
+  Globe,
 } from "lucide-react";
 import { WorkspaceTheme } from "@/components/workspace-theme";
 import { PageTransition } from "@/components/page-transition";
@@ -48,6 +49,7 @@ export function Shell({ profile }: { profile: Profile }) {
   const navigate = useNavigate();
   const basic = [{ path: "/", label: "Página de links", icon: Link2 }];
   const admin = [
+    { path: "/admin/pagina-publica", label: "Página pública", icon: Globe },
     { path: "/admin/catalogo", label: "Catálogo", icon: ClipboardList },
     ...(["ADMIN", "OWNER"].includes(profile.role || "")
       ? [

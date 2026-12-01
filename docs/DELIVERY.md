@@ -1,5 +1,7 @@
 # Entregas locais
 
+A conta separada e a administração da página pública foram entregues em 01/12/2026: [acesso, funcionalidades e validação](PUBLIC-PAGE-ADMIN.md). Login em `/admin/pagina-publica`; credenciais apenas no arquivo local ignorado `.local/acesso-pagina-publica.txt`.
+
 A entrega vigente é a [conteinerização do banco e da API — plano 004](DOCKER-004.md), executada em 01/12/2026. A interface continua sendo a [página única com edição no lugar e GSAP — plano 003](UNIFIED-HOME-003.md). Abaixo está o histórico das entregas anteriores.
 
 ## Ajuste — página pública simples e redes sociais

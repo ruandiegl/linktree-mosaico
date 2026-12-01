@@ -1,3 +1,4 @@
+import type { SocialLink } from "./social-links.js";
 export type Role = "OWNER" | "ADMIN" | "EDITOR" | "MEMBER";
 export type Palette = {
   accent?: string;
@@ -8,6 +9,7 @@ export type Palette = {
   focus?: string;
 };
 export type Theme = Palette & {
+  publicHome?: { socialLinks: SocialLink[] };
   dark?: Palette;
   font?: "system" | "humanist" | "serif";
   radius?: "soft" | "square" | "round";

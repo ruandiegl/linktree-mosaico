@@ -21,9 +21,11 @@ import type { Dashboard, LinkRecord, Page, Section } from "@/lib/types";
 export function CatalogPage({
   personal = false,
   administrative = false,
+  publicPage = false,
 }: {
   personal?: boolean;
   administrative?: boolean;
+  publicPage?: boolean;
 }) {
   const [params, setParams] = useSearchParams();
   const [state, setState] = useState("active");
@@ -38,6 +40,7 @@ export function CatalogPage({
   const queryParams = new URLSearchParams({
     q,
     status: state,
+    ...(publicPage ? { homepage: "true" } : {}),
     ...(filters.sectionId ? { sectionId: filters.sectionId } : {}),
     ...(filters.tagIds.length ? { tagIds: filters.tagIds.join(",") } : {}),
     ...(filters.featured ? { featured: "true" } : {}),
@@ -101,31 +104,41 @@ export function CatalogPage({
       <div className="page-heading">
         <div>
           <p className="greeting">
-            {personal
-              ? "Sua coleção particular"
-              : administrative
-                ? "Administração"
-                : "Mosaico Labs"}
+            {publicPage
+              ? "Página pública"
+              : personal
+                ? "Sua coleção particular"
+                : administrative
+                  ? "Administração"
+                  : "Mosaico Labs"}
           </p>
           <h1>
-            {personal
-              ? "Links que são só seus."
-              : administrative
-                ? "Catálogo da empresa"
-                : "Encontre o próximo caminho."}
+            {publicPage
+              ? "Links da página pública"
+              : personal
+                ? "Links que são só seus."
+                : administrative
+                  ? "Catálogo da empresa"
+                  : "Encontre o próximo caminho."}
           </h1>
           <p className="text-muted-foreground">
-            {personal
-              ? "Guarde o que importa, sem compartilhar com o restante da equipe."
-              : administrative
-                ? "Mantenha os recursos oficiais organizados e atualizados."
-                : "As ferramentas e os recursos que conectam nossa equipe."}
+            {publicPage
+              ? "Adicione os links da página, escolha os ícones e controle o que os visitantes podem ver."
+              : personal
+                ? "Guarde o que importa, sem compartilhar com o restante da equipe."
+                : administrative
+                  ? "Mantenha os recursos oficiais organizados e atualizados."
+                  : "As ferramentas e os recursos que conectam nossa equipe."}
           </p>
         </div>
         {(personal || administrative) && (
           <Button size="lg" onClick={() => setEditor("new")}>
             <Plus data-icon="inline-start" />
-            {administrative ? "Adicionar link oficial" : "Adicionar link"}
+            {publicPage
+              ? "Adicionar link à página"
+              : administrative
+                ? "Adicionar link oficial"
+                : "Adicionar link"}
           </Button>
         )}
       </div>
@@ -232,9 +245,16 @@ export function CatalogPage({
                             personal={personal}
                             favorite={item?.favorite}
                             included={!!item}
-                            onFavorite={() => void favorite(link)}
+                            published={
+                              publicPage
+                                ? link.visibility === "PUBLIC"
+                                : undefined
+                            }
+                            onFavorite={
+                              publicPage ? undefined : () => void favorite(link)
+                            }
                             onAdd={
-                              state !== "archived"
+                              state !== "archived" && !publicPage
                                 ? () =>
                                     void run(
                                       "/me/dashboard/items",
@@ -314,6 +334,7 @@ export function CatalogPage({
         onClose={() => setEditor(undefined)}
         link={editor === "new" ? undefined : editor}
         official={administrative}
+        publicDefaults={publicPage}
         sections={personal ? dashboard.data?.sections : sections.data}
       />
     </>

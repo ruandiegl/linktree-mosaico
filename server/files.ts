@@ -29,9 +29,10 @@ files.post("/assets", upload.single("file"), async (req, res) => {
   const personal = purpose.startsWith("PERSONAL");
   ensure(
     personal ||
-      (purpose === "CORPORATE_ICON" ? editorRoles : adminRoles).includes(
-        req.auth!.membership!.role,
-      ),
+      (["CORPORATE_ICON", "CORPORATE_LOGO"].includes(purpose)
+        ? editorRoles
+        : adminRoles
+      ).includes(req.auth!.membership!.role),
     403,
     "FORBIDDEN",
     "Você não pode alterar esta imagem corporativa.",

@@ -10,6 +10,200 @@ afterAll(async () => {
 });
 const accounts = JSON.parse(readFileSync(".local/access.json", "utf8"));
 
+test("editor gerencia o cabeçalho público e as redes sociais sem publicar configurações privadas", async () => {
+  const editor = new HttpClient(app);
+  await editor.login(accounts[2]);
+  const current = await editor.call("get", "/admin/home");
+  expect(current.status).toBe(200);
+  const socialLinks = [
+    {
+      name: "Instagram",
+      url: "https://example.com/canal-publico",
+      icon: "Instagram",
+    },
+  ];
+  const saved = await editor.call("patch", "/admin/home", {
+    version: current.body.version,
+    name: "Mosaico & Co.",
+    description: "Nossa página pública de teste.",
+    socialLinks,
+  });
+  expect(saved.status).toBe(200);
+  const visitor = new HttpClient(app);
+  const published = await visitor.call("get", "/public/home");
+  expect(published.body.brand.description).toBe(
+    "Nossa página pública de teste.",
+  );
+  expect(published.body.brand.socialLinks).toEqual(socialLinks);
+  expect(published.body.brand).not.toHaveProperty("allowedInternalTargets");
+  expect(published.body.brand).not.toHaveProperty("supportContact");
+  const created = await editor.call("post", "/admin/catalog/links", {
+    title: "Link publicado pela edição",
+    url: "https://example.com/editor",
+    icon: "brand:instagram",
+    visibility: "PUBLIC",
+    showOnHomepage: true,
+  });
+  expect(created.status).toBe(201);
+  const pageLinks = await editor.call(
+    "get",
+    "/admin/catalog/links?homepage=true",
+  );
+  expect(pageLinks.status).toBe(200);
+  expect(pageLinks.body.data).toEqual(
+    expect.arrayContaining([expect.objectContaining({ id: created.body.id })]),
+  );
+  expect(
+    pageLinks.body.data.every(
+      (link: { showOnHomepage: boolean }) => link.showOnHomepage,
+    ),
+  ).toBe(true);
+  expect((await visitor.call("get", "/public/home")).body.links).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ id: created.body.id, icon: "brand:instagram" }),
+    ]),
+  );
+  expect(
+    (
+      await editor.call(
+        "post",
+        `/admin/catalog/links/${created.body.id}/archive`,
+        { version: created.body.version },
+      )
+    ).status,
+  ).toBe(200);
+  const cleared = await editor.call("patch", "/admin/home", {
+    version: saved.body.version,
+    description: "",
+  });
+  expect(cleared.status).toBe(200);
+  expect(
+    (await visitor.call("get", "/public/home")).body.brand.description,
+  ).toBe("");
+  expect(
+    (
+      await editor.call("patch", "/admin/home", {
+        version: cleared.body.version,
+        name: current.body.name,
+        description: current.body.description,
+        socialLinks: current.body.socialLinks,
+      })
+    ).status,
+  ).toBe(200);
+});
+
+test("administração pública exige editor da implantação sem conceder acesso técnico ou a membros", async () => {
+  const visitor = new HttpClient(app);
+  expect((await visitor.call("get", "/admin/home")).status).toBe(401);
+  expect(
+    (await visitor.call("patch", "/admin/home", { version: 1 })).status,
+  ).toBe(401);
+  const member = new HttpClient(app);
+  await member.login(accounts[1]);
+  expect((await member.call("get", "/admin/home")).status).toBe(403);
+  expect(
+    (await member.call("patch", "/admin/home", { version: 1 })).status,
+  ).toBe(403);
+  const technical = new HttpClient(app);
+  await technical.login(accounts[0], "PLATFORM");
+  expect(
+    (await technical.call("patch", "/admin/home", { version: 1 })).status,
+  ).toBe(403);
+  const foreign = new HttpClient(app);
+  const fixture = JSON.parse(
+    readFileSync(process.env.TEST_FIXTURE_FILE!, "utf8"),
+  );
+  await foreign.login(fixture.foreign);
+  expect((await foreign.call("get", "/admin/home")).status).toBe(403);
+  expect(
+    (
+      await foreign.call("patch", "/admin/home", {
+        version: 1,
+        description: "Outra empresa",
+      })
+    ).status,
+  ).toBe(403);
+  const editor = new HttpClient(app);
+  await editor.login(accounts[2]);
+  expect((await editor.call("get", "/platform/users")).status).toBe(403);
+  expect((await editor.call("get", "/admin/members")).status).toBe(403);
+});
+
+test("redes públicas validam destinos, preservam versões e não expõem imagens pessoais como logo", async () => {
+  const editor = new HttpClient(app);
+  await editor.login(accounts[2]);
+  const initial = (await editor.call("get", "/admin/home")).body;
+  for (const url of [
+    "javascript:alert(1)",
+    "http://example.com",
+    "https://127.0.0.1/",
+    "https://user:password@example.com/",
+  ]) {
+    expect(
+      (
+        await editor.call("patch", "/admin/home", {
+          version: initial.version,
+          socialLinks: [{ name: "Inválido", url, icon: "Globe" }],
+        })
+      ).status,
+    ).toBe(400);
+  }
+  const image = await sharp({
+    create: { width: 8, height: 8, channels: 3, background: "#f25017" },
+  })
+    .png()
+    .toBuffer();
+  const personal = await editor.upload(image, "PERSONAL_ICON");
+  expect(personal.status).toBe(201);
+  expect(
+    (
+      await editor.call("patch", "/admin/home", {
+        version: initial.version,
+        logoAssetId: personal.body.id,
+        logoPublic: true,
+      })
+    ).status,
+  ).toBe(404);
+  const logo = await editor.upload(image, "CORPORATE_LOGO");
+  expect(logo.status).toBe(201);
+  const saved = await editor.call("patch", "/admin/home", {
+    version: initial.version,
+    logoAssetId: logo.body.id,
+    logoPublic: true,
+    socialLinks: [],
+  });
+  expect(saved.status).toBe(200);
+  const visitor = new HttpClient(app);
+  const home = (await visitor.call("get", "/public/home")).body;
+  expect(home.brand.socialLinks).toEqual([]);
+  expect(home.brand.logoUrl).toBe(`/api/v1/public/assets/${logo.body.id}`);
+  expect(
+    (await visitor.call("get", home.brand.logoUrl.replace("/api/v1", "")))
+      .status,
+  ).toBe(200);
+  expect(
+    (
+      await editor.call("patch", "/admin/home", {
+        version: initial.version,
+        description: "Versão antiga",
+      })
+    ).status,
+  ).toBe(409);
+  expect(
+    (
+      await editor.call("patch", "/admin/home", {
+        version: saved.body.version,
+        logoAssetId: initial.logoAssetId,
+        logoPublic: initial.logoPublic,
+        socialLinks: initial.socialLinks,
+      })
+    ).status,
+  ).toBe(200);
+  expect(
+    (await visitor.call("get", `/public/assets/${logo.body.id}`)).status,
+  ).toBe(404);
+});
+
 test("a identidade aceita laranja oficial com texto legível nos botões", async () => {
   const owner = new HttpClient(app);
   await owner.login(accounts[0]);

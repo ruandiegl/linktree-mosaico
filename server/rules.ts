@@ -32,7 +32,38 @@ export const paletteSchema = z.object({
   border: color.optional(),
   focus: color.optional(),
 });
+export const socialLinkSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  url: z
+    .string()
+    .trim()
+    .min(1)
+    .max(2048)
+    .refine((value) => {
+      try {
+        return new URL(validateUrl(value)).protocol === "https:";
+      } catch {
+        return false;
+      }
+    }, "Informe um endereço HTTPS público, sem credenciais."),
+  icon: z
+    .string()
+    .min(1)
+    .max(60)
+    .regex(/^(?:[A-Za-z][A-Za-z0-9]*|brand:[a-z0-9-]+)$/),
+});
+export const homePatchSchema = z.object({
+  version,
+  name: z.string().trim().min(1).max(100).optional(),
+  description: z.string().trim().max(300).optional(),
+  logoAssetId: id.nullable().optional(),
+  logoPublic: z.boolean().optional(),
+  socialLinks: z.array(socialLinkSchema).max(12).optional(),
+});
 export const themeSchema = paletteSchema.extend({
+  publicHome: z
+    .object({ socialLinks: z.array(socialLinkSchema).max(12) })
+    .optional(),
   dark: paletteSchema.optional(),
   font: z.enum(["system", "humanist", "serif"]).optional(),
   radius: z.enum(["soft", "square", "round"]).optional(),

@@ -41,6 +41,7 @@ export function LinkCard({
   personal,
   editing,
   favorite,
+  published,
   included,
   onFavorite,
   onAdd,
@@ -57,8 +58,9 @@ export function LinkCard({
   personal?: boolean;
   editing?: boolean;
   favorite?: boolean;
+  published?: boolean;
   included?: boolean;
-  onFavorite: () => void;
+  onFavorite?: () => void;
   onAdd?: () => void;
   onEdit?: () => void;
   onArchive?: () => void;
@@ -123,18 +125,20 @@ export function LinkCard({
         </div>
         <CardAction className="flex items-center gap-1">
           {editing && dragHandle}
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={`${favorite ? "Desfavoritar" : "Favoritar"} ${link.title}`}
-            aria-pressed={!!favorite}
-            onClick={onFavorite}
-          >
-            <Star
-              data-icon="inline-start"
-              fill={favorite ? "currentColor" : "none"}
-            />
-          </Button>
+          {onFavorite && (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`${favorite ? "Desfavoritar" : "Favoritar"} ${link.title}`}
+              aria-pressed={!!favorite}
+              onClick={onFavorite}
+            >
+              <Star
+                data-icon="inline-start"
+                fill={favorite ? "currentColor" : "none"}
+              />
+            </Button>
+          )}
           {(onEdit || onRemove || onArchive || editing) && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -220,7 +224,13 @@ export function LinkCard({
       </CardContent>
       <CardFooter className="justify-between gap-2">
         <Badge variant="outline">
-          {personal ? "Pessoal" : "Oficial da empresa"}
+          {published !== undefined
+            ? published
+              ? "Publicado para visitantes"
+              : "Oculto para visitantes"
+            : personal
+              ? "Pessoal"
+              : "Oficial da empresa"}
         </Badge>
         {onAdd && (
           <Button variant="ghost" size="sm" onClick={onAdd} disabled={included}>

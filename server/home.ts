@@ -1,8 +1,9 @@
 import { Router } from "express";
-import { db, deploymentOrganization } from "./config.js";
-import { requireAuth, portal } from "./auth.js";
-import { orgId } from "./domain.js";
-import { ensure, id, AppError } from "./rules.js";
+import { db, deploymentOrganization, transaction } from "./config.js";
+import { requireAuth, portal, roles, audit } from "./auth.js";
+import { orgId, editorRoles } from "./domain.js";
+import { ensure, id, AppError, homePatchSchema } from "./rules.js";
+import { defaultSocialLinks } from "./home-defaults.js";
 import { storage } from "./storage.js";
 import { themeSchema } from "./rules.js";
 export const home = Router();
@@ -45,9 +46,10 @@ async function response(organizationId?: string, authenticated = false) {
     brand: {
       name: organization?.name || "Mosaico & Co.",
       description:
-        organization?.description || "Gerar vendas é o nosso trabalho.",
+        organization?.description ?? "Gerar vendas é o nosso trabalho.",
       logoUrl: logo || "/brand/mosaico-logo.svg",
       logoLightUrl: logo || "/brand/mosaico-logo.svg",
+      socialLinks: theme.publicHome?.socialLinks ?? defaultSocialLinks,
     },
     links: links.map(({ section: _section, ...link }) => link),
     categories: [
@@ -65,6 +67,105 @@ async function response(organizationId?: string, authenticated = false) {
   };
 }
 home.get("/public/home", async (_req, res) => res.json(await response()));
+home.use("/admin/home", requireAuth, portal, roles(...editorRoles));
+async function homeOrganization(organizationId: string) {
+  const deployed = await deploymentOrganization();
+  ensure(
+    deployed?.id === organizationId,
+    403,
+    "NOT_DEPLOYMENT_ORGANIZATION",
+    "Esta conta não administra a página pública desta instalação.",
+  );
+  return db.organization.findUniqueOrThrow({ where: { id: organizationId } });
+}
+function settings(organization: Awaited<ReturnType<typeof homeOrganization>>) {
+  const theme = themeSchema.parse(organization.theme);
+  return {
+    version: organization.version,
+    name: organization.name,
+    description: organization.description,
+    logoAssetId: theme.logoAssetId ?? null,
+    logoPublic: !!theme.logoPublic,
+    socialLinks: theme.publicHome?.socialLinks ?? defaultSocialLinks,
+  };
+}
+home.get("/admin/home", async (req, res) =>
+  res.json(settings(await homeOrganization(orgId(req)))),
+);
+home.patch("/admin/home", async (req, res) => {
+  const input = homePatchSchema.parse(req.body);
+  await homeOrganization(orgId(req));
+  const saved = await transaction(async (tx) => {
+    const current = await tx.organization.findUniqueOrThrow({
+      where: { id: orgId(req) },
+    });
+    const theme = themeSchema.parse(current.theme);
+    const logoId =
+      input.logoAssetId !== undefined ? input.logoAssetId : theme.logoAssetId;
+    if (input.logoPublic)
+      ensure(
+        logoId,
+        400,
+        "LOGO_REQUIRED",
+        "Escolha um logo antes de publicá-lo.",
+      );
+    if (input.logoAssetId || input.logoPublic)
+      ensure(
+        await tx.asset.findFirst({
+          where: {
+            id: logoId!,
+            organizationId: current.id,
+            ownerMembershipId: null,
+            purpose: "CORPORATE_LOGO",
+          },
+        }),
+        404,
+        "NOT_FOUND",
+        "Logo corporativo não encontrado.",
+      );
+    const changed = await tx.organization.updateMany({
+      where: { id: current.id, version: input.version },
+      data: {
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.description !== undefined
+          ? { description: input.description }
+          : {}),
+        theme: {
+          ...theme,
+          ...(input.socialLinks !== undefined
+            ? { publicHome: { socialLinks: input.socialLinks } }
+            : {}),
+          ...(input.logoAssetId !== undefined
+            ? {
+                logoAssetId: input.logoAssetId,
+                ...(input.logoAssetId === null ? { logoPublic: false } : {}),
+              }
+            : {}),
+          ...(input.logoPublic !== undefined
+            ? { logoPublic: input.logoPublic && !!logoId }
+            : {}),
+        },
+        version: { increment: 1 },
+      },
+    });
+    ensure(
+      changed.count,
+      409,
+      "VERSION_CONFLICT",
+      "A página mudou. Recarregue os dados antes de salvar.",
+    );
+    await audit(
+      tx,
+      req,
+      "home.settings.updated",
+      "Organization",
+      current.id,
+      "Atualização da página pública",
+    );
+    return tx.organization.findUniqueOrThrow({ where: { id: current.id } });
+  });
+  res.json(settings(saved));
+});
 home.get("/organization/home", requireAuth, portal, async (req, res) =>
   res.json(await response(orgId(req), true)),
 );
