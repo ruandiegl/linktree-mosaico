@@ -18,7 +18,7 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         "destructive-utility":
-          "rounded-full border-destructive/40 bg-card text-destructive hover:bg-muted focus-visible:border-destructive/40 focus-visible:ring-destructive/20",
+          "relative rounded-full bg-transparent text-destructive before:pointer-events-none before:absolute before:inset-2 before:rounded-full before:border before:border-destructive/40 before:bg-card hover:before:bg-muted focus-visible:border-destructive/40 focus-visible:ring-destructive/20 [&_svg]:relative",
         link: "text-primary underline-offset-4 hover:underline",
         utility:
           "rounded-full border-border bg-card text-foreground hover:bg-muted",

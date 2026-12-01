@@ -813,7 +813,7 @@ function SpaceCard({
         >
           <Button
             variant="destructive-utility"
-            size="icon-sm"
+            size="icon-touch"
             className="space-remove"
             aria-label={`Remover ${itemTitle(item)}`}
             disabled={pending}
