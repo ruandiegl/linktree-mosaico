@@ -1,6 +1,10 @@
 import { writeFileSync } from "node:fs";
 import { z } from "zod";
 import {
+  memberPasswordSchema,
+  memberProvisionSchema,
+} from "../server/account-inputs.js";
+import {
   linkSchema,
   themeSchema,
   themePatchSchema,
@@ -10,6 +14,8 @@ import {
   homePatchSchema,
 } from "../server/rules.js";
 const schemas: Record<string, z.ZodType> = {
+  MemberProvision: memberProvisionSchema,
+  MemberPassword: memberPasswordSchema,
   PublicHomePatch: homePatchSchema,
   ProfilePatch: z.object({ version, name: z.string().trim().min(1).max(100) }),
   LinkInput: linkSchema,
@@ -527,6 +533,20 @@ route(
 );
 for (const path of ["/admin/members", "/admin/invites", "/admin/audit-events"])
   route("get", path, "Listar registros da empresa; ADMIN ou OWNER");
+route(
+  "post",
+  "/admin/members",
+  "Criar conta ativa e espaço próprio; ADMIN ou OWNER, reautenticação e motivo",
+  "MemberProvision",
+  "PORTAL",
+  true,
+);
+route(
+  "post",
+  "/admin/members/{id}/password",
+  "Redefinir senha de uma pessoa da organização; reautenticação, confirmação do usuário e revogação de sessões",
+  "MemberPassword",
+);
 route(
   "patch",
   "/admin/members/{id}",

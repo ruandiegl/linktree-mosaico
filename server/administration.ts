@@ -23,6 +23,42 @@ import {
   ensureDashboard,
 } from "./domain.js";
 import { encryptPayload } from "./mail.js";
+import {
+  memberPasswordSchema,
+  memberProvisionSchema,
+} from "./account-inputs.js";
+
+function passwordResetBlock(
+  actor: { userId: string; role: string; organizationId: string },
+  target: {
+    userId: string;
+    role: string;
+    status: string;
+    user: {
+      platformRole: string;
+      status: string;
+      memberships: { organizationId: string }[];
+    };
+  },
+) {
+  if (target.userId === actor.userId)
+    return "Use a gestão técnica para alterar sua própria senha.";
+  if (target.role === "OWNER")
+    return "A senha do proprietário é gerenciada pela equipe técnica.";
+  if (target.user.platformRole !== "USER")
+    return "As credenciais técnicas são gerenciadas pela equipe técnica.";
+  if (target.role === "ADMIN" && actor.role !== "OWNER")
+    return "Somente o proprietário pode redefinir a senha de administradores.";
+  if (target.status !== "ACTIVE" || target.user.status !== "ACTIVE")
+    return "Reative o acesso antes de redefinir a senha.";
+  if (
+    target.user.memberships.some(
+      (membership) => membership.organizationId !== actor.organizationId,
+    )
+  )
+    return "Contas de mais de uma organização são gerenciadas pela equipe técnica.";
+}
+
 export const administration = Router();
 administration.use("/platform", requireAuth, technical);
 administration.get("/platform/users", async (req, res) => {
@@ -171,6 +207,146 @@ administration.post(
   },
 );
 administration.use("/admin", requireAuth, portal, roles(...adminRoles));
+administration.post("/admin/members", recent, async (req, res) => {
+  const input = memberProvisionSchema.parse(req.body);
+  const domains = req.auth!.membership!.organization.allowedEmailDomains;
+  ensure(
+    !domains.length || domains.includes(input.email.split("@")[1]),
+    400,
+    "EMAIL_DOMAIN",
+    "O domínio deste email não está autorizado.",
+  );
+  const generated = input.password
+    ? undefined
+    : randomBytes(24).toString("base64url");
+  const passwordHash = await argon2.hash(input.password || generated!);
+  const saved = await transaction(async (tx) => {
+    const actor = await tx.membership.findFirst({
+      where: {
+        id: memberId(req),
+        organizationId: orgId(req),
+        status: "ACTIVE",
+        role: { in: adminRoles },
+        user: { status: "ACTIVE" },
+      },
+    });
+    ensure(
+      actor,
+      403,
+      "FORBIDDEN",
+      "Seu acesso administrativo mudou. Entre novamente.",
+    );
+    ensure(
+      actor.role === "OWNER" || input.role !== "ADMIN",
+      403,
+      "FORBIDDEN",
+      "Somente o proprietário pode criar administradores.",
+    );
+    ensure(
+      !(await tx.user.findUnique({ where: { emailNormalized: input.email } })),
+      409,
+      "ACCOUNT_EXISTS",
+      "Este email já possui uma conta. Use o convite para associar uma conta existente.",
+    );
+    const user = await tx.user.create({
+      data: {
+        emailNormalized: input.email,
+        displayName: input.name,
+        passwordHash,
+        status: "ACTIVE",
+        platformRole: "USER",
+      },
+    });
+    const member = await tx.membership.create({
+      data: { organizationId: orgId(req), userId: user.id, role: input.role },
+    });
+    await ensureDashboard(tx, member.id);
+    await audit(
+      tx,
+      req,
+      "membership.account.created",
+      "Membership",
+      member.id,
+      input.reason,
+      { userId: user.id, role: input.role },
+    );
+    return { id: member.id, userId: user.id };
+  });
+  res
+    .status(201)
+    .json({ ...saved, ...(generated ? { generatedPassword: generated } : {}) });
+});
+administration.post("/admin/members/:id/password", recent, async (req, res) => {
+  const targetId = id.parse(req.params.id);
+  const input = memberPasswordSchema.parse(req.body);
+  const generated = input.password
+    ? undefined
+    : randomBytes(24).toString("base64url");
+  const passwordHash = await argon2.hash(input.password || generated!);
+  await transaction(async (tx) => {
+    const actor = await tx.membership.findFirst({
+      where: {
+        id: memberId(req),
+        organizationId: orgId(req),
+        status: "ACTIVE",
+        role: { in: adminRoles },
+        user: { status: "ACTIVE" },
+      },
+    });
+    ensure(
+      actor,
+      403,
+      "FORBIDDEN",
+      "Seu acesso administrativo mudou. Entre novamente.",
+    );
+    const target = await tx.membership.findFirst({
+      where: { id: targetId, organizationId: orgId(req) },
+      include: {
+        user: {
+          select: {
+            platformRole: true,
+            status: true,
+            memberships: { select: { organizationId: true } },
+          },
+        },
+      },
+    });
+    ensure(
+      target,
+      404,
+      "NOT_FOUND",
+      "Pessoa não encontrada nesta organização.",
+    );
+    const blocked = passwordResetBlock(actor, target);
+    ensure(!blocked, 403, "PROTECTED_ACCOUNT", blocked || "Conta protegida.");
+    ensure(
+      input.confirmedTargetId === target.userId,
+      400,
+      "CONFIRM_TARGET",
+      "Confirme a conta que receberá a nova senha.",
+    );
+    await tx.user.update({
+      where: { id: target.userId },
+      data: { passwordHash, credentialsVersion: { increment: 1 } },
+    });
+    await tx.session.updateMany({
+      where: { userId: target.userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    await audit(
+      tx,
+      req,
+      "membership.password.changed",
+      "User",
+      target.userId,
+      input.reason,
+    );
+  });
+  res.json({
+    ok: true,
+    ...(generated ? { generatedPassword: generated } : {}),
+  });
+});
 administration.get("/admin/members", async (req, res) => {
   const rows = await db.membership.findMany({
     where: { organizationId: orgId(req) },
@@ -181,14 +357,33 @@ administration.get("/admin/members", async (req, res) => {
           displayName: true,
           emailNormalized: true,
           status: true,
+          platformRole: true,
+          memberships: { select: { organizationId: true } },
         },
       },
     },
     orderBy: { id: "asc" },
   });
+  const people = rows.map(({ user, ...member }) => {
+    const unavailable = passwordResetBlock(req.auth!.membership!, {
+      ...member,
+      user,
+    });
+    return {
+      ...member,
+      user: {
+        id: user.id,
+        displayName: user.displayName,
+        emailNormalized: user.emailNormalized,
+        status: user.status,
+      },
+      canResetPassword: !unavailable,
+      passwordResetUnavailableReason: unavailable,
+    };
+  });
   if (req.query.eligible === "true")
     return res.json({
-      data: rows.filter(
+      data: people.filter(
         (row) =>
           row.status === "ACTIVE" &&
           row.user.status === "ACTIVE" &&
@@ -197,7 +392,7 @@ administration.get("/admin/members", async (req, res) => {
     });
   res.json(
     adminPage(
-      rows,
+      people,
       req.query,
       (row) => row.user.displayName + " " + row.user.emailNormalized,
     ),

@@ -5173,6 +5173,81 @@
             "description": "Limite de tentativas"
           }
         }
+      },
+      "post": {
+        "summary": "Criar conta ativa e espaço próprio; ADMIN ou OWNER, reautenticação e motivo",
+        "tags": [
+          "PORTAL"
+        ],
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "x-access-context": "PORTAL",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Deve ser exatamente APP_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtenha em GET /auth/csrf usando os mesmos cookies."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Sucesso. Listas paginadas usam {data,total,nextCursor}; grupos/tags retornam arrays."
+          },
+          "400": {
+            "description": "Validação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida ou credenciais rejeitadas"
+          },
+          "403": {
+            "description": "Papel, contexto, CSRF ou reautenticação insuficiente"
+          },
+          "404": {
+            "description": "Registro inexistente no escopo autorizado"
+          },
+          "409": {
+            "description": "Versão antiga, referência em uso ou disputa de renovação"
+          },
+          "413": {
+            "description": "Tamanho excedido"
+          },
+          "429": {
+            "description": "Limite de tentativas"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberProvision"
+              }
+            }
+          }
+        }
       }
     },
     "/admin/invites": {
@@ -5524,6 +5599,92 @@
           },
           "429": {
             "description": "Limite de tentativas"
+          }
+        }
+      }
+    },
+    "/admin/members/{id}/password": {
+      "post": {
+        "summary": "Redefinir senha de uma pessoa da organização; reautenticação, confirmação do usuário e revogação de sessões",
+        "tags": [
+          "PORTAL"
+        ],
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "x-access-context": "PORTAL",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Deve ser exatamente APP_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtenha em GET /auth/csrf usando os mesmos cookies."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso. Listas paginadas usam {data,total,nextCursor}; grupos/tags retornam arrays."
+          },
+          "400": {
+            "description": "Validação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida ou credenciais rejeitadas"
+          },
+          "403": {
+            "description": "Papel, contexto, CSRF ou reautenticação insuficiente"
+          },
+          "404": {
+            "description": "Registro inexistente no escopo autorizado"
+          },
+          "409": {
+            "description": "Versão antiga, referência em uso ou disputa de renovação"
+          },
+          "413": {
+            "description": "Tamanho excedido"
+          },
+          "429": {
+            "description": "Limite de tentativas"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberPassword"
+              }
+            }
           }
         }
       }
@@ -6905,6 +7066,74 @@
       }
     },
     "schemas": {
+      "MemberProvision": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "role": {
+            "default": "MEMBER",
+            "type": "string",
+            "enum": [
+              "MEMBER",
+              "EDITOR",
+              "ADMIN"
+            ]
+          },
+          "password": {
+            "type": "string",
+            "minLength": 15,
+            "maxLength": 128
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "role",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "MemberPassword": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 15,
+            "maxLength": 128
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "confirmedTargetId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "reason",
+          "confirmedTargetId"
+        ],
+        "additionalProperties": false
+      },
       "PublicHomePatch": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",

@@ -83,6 +83,7 @@ api.use(
     "/auth/reauthenticate",
     "/platform",
     "/admin/invites",
+    "/admin/members",
     "/invites",
     "/cookie-preferences",
   ],

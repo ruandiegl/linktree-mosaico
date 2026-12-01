@@ -31,7 +31,7 @@ Exemplo do resultado esperado: a empresa cadastra Webmail, Trello, Site instituc
 | U07 | Instalar e utilizar as skills fornecidas no ZIP na elaboração do trabalho. |
 | U08 | Usar autenticação JWT com tokens em cookies. |
 | U09 | Incluir aviso, aceite e gerenciamento das preferências de cookies. |
-| U10 | Reservar definição e troca de senhas aos programadores e incluir seu painel de administração no MVP. |
+| U10 | Incluir painel técnico para credenciais globais; atualização de 01/12/2026 permite criação e redefinição administrativas para contas comuns da própria organização conforme ADMIN-USERS.md. |
 
 ### 2.2 Decisões propostas para tornar o MVP implementável
 
@@ -40,14 +40,14 @@ Exemplo do resultado esperado: a empresa cadastra Webmail, Trello, Site instituc
 | Público | Conteúdo corporativo e pessoal exige login; login, ajuda de acesso e política de cookies são públicos. | O uso informado é interno, com informação de privacidade acessível antes do acesso. |
 | Empresa | Uma organização ativa na primeira implantação. | Atende à necessidade atual; os dados terão organização explícita. |
 | Entrada | Cadastro por convite; sem inscrição pública. | A empresa controla quem participa. |
-| Login | Email e senha com JWT em cookies no MVP; credenciais administradas pelos programadores. | Decisão confirmada pelo usuário. |
+| Login | Email e senha com JWT em cookies no MVP; credenciais globais administradas pelos programadores e contas comuns também pelo administrativo da organização. | Decisão atualizada pelo usuário em 01/12/2026. |
 | Visibilidade | Links oficiais para todos os membros ativos; links pessoais privados. | Evita ambiguidade sobre propriedade e compartilhamento. |
 | Permissões | Proprietário, administrador, editor e membro. | Separa operação do catálogo e administração de contas. |
 | Personalização | Editor visual com opções validadas e prévia. | Permite flexibilidade com acessibilidade e manutenção. |
 | Integração | Atalhos para os serviços no MVP. | Exibir um link do Trello não exige ler quadros ou tarefas. |
 | Idioma | Português do Brasil. | Idioma do público informado; internacionalização fica preparada. |
 | Plataformas | Web responsiva para computador, tablet e celular. | Permite acesso pelo navegador sem aplicativo separado. |
-| Administração técnica | Painel exclusivo para programadores, separado da administração do catálogo. | Definição e troca de senhas sob responsabilidade da equipe técnica. |
+| Administração técnica | Painel global exclusivo para programadores, separado da administração da organização. | Contas protegidas sob gestão técnica; contas comuns da própria organização também gerenciadas por proprietário/administrador. |
 | Cookies | Aviso de uso, registro da escolha e preferências acessíveis antes e depois do login. | Requisito confirmado; opcionais permanecem desativados sem aceite. |
 
 As escolhas de JWT em cookies, aviso de cookies e administração de senhas pelos programadores foram confirmadas pelo usuário. As demais definições desta tabela continuam sendo propostas de produto. As pendências da seção 21 podem alterá-las antes da implementação.
@@ -102,7 +102,8 @@ Cada membro tem um papel por organização. Administrador e proprietário acumul
 | Consultar auditoria administrativa | Não | Não | Sim | Sim |
 | Transferir propriedade | Não | Não | Não | Sim |
 | Alterar o próprio papel ou se promover | Não | Não | Não | Não |
-| Definir ou redefinir senhas de contas locais | Não | Não | Não | Não |
+| Criar contas e redefinir senhas de colaboradores/editores da organização | Não | Não | Sim | Sim |
+| Criar administradores e redefinir suas senhas | Não | Não | Não | Sim |
 | Acessar painel técnico ou conceder papel de programador | Não | Não | Não | Não |
 
 O proprietário pode transferir a função para um administrador ativo, com reautenticação e confirmação. A operação é atômica: o destinatário se torna proprietário e o anterior se torna administrador. Nunca pode existir uma organização sem proprietário ativo. Nenhum administrador pode suspender o proprietário.
@@ -111,7 +112,7 @@ Privacidade na aplicação significa ausência de acesso administrativo aos pain
 
 ### 4.3 Administração técnica dos programadores
 
-O papel global `DEVELOPER_ADMIN` será exclusivo da equipe de programadores que administra a aplicação. Ele é independente de proprietário, administrador, editor ou membro da empresa. Ser administrador do catálogo não concede acesso à gestão de credenciais.
+O papel global `DEVELOPER_ADMIN` será exclusivo da equipe de programadores que administra a aplicação. Ele é independente de proprietário, administrador, editor ou membro da empresa. Atualização solicitada em 01/12/2026: proprietários e administradores também podem criar usuários e redefinir senhas comuns da própria organização, conforme [ADMIN-USERS.md](ADMIN-USERS.md). Contas técnicas, de proprietários e vinculadas a múltiplas organizações continuam sob gestão técnica; ninguém redefine a própria senha pelo administrativo da empresa.
 
 O painel técnico permite provisionar contas locais, definir e redefinir senhas, revogar sessões, suspender acessos técnicos, consultar eventos de segurança e manter o texto e a versão da política de cookies. Toda ação exige autorização no servidor; alterações de senha e outras ações sensíveis exigem reautenticação recente, motivo e confirmação do usuário alvo.
 
@@ -259,10 +260,10 @@ Na primeira visita, o usuário recebe o aviso de cookies e pode ler S16. Enquant
 | RF28 | Responsabilidade pelo catálogo | Link oficial tem responsável ativo e data da última revisão; suspensão do responsável solicita realocação dos links. |
 | RF29 | Renovação de JWT | Access token expira em 15 minutos; refresh token rotaciona e não renova sessão revogada ou credencial substituída. |
 | RF30 | Aviso e aceite de cookies | Primeiro acesso apresenta finalidades e política; ciência ou escolhas ficam registradas com versão e data. |
-| RF31 | Painel técnico | Apenas DEVELOPER_ADMIN acessa provisionamento, credenciais e segurança técnica. |
+| RF31 | Painel técnico | Apenas DEVELOPER_ADMIN acessa o painel global de provisionamento, credenciais e segurança técnica. |
 | RF32 | Administração de credenciais | Troca exige reautenticação e motivo, armazena hash e revoga imediatamente os acessos anteriores, inclusive JWT ainda não expirado. |
 | RF33 | Preferências de cookies | Opcionais não são gravados nem carregados sem aceite; recusa e retirada de consentimento não impedem login. |
-| RF34 | Separação administrativa | Administrador da empresa não obtém gestão de senhas ou papel técnico pela interface nem pela API. |
+| RF34 | Separação administrativa | Administrador da empresa gerencia credenciais comuns da própria organização conforme ADMIN-USERS.md; não recebe papel técnico, gestão global ou acesso a painéis pessoais alheios. |
 
 ## 9 Regras de dados e organização
 
@@ -765,7 +766,7 @@ O PRD pode orientar desenho e planejamento com as premissas atuais. Os itens de 
 | Marca | Se haverá limites corporativos para personalização individual. | Liberdade dentro dos tokens e da acessibilidade. |
 | Migração | Origem, volume e qualidade dos links existentes. | Carga inicial administrativa; importador fica para evolução. |
 | Público externo | Se clientes também precisarão de uma página pública. | Portal exclusivamente privado no MVP. |
-| Suporte de credenciais | Canal seguro para identificar solicitante, entregar senha e recuperar acesso de programadores. | Trocas exclusivamente pelo painel técnico, com reautenticação e auditoria. |
+| Suporte de credenciais | Canal seguro para identificar solicitante, entregar senha e recuperar acesso de programadores. | Trocas técnicas ou administrativas conforme ADMIN-USERS.md, com reautenticação e auditoria. |
 | Política de cookies | Texto, responsável, prazo final de retenção e eventual necessidade de cookies opcionais. | Apenas necessários no MVP; aviso e registro de ciência; opcionais futuros só com aceite. |
 
 ## 22 Critérios de lançamento e conclusão

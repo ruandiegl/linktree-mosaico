@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   Plus,
   ShieldCheck,
@@ -57,6 +57,7 @@ import { api, useApi, refreshData } from "@/lib/api";
 import type { Profile, Role } from "@/lib/types";
 import { usePagedApi } from "@/lib/pagination";
 import { CorporateAppearance } from "@/components/corporate-appearance";
+import { MemberCredentialsDialog } from "@/components/member-credentials-dialog";
 
 type Account = {
   id: string;
@@ -71,6 +72,8 @@ type Member = {
   status: string;
   version: number;
   user: Account;
+  canResetPassword: boolean;
+  passwordResetUnavailableReason?: string;
 };
 type Invite = {
   id: string;
@@ -99,6 +102,11 @@ export function MembersPage({ profile }: { profile: Profile }) {
     "/admin/members?eligible=true",
   );
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [credentialsTarget, setCredentialsTarget] = useState<Member | "new">();
+  const closeCredentials = useCallback(
+    () => setCredentialsTarget(undefined),
+    [],
+  );
   const [role, setRole] = useState("MEMBER");
   const [target, setTarget] = useState<Member>();
   const [memberRole, setMemberRole] = useState("MEMBER");
@@ -149,20 +157,27 @@ export function MembersPage({ profile }: { profile: Profile }) {
     <>
       <div className="page-heading">
         <div>
-          <h1>Pessoas e convites</h1>
+          <h1>Pessoas e acessos</h1>
           <p className="mt-3 text-muted-foreground">
             Cada pessoa com seu acesso. Cada espaço com sua privacidade.
           </p>
         </div>
-        <Button
-          onClick={() => {
-            setError(undefined);
-            setInviteOpen(true);
-          }}
-        >
-          <UserPlus data-icon="inline-start" />
-          Convidar pessoa
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => setCredentialsTarget("new")}>
+            <UserPlus data-icon="inline-start" />
+            Criar usuário
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setError(undefined);
+              setInviteOpen(true);
+            }}
+          >
+            <UserPlus data-icon="inline-start" />
+            Convidar pessoa
+          </Button>
+        </div>
       </div>
       {members.isPending ? (
         <Loading />
@@ -208,23 +223,36 @@ export function MembersPage({ profile }: { profile: Profile }) {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={
-                          member.role === "OWNER" ||
-                          member.id === profile.membershipId ||
-                          (profile.role !== "OWNER" && member.role === "ADMIN")
-                        }
-                        onClick={() => {
-                          setTarget(member);
-                          setMemberRole(member.role);
-                          setMemberStatus(member.status);
-                          setError(undefined);
-                        }}
-                      >
-                        Gerenciar
-                      </Button>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={
+                            member.role === "OWNER" ||
+                            member.id === profile.membershipId ||
+                            (profile.role !== "OWNER" &&
+                              member.role === "ADMIN")
+                          }
+                          onClick={() => {
+                            setTarget(member);
+                            setMemberRole(member.role);
+                            setMemberStatus(member.status);
+                            setError(undefined);
+                          }}
+                        >
+                          Gerenciar
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={!member.canResetPassword}
+                          title={member.passwordResetUnavailableReason}
+                          onClick={() => setCredentialsTarget(member)}
+                        >
+                          <KeyRound data-icon="inline-start" />
+                          Redefinir senha
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -424,6 +452,13 @@ export function MembersPage({ profile }: { profile: Profile }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {credentialsTarget && (
+        <MemberCredentialsDialog
+          target={credentialsTarget}
+          role={profile.role!}
+          onClose={closeCredentials}
+        />
+      )}
     </>
   );
 }
