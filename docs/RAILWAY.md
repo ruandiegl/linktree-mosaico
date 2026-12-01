@@ -6,7 +6,8 @@ Ambiente isolado autorizado em 01/12/2026. O Docker local e seus dados foram pre
 - Ambiente: `apresentacao` (`72d6b591-ddee-4ac7-91e7-01201982a0ea`).
 - URL publicada: <https://web-apresentacao.up.railway.app>.
 - Estado confirmado: web, worker e PostgreSQL online, uma réplica ativa de cada, sem trabalho de deploy pendente. Contas, conteúdo público e armazenamento validados.
-- Deployment atual web: `741935ec-429a-47dc-8273-c10b6760d707`; worker: `a3c3c10c-afa5-4514-8eef-b1b09faf863e`. Código da interface: `92c7f12`, branch `feat/centralizador-links`.
+- Origem dos serviços `web` e `worker`: [ruandiegl/linktree-mosaico](https://github.com/ruandiegl/linktree-mosaico), branch `feat/centralizador-links`, com deploy automático por push. Os comandos, variáveis, PostgreSQL, bucket e domínio existentes foram preservados.
+- Primeiro deploy conectado ao GitHub: web `6bc51c2e-55c0-4470-ae85-2019813cfefc`; worker `d498cae6-b97b-4528-aaf2-4602be07172a`, ambos online. Deploys posteriores são consultáveis no painel e no histórico do repositório.
 
 ## Serviços
 
@@ -52,7 +53,9 @@ O histórico do Railway mantém as duas falhas iniciais de pre-deploy por URL va
 
 Atualização da interface em 01/12/2026: botão de remoção com círculo vermelho de 26 px e área de toque preservada em 44 × 44 px, usando variante própria do Button shadcn. A regra global de tamanho foi considerada na redução visual. “Página inicial” aparece no menu principal e no menu lateral administrativo/técnico; o retorno fecha o menu e sai do modo de edição. Lint, tipos e build Linux aprovados. BrowserOS neo confirmou navegação a partir da gestão pública e do catálogo, encerramento da edição e tamanho/cor renderizados no site publicado. Sem mudanças de API, banco ou worker. Token temporário de envio revogado após a atualização.
 
-Após autenticar a CLI com o token via variável de processo, publicar cada serviço explicitamente:
+O fluxo normal agora é publicar somente a branch da tarefa no GitHub; o Railway compila `Dockerfile.railway` e aplica os comandos próprios de cada serviço. `main` só recebe código por PR após revisão independente. O ambiente de apresentação permanece ligado à branch da tarefa; não foi criado um ambiente de Production.
+
+Como alternativa operacional, após autorizar outro token restrito via variável de processo, a CLI pode publicar cada serviço explicitamente:
 
 ```powershell
 railway up --project 30c69a03-c3c7-4546-a8d0-e3f199ce2796 --environment apresentacao --service web --detach
@@ -63,4 +66,4 @@ Consultar deployments e logs pelo MCP ou painel. O envio retorna antes de a apli
 
 ## Limites desta apresentação
 
-O envio de convites por email depende de `SMTP_URL` e `MAIL_FROM`, ainda não configurados. O runtime de produção não grava prévias de emails e as contas já provisionadas permitem a demonstração. URLs dos links/redes continuam simuladas, conforme autorizado. Não foram configurados domínio próprio, backups agendados, PITR, alertas ou escalabilidade horizontal. O ambiente consome recursos do plano Railway existente; não houve troca de plano. Repositório sem remoto: não há PR, Preview de PR ou deploy automático por Git. Revisão independente continua pendente antes de merge e lançamento definitivo.
+O envio de convites por email depende de `SMTP_URL` e `MAIL_FROM`, ainda não configurados. O runtime de produção não grava prévias de emails e as contas já provisionadas permitem a demonstração. URLs dos links/redes continuam simuladas, conforme autorizado. Não foram configurados domínio próprio, backups agendados, PITR, alertas ou escalabilidade horizontal. O ambiente consome recursos do plano Railway existente; não houve troca de plano. A apresentação é compartilhada e não é uma Preview isolada por PR. Pendências técnicas da revisão estão em [REVIEW-GITHUB.md](REVIEW-GITHUB.md); revisão independente continua pendente antes de merge e lançamento definitivo.

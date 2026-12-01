@@ -1,8 +1,14 @@
 # Mosaico Links
 
-Centralizador privado de links da empresa, implementado a partir do [PRD 1.1](docs/PRD.md). Projeto independente dentro de `MosaicoLabs/linktree`; o repositório vizinho `Site-Mosaico` não faz parte desta alteração.
+Página pública de links da Mosaico e espaço pessoal autenticado, implementados a partir do [PRD 1.1](docs/PRD.md) e dos refinamentos dos planos. Projeto independente dentro de `MosaicoLabs/linktree`; o repositório vizinho `Site-Mosaico` não faz parte desta alteração.
 
 React + TypeScript + Vite, componentes oficiais shadcn/ui com Radix, Tailwind CSS, TanStack Query, Express, Prisma e PostgreSQL. A página inicial segue o formato Linktree, com a assinatura original da Mosaico & Co., Work Sans local e a paleta laranja oficial.
+
+## Repositório e apresentação
+
+Código em [ruandiegl/linktree-mosaico](https://github.com/ruandiegl/linktree-mosaico), branch `feat/centralizador-links`. A `main` foi inicializada somente com o commit vazio `60aa850`, conforme autorização, para receber a implementação por PR e revisão independente. Não enviar código diretamente para `main`.
+
+[Abrir apresentação](https://web-apresentacao.up.railway.app). Os serviços `web` e `worker` do Railway acompanham a branch de apresentação; PostgreSQL e bucket privados existentes foram preservados. Consulte [operação Railway](docs/RAILWAY.md) e [revisão técnica e pendências](docs/REVIEW-GITHUB.md). A publicação de apresentação não equivale à aprovação para merge ou lançamento definitivo.
 
 ## Executar com Docker
 
@@ -43,13 +49,13 @@ Para um PostgreSQL externo, configure `DATABASE_URL`, execute `npm run db:migrat
 
 Para administrar o conteúdo visto sem login, use [Gerenciar página pública](http://localhost:5174/admin/pagina-publica). A conta local separada `pagina@mosaico.local` possui perfil de editor; a senha está em `.local/acesso-pagina-publica.txt`. A tela reúne links, categorias, publicação, logo e redes sociais. Consulte [acesso e permissões](docs/PUBLIC-PAGE-ADMIN.md).
 
-A página inicial está em `/`. Entre pelo ícone de pessoa no topo direito. O menu oferece **Meu espaço**, **Editar meu espaço**, **Meus links** e os ajustes da conta. Administradores e editores encontram **Gerenciar links da empresa**; no editor de cada link, escolhem a visibilidade e **Mostrar na página inicial**. **Ordem oficial** permite reorganizar os links. Trocar os endereços simulados usa o mesmo formulário, sem alterações de código.
+A página inicial está em `/`. Entre pelo ícone de pessoa no topo direito. O menu oferece **Página inicial**, ajuda e, para editores e administradores, a gestão da página pública e dos links da empresa. O lápis no topo ativa **Editar links** na mesma página; aparência fica no menu da conta. Na gestão, cada link possui visibilidade e seleção para a página pública. **Ordem oficial** permite reorganizar os links. Trocar os endereços simulados usa o mesmo formulário, sem alterações de código.
 
 Os programadores usam `/gestao/entrar`; o console fica separado da experiência comum. Os links simulados são criados uma vez no desenvolvimento e nunca em produção. Alterações posteriores são preservadas.
 
-Em **Editar meu espaço**, as mesmas faixas recebem X para remover, menu de ações e arraste vertical com preview pontilhado. Arraste com mouse, mantenha pressionado no celular ou use espaço e setas no teclado. O menu também oferece mover para cima/baixo e trocar de categoria. **Adicionar link** abre o formulário com nome, descrição, endereço, cor e ícones padrão ou de marcas; **Nova categoria** cria um subtítulo para separar os links. O X retira o link do espaço e preserva sua origem na biblioteca.
+No modo **Editar links**, as mesmas faixas recebem X para remover, menu de ações e arraste vertical com preview pontilhado. Arraste com mouse, mantenha pressionado no celular ou use espaço e setas no teclado. O menu também oferece mover para cima/baixo e trocar de categoria. **Adicionar link** abre o formulário com nome, descrição, endereço, cor e ícones padrão ou de marcas; **Nova categoria** cria um subtítulo para separar os links. O X retira o link do espaço e preserva sua origem na biblioteca.
 
-A pesquisa encontra nome, descrição e endereço sem exigir acentos. **Filtros** combina categoria, favoritos, origem e ordenação por adição ou nome. A ordenação por nome/data mostra uma lista de resultados; a ordem manual mantém os subtítulos. Limpe busca e filtros para reorganizar manualmente. Edições são salvas automaticamente.
+Após login, a pesquisa encontra nome, descrição e endereço sem exigir acentos. **Filtros** combina categoria, favoritos, origem e ordenação por adição ou nome. A ordenação por nome/data mostra uma lista de resultados; a ordem manual mantém os subtítulos. Limpe busca e filtros para reorganizar manualmente. Edições são salvas automaticamente.
 
 ## Funcionalidades
 
@@ -84,4 +90,4 @@ npm run docs:api
 - [Direção visual e aplicação das skills](docs/DESIGN.md)
 - [Contrato OpenAPI 3.1](docs/openapi.json), regenerado por `npm run docs:api`
 
-Esta entrega é local. A infraestrutura de homologação/produção, provedores SMTP e storage, domínio, monitoramento, políticas finais e revisão independente precisam ser concluídos antes do lançamento.
+A apresentação Railway está publicada. SMTP, domínio próprio, backups agendados, monitoramento, políticas finais, pendências técnicas e revisão independente precisam ser concluídos antes do lançamento definitivo.

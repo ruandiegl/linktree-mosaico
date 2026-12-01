@@ -1,4 +1,6 @@
-# Entregas locais
+# Entregas
+
+Estado atual em 01/12/2026: código publicado em [GitHub](https://github.com/ruandiegl/linktree-mosaico), branch `feat/centralizador-links`, e serviços web/worker de apresentação vinculados ao repositório no Railway. A revisão antes do PR e suas pendências estão em [REVIEW-GITHUB.md](REVIEW-GITHUB.md). Abaixo fica o histórico das entregas, incluindo registros anteriores à criação do remoto.
 
 A conta separada e a administração da página pública foram entregues em 01/12/2026: [acesso, funcionalidades e validação](PUBLIC-PAGE-ADMIN.md). Login em `/admin/pagina-publica`; credenciais apenas no arquivo local ignorado `.local/acesso-pagina-publica.txt`.
 
