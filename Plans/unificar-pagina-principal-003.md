@@ -2,7 +2,7 @@
 
 Índice: **003**. Data: **30/11/2026**. Base analisada: `e578fb3`, branch `feat/centralizador-links`.
 
-Situação: **planejado; implementação pendente**. Este pedido autoriza o planejamento. Este documento atualiza a direção de navegação dos planos 001 e 002, preservando o histórico e as funcionalidades já implementadas.
+Situação: **implementado localmente em 01/12/2026**, após autorização do usuário para executar. Resultados, revisão e limitações em [docs/UNIFIED-HOME-003.md](../docs/UNIFIED-HOME-003.md). Este documento atualiza a direção de navegação dos planos 001 e 002, preservando o histórico e as funcionalidades já implementadas.
 
 ## Objetivo
 
@@ -129,20 +129,20 @@ Aplicar a skill [gsap-react](C:/Users/Rv22/.agents/skills/gsap-react/SKILL.md). 
 
 ## Critérios de aceite e verificação
 
-Todos os itens abaixo estão **pendentes de implementação e validação**.
+Os itens abaixo compõem o aceite planejado. A execução e as evidências, incluindo verificações indisponíveis, estão registradas em [docs/UNIFIED-HOME-003.md](../docs/UNIFIED-HOME-003.md).
 
-- [ ] Autenticado, acessar `/` e encontrar links oficiais e pessoais na mesma apresentação por categorias, sem duplicatas nem perda de preferências.
-- [ ] Visitante acessar a mesma entrada e receber somente dados públicos; outra organização/conta não receber dados pessoais alheios.
-- [ ] Acionar o lápis, adicionar/editar um link e concluir sem alterar a URL, remontar a lista ou perder rolagem, busca e filtros.
-- [ ] Cabeçalho mostrar lápis e conta; aparência funcionar pelo menu da conta, também para visitantes. Hambúrguer não conter edição nem listas duplicadas.
-- [ ] Favoritar/desfavoritar pela estrela fora da edição, por mouse, toque e teclado; persistir após recarregar e refletir no filtro de favoritos, sem abrir a URL ou mudar a posição do link.
-- [ ] Favoritar link oficial sem inclusão prévia e ocultá-lo pelo X sem duplicatas, efeitos globais ou reaparecimento após recarregar.
-- [ ] Reutilizar links pessoais salvos sem a antiga tela “Meus links”, preservando os registros e evitando cópias.
-- [ ] Criar, renomear e reordenar categorias; manter cores, ícones, X, arraste, teclado, cancelamento e destino pontilhado.
-- [ ] Testar falha de gravação, conflito de versões, limite de inclusões e remoção/arquivamento de link enquanto a página estiver aberta.
-- [ ] Validar as rotas antigas, voltar/avançar, login com intenção pendente, logout e sessão expirada, sem exposição transitória de conteúdo privado.
+- [x] Autenticado, acessar `/` e encontrar links oficiais e pessoais na mesma apresentação por categorias, sem duplicatas nem perda de preferências.
+- [x] Visitante acessar a mesma entrada e receber somente dados públicos; outra organização/conta não receber dados pessoais alheios.
+- [x] Acionar o lápis, adicionar/editar um link e concluir sem alterar a URL, remontar a lista ou perder rolagem, busca e filtros.
+- [x] Cabeçalho mostrar lápis e conta; aparência funcionar pelo menu da conta, também para visitantes. Hambúrguer não conter edição nem listas duplicadas.
+- [x] Favoritar/desfavoritar pela estrela fora da edição, por mouse, toque e teclado; persistir após recarregar e refletir no filtro de favoritos, sem abrir a URL ou mudar a posição do link.
+- [x] Favoritar link oficial sem inclusão prévia e ocultá-lo pelo X sem duplicatas, efeitos globais ou reaparecimento após recarregar.
+- [x] Reutilizar links pessoais salvos sem a antiga tela “Meus links”, preservando os registros e evitando cópias.
+- [x] Criar, renomear e reordenar categorias; manter cores, ícones, X, arraste, teclado, cancelamento e destino pontilhado.
+- [x] Testar falha de gravação, conflito de versões, limite de inclusões e remoção/arquivamento de link enquanto a página estiver aberta.
+- [x] Validar as rotas antigas, voltar/avançar, login com intenção pendente, logout e sessão expirada, sem exposição transitória de conteúdo privado.
 - [ ] Verificar transições em alternância rápida, carregamento lento e navegação interrompida; ausência de piscadas, sobreposição clicável e animações duplicadas em Strict Mode.
-- [ ] Validar desktop e viewport móvel no BrowserOS neo, além de navegação por teclado, contraste, foco e movimento reduzido. Registrar limitações de dispositivos/navegadores não testados.
+- [x] Validar desktop e viewport móvel no BrowserOS neo, além de navegação por teclado, contraste, foco e movimento reduzido. Registrar limitações de dispositivos/navegadores não testados.
 
 Na implementação, executar `npm run lint`, `npm run typecheck`, `npm test` e `npm run build`. Os testes de API devem usar PostgreSQL real, preservar a suíte existente e acrescentar cenários de composição, isolamento, permissões, persistência, migração e concorrência. Usar as jornadas no BrowserOS neo para verificar a interface e as animações; não criar testes que apenas reproduzam detalhes internos do GSAP.
 

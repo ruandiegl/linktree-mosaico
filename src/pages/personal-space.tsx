@@ -1,5 +1,11 @@
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   DndContext,
   DragOverlay,
@@ -27,7 +33,6 @@ import { CSS } from "@dnd-kit/utilities";
 import {
   Plus,
   FolderPlus,
-  Check,
   X,
   MoreHorizontal,
   Star,
@@ -83,6 +88,8 @@ import {
 } from "@/lib/space";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useHomeControls } from "@/lib/home-controls";
+import { EditTransition } from "@/components/page-transition";
 import type { Dashboard, Item, Profile, Section } from "@/lib/types";
 
 type Order = Dashboard["order"];
@@ -101,41 +108,48 @@ async function refreshSpace() {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
     queryClient.invalidateQueries({ queryKey: ["links"] }),
+    queryClient.invalidateQueries({ queryKey: ["home"] }),
+    queryClient.invalidateQueries({ queryKey: ["home-saved"] }),
   ]);
 }
 
-export function PersonalHome(props: {
-  profile: Profile;
-  editor?: boolean;
-  favorites?: boolean;
-}) {
-  const query = useApi<Dashboard>(["dashboard"], "/me/dashboard");
+export function PersonalHome(props: { profile: Profile }) {
+  const query = useApi<Dashboard>(
+    ["home", props.profile.membershipId!],
+    "/me/home",
+  );
   if (query.isPending) return <Loading />;
-  if (query.error || !query.data)
+  if (!query.data)
     return <Failure error={query.error} retry={() => void query.refetch()} />;
   return (
     <Space
-      key={`${props.profile.membershipId}:${!!props.editor}:${!!props.favorites}`}
+      key={props.profile.membershipId}
       {...props}
       dashboard={query.data}
+      backgroundError={query.error || undefined}
     />
   );
 }
 function Space({
   profile,
   dashboard,
-  editor = false,
-  favorites = false,
+  backgroundError,
 }: {
   profile: Profile;
   dashboard: Dashboard;
-  editor?: boolean;
-  favorites?: boolean;
+  backgroundError?: Error;
 }) {
+  const controls = useHomeControls();
+  const editor = controls.editing;
+  const [params] = useSearchParams();
+  const favoriteParam = params.get("favoritos");
   const [filters, setFilters] = useState<SpaceFilters>({
     ...emptyFilters,
-    favorite: favorites,
+    favorite: params.get("favoritos") === "1",
   });
+  useEffect(() => {
+    setFilters((value) => ({ ...value, favorite: favoriteParam === "1" }));
+  }, [favoriteParam]);
   const reducedMotion = useReducedMotion();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<Error>();
@@ -154,6 +168,16 @@ function Space({
   const [preview, setPreview] = useState<Order>();
   const previewRef = useRef<Order | undefined>(undefined);
   const [active, setActive] = useState<string>();
+  const intentHandled = useRef<string | undefined>(undefined);
+  const saving = useRef(false);
+  useEffect(() => {
+    const id = controls.favoriteIntent;
+    if (!id || intentHandled.current === id) return;
+    intentHandled.current = id;
+    controls.clearFavoriteIntent();
+    const item = dashboard.items.find((item) => item.id === id);
+    if (item && !item.favorite) void action(item, "favorite");
+  });
   const dragVersion = useRef(dashboard.version);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
@@ -195,6 +219,8 @@ function Space({
     setPreview(value);
   }
   async function commit(path: string, method: string, body: unknown) {
+    if (saving.current) return false;
+    saving.current = true;
     setPending(true);
     setError(undefined);
     try {
@@ -207,11 +233,12 @@ function Space({
         await refreshSpace();
       return false;
     } finally {
+      saving.current = false;
       setPending(false);
     }
   }
   async function saveOrder(next: Order, version = dashboard.version) {
-    return commit("/me/dashboard/order", "PUT", { version, sections: next });
+    return commit("/me/home/order", "PUT", { version, sections: next });
   }
   function destination(id: string, next: Order) {
     return id.startsWith("category:")
@@ -289,20 +316,46 @@ function Space({
     }
     if (action === "remove") {
       if (
-        await commit(`/me/dashboard/items/${item.id}`, "DELETE", {
+        await commit(`/me/home/items/${item.id}`, "DELETE", {
           version: dashboard.version,
         })
       )
-        toast.success(
-          "Link removido do seu espaço. Ele continua na biblioteca.",
-        );
+        toast.success("Link ocultado. Você pode recuperá-lo em Links salvos.");
       return;
     }
     if (action === "favorite") {
-      await commit(`/me/dashboard/items/${item.id}`, "PATCH", {
+      const key = ["home", profile.membershipId!];
+      const favorite = !item.favorite;
+      await queryClient.cancelQueries({ queryKey: key });
+      queryClient.setQueryData<Dashboard>(
+        key,
+        (previous) =>
+          previous && {
+            ...previous,
+            items: previous.items.map((row) =>
+              row.id === item.id ? { ...row, favorite } : row,
+            ),
+          },
+      );
+      const saved = await commit(`/me/home/items/${item.id}`, "PATCH", {
         version: dashboard.version,
-        favorite: !item.favorite,
+        favorite,
       });
+      if (!saved) {
+        queryClient.setQueryData<Dashboard>(key, (current) =>
+          current && current.version === dashboard.version
+            ? {
+                ...current,
+                items: current.items.map((row) =>
+                  row.id === item.id
+                    ? { ...row, favorite: item.favorite }
+                    : row,
+                ),
+              }
+            : current,
+        );
+        await refreshSpace();
+      }
       return;
     }
     const next = copyOrder(dashboard);
@@ -352,15 +405,9 @@ function Space({
             : undefined
         }
       />
-      <div className="space-heading">
-        <h2>
-          {editor
-            ? "Editar meu espaço"
-            : favorites
-              ? "Meus favoritos"
-              : "Meu espaço"}
-        </h2>
-        {editor ? (
+      <EditTransition editing={editor}>
+        <div className="space-heading">
+          <h2>Editar links</h2>
           <div className="space-actions">
             <Button onClick={() => setLinkDialog({})} disabled={pending}>
               <Plus data-icon="inline-start" />
@@ -374,22 +421,9 @@ function Space({
               <FolderPlus data-icon="inline-start" />
               Nova categoria
             </Button>
-            <Button variant="ghost" asChild>
-              <Link to="/meu-espaco">
-                <Check data-icon="inline-start" />
-                Concluir
-              </Link>
-            </Button>
           </div>
-        ) : (
-          <Button variant="ghost" asChild>
-            <Link to="/meu-espaco/editar">
-              <Pencil data-icon="inline-start" />
-              Editar
-            </Link>
-          </Button>
-        )}
-      </div>
+        </div>
+      </EditTransition>
       <SpaceFilterBar
         filters={filters}
         onChange={setFilters}
@@ -410,10 +444,10 @@ function Space({
             <span>Arraste os links para organizar.</span>
           ))}
       </div>
-      {error && (
+      {(error || backgroundError) && (
         <div className="mb-5">
           <Failure
-            error={error}
+            error={error || backgroundError}
             retry={() => {
               setError(undefined);
               void refreshSpace();
@@ -582,8 +616,8 @@ function Space({
                 Limpar busca e filtros
               </Button>
             ) : (
-              <Button asChild>
-                <Link to="/meu-espaco/editar">Adicionar meu primeiro link</Link>
+              <Button onClick={controls.requestEdit}>
+                Adicionar meu primeiro link
               </Button>
             )
           }
@@ -612,7 +646,9 @@ function Space({
             const section = categoryDialog.section;
             if (
               await commit(
-                `/me/dashboard/sections${section ? `/${section.id}` : ""}`,
+                section
+                  ? `/me/home/sections/${section.id}`
+                  : "/me/dashboard/sections",
                 section ? "PATCH" : "POST",
                 { name, version: categoryDialog.version },
               )
@@ -648,7 +684,7 @@ function Space({
                 )!;
                 if (
                   await commit(
-                    `/me/dashboard/sections/${deletingCategory.section.id}`,
+                    `/me/home/sections/${deletingCategory.section.id}`,
                     "DELETE",
                     {
                       version: deletingCategory.version,
@@ -738,6 +774,7 @@ function SpaceCard({
             style={tileStyle(item)}
             compact={compact}
             interactive={!editor}
+            favoriteSpace
             dragProps={
               editor
                 ? {
@@ -750,90 +787,103 @@ function SpaceCard({
             }
           />
         </div>
-        {editor && (
-          <div className="space-card-controls">
-            <Button
-              variant="utility"
-              size="icon-lg"
-              className="space-remove"
-              aria-label={`Remover ${itemTitle(item)}`}
-              disabled={pending}
-              onClick={() => onAction("remove")}
-            >
-              <X />
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="utility"
-                  size="icon-lg"
-                  aria-label={`Opções de ${itemTitle(item)}`}
-                  disabled={pending}
+        <Button
+          variant="ghost"
+          size="icon-touch"
+          className="space-star"
+          aria-label={`${item.favorite ? "Desfavoritar" : "Favoritar"} ${itemTitle(item)}`}
+          aria-pressed={item.favorite}
+          disabled={pending}
+          onClick={() => onAction("favorite")}
+          style={{
+            color:
+              tileStyle(item).color ||
+              (item.link.featured ? "var(--primary-foreground)" : undefined),
+          }}
+        >
+          <Star fill={item.favorite ? "currentColor" : "none"} />
+        </Button>
+        <div
+          className="space-card-controls"
+          inert={!editor || undefined}
+          aria-hidden={!editor}
+        >
+          <Button
+            variant="utility"
+            size="icon-lg"
+            className="space-remove"
+            aria-label={`Remover ${itemTitle(item)}`}
+            disabled={pending}
+            onClick={() => onAction("remove")}
+          >
+            <X />
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="utility"
+                size="icon-lg"
+                aria-label={`Opções de ${itemTitle(item)}`}
+                disabled={pending}
+              >
+                <MoreHorizontal />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuGroup>
+                <DropdownMenuItem onClick={() => onAction("edit")}>
+                  <Pencil />
+                  Editar link
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAction("favorite")}>
+                  <Star />
+                  {item.favorite
+                    ? "Remover dos favoritos"
+                    : "Marcar como favorito"}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  disabled={first || !canDrag}
+                  onClick={() => onAction("up")}
                 >
-                  <MoreHorizontal />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuGroup>
-                  <DropdownMenuItem onClick={() => onAction("edit")}>
-                    <Pencil />
-                    Editar link
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => onAction("favorite")}>
-                    <Star />
-                    {item.favorite
-                      ? "Remover dos favoritos"
-                      : "Marcar como favorito"}
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    disabled={first || !canDrag}
-                    onClick={() => onAction("up")}
-                  >
-                    <ArrowUp />
-                    Mover para cima
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    disabled={last || !canDrag}
-                    onClick={() => onAction("down")}
-                  >
-                    <ArrowDown />
-                    Mover para baixo
-                  </DropdownMenuItem>
-                  <DropdownMenuSub>
-                    <DropdownMenuSubTrigger>
-                      <FolderInput />
-                      Mover para categoria
-                    </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent>
-                      <DropdownMenuGroup>
-                        {sections.map((section) => (
-                          <DropdownMenuItem
-                            key={section.id}
-                            disabled={section.id === item.dashboardSectionId}
-                            onClick={() => onAction(`move:${section.id}`)}
-                          >
-                            {section.name}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuGroup>
-                    </DropdownMenuSubContent>
-                  </DropdownMenuSub>
-                </DropdownMenuGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        )}
+                  <ArrowUp />
+                  Mover para cima
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={last || !canDrag}
+                  onClick={() => onAction("down")}
+                >
+                  <ArrowDown />
+                  Mover para baixo
+                </DropdownMenuItem>
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>
+                    <FolderInput />
+                    Mover para categoria
+                  </DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    <DropdownMenuGroup>
+                      {sections.map((section) => (
+                        <DropdownMenuItem
+                          key={section.id}
+                          disabled={section.id === item.dashboardSectionId}
+                          onClick={() => onAction(`move:${section.id}`)}
+                        >
+                          {section.name}
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuGroup>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
       {sortable.isDragging && (
         <div className="space-drop-preview" aria-hidden="true">
           Soltar aqui
         </div>
-      )}
-      {item.favorite && !editor && (
-        <span className="space-favorite" role="img" aria-label="Favorito">
-          <Star />
-        </span>
       )}
     </li>
   );

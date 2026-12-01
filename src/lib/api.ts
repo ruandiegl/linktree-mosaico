@@ -5,6 +5,16 @@ export const queryClient = new QueryClient({
     mutations: { retry: false },
   },
 });
+function expiredSession() {
+  const privateQueries = {
+    predicate: (query: { queryKey: readonly unknown[] }) =>
+      query.queryKey[0] !== "profile" &&
+      !(query.queryKey[0] === "home" && query.queryKey[1] === "public"),
+  };
+  void queryClient.cancelQueries(privateQueries);
+  queryClient.removeQueries(privateQueries);
+  queryClient.setQueryData(["profile"], null);
+}
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -45,6 +55,10 @@ async function renew() {
         : work()
     )
       .then(() => undefined)
+      .catch((error) => {
+        if (error instanceof ApiError && error.status === 401) expiredSession();
+        throw error;
+      })
       .finally(() => {
         renewal = undefined;
       });
@@ -76,6 +90,7 @@ export async function api<T = any>(
   }
   const data = res.status === 204 ? {} : await res.json();
   if (!res.ok) {
+    if (res.status === 401 && path !== "/auth/login") expiredSession();
     if (retry && data.error?.code === "CSRF")
       return api<T>(path, method, body, false);
     throw new ApiError(

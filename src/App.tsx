@@ -115,61 +115,73 @@ export default function App() {
       >
         <Routes>
           <Route element={<SimpleShell profile={logged} />}>
-            <Route path="/" element={<CompanyHome profile={logged} />} />
+            <Route
+              path="/"
+              element={
+                profile.isPending ? (
+                  <Loading />
+                ) : profile.error ? (
+                  <Failure
+                    error={profile.error}
+                    retry={() => void profile.refetch()}
+                  />
+                ) : logged?.context === "PORTAL" ? (
+                  <PersonalHome profile={logged} />
+                ) : (
+                  <CompanyHome />
+                )
+              }
+            />
+            {Object.entries({
+              "/meu-espaco": "/",
+              "/meus-links": "/",
+              "/empresa": "/",
+              "/app": "/",
+              "/app/empresa": "/",
+              "/app/meus-links": "/",
+              "/favoritos": "/?favoritos=1",
+              "/app/favoritos": "/?favoritos=1",
+            }).map(([from, to]) => (
+              <Route
+                key={from}
+                path={from}
+                element={<Navigate to={to} replace />}
+              />
+            ))}
+            <Route
+              path="/meu-espaco/editar"
+              element={<Navigate to="/" state={{ edit: true }} replace />}
+            />
+            <Route
+              path="/aparencia"
+              element={
+                profile.isPending ? (
+                  <Loading />
+                ) : logged ? (
+                  portal(<AppearancePage />)
+                ) : (
+                  <Navigate to="/entrar?next=/aparencia" replace />
+                )
+              }
+            />
+            <Route
+              path="/minha-conta"
+              element={
+                profile.isPending ? (
+                  <Loading />
+                ) : logged ? (
+                  portal(<AccountPage profile={logged} />)
+                ) : (
+                  <Navigate to="/entrar?next=/minha-conta" replace />
+                )
+              }
+            />
           </Route>
           <Route path="/entrar" element={<LoginPage />} />
           <Route path="/gestao/entrar" element={<LoginPage technical />} />
           <Route path="/ajuda-acesso" element={<AccessHelp />} />
           <Route path="/convite" element={<Invite />} />
           <Route path="/privacidade/cookies" element={<CookiePolicy />} />
-          <Route
-            element={
-              profile.isPending ? (
-                <div className="public-page">
-                  <Loading />
-                </div>
-              ) : profile.error ? (
-                <Failure
-                  error={profile.error}
-                  retry={() => void profile.refetch()}
-                />
-              ) : logged ? (
-                <SimpleShell profile={logged} />
-              ) : (
-                <Navigate
-                  to={`/entrar?next=${encodeURIComponent(location.pathname)}`}
-                  replace
-                />
-              )
-            }
-          >
-            <Route
-              path="/meu-espaco"
-              element={portal(logged && <PersonalHome profile={logged} />)}
-            />
-            <Route
-              path="/favoritos"
-              element={portal(
-                logged && <PersonalHome profile={logged} favorites />,
-              )}
-            />
-            <Route
-              path="/meu-espaco/editar"
-              element={portal(
-                logged && <PersonalHome profile={logged} editor />,
-              )}
-            />
-            <Route path="/empresa" element={portal(<CatalogPage />)} />
-            <Route
-              path="/meus-links"
-              element={portal(<CatalogPage personal />)}
-            />
-            <Route path="/aparencia" element={portal(<AppearancePage />)} />
-            <Route
-              path="/minha-conta"
-              element={portal(logged && <AccountPage profile={logged} />)}
-            />
-          </Route>
           <Route
             element={
               profile.isPending ? (
@@ -221,10 +233,6 @@ export default function App() {
             />
           </Route>
           {Object.entries({
-            "/app": "/meu-espaco",
-            "/app/favoritos": "/favoritos",
-            "/app/empresa": "/empresa",
-            "/app/meus-links": "/meus-links",
             "/app/aparencia": "/aparencia",
             "/app/conta": "/minha-conta",
           }).map(([from, to]) => (

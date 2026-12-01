@@ -1,5 +1,13 @@
 # Direção visual — Mosaico & Co.
 
+## Direção vigente — plano 003
+
+A implementação atual usa uma página única em `/`, com categorias para organizar os links oficiais e pessoais. Lápis e conta ficam no canto superior direito; aparência está no menu da conta. Ferramentas de edição aparecem no próprio lugar, com GSAP, e estrelas independentes permitem favoritar as faixas. Busca e filtros fazem parte da página principal. O tema pessoal passa a cobrir toda a página autenticada.
+
+Marca, fonte, cores e apresentação simples continuam preservadas. A barra de ferramentas se acomoda em 220 ms; navegações internas usam saída de 120 ms e entrada de 220 ms, respeitando movimento reduzido. Os transforms de arraste continuam sob responsabilidade do dnd-kit. Detalhes, revisão e verificações estão em [UNIFIED-HOME-003.md](UNIFIED-HOME-003.md).
+
+As decisões abaixo documentam a evolução anterior; as diferenças de navegação e edição foram substituídas pelo plano 003.
+
 A página principal é um Linktree: abrir um link deve exigir um clique e nenhum treinamento. O [plano 001](../Plans/simplificar-linktree-001.md) substitui a composição anterior de portal, a paleta verde e a fonte Manrope.
 
 ## Marca e composição

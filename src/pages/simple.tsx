@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
-import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Menu,
   UserRound,
   Sun,
   Moon,
+  Monitor,
   Pencil,
-  Link2,
+  Check,
   Star,
   Palette,
-  Building2,
   Settings,
   LogOut,
+  LifeBuoy,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,6 +41,11 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { CookieNotice, CookiePreferencesButton } from "@/components/cookies";
@@ -48,13 +53,18 @@ import { LoginForm } from "@/components/login-form";
 import { Blank, Failure, Loading } from "@/components/common";
 import { api, ApiError, queryClient, useApi } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
+import { HomeControls, useHomeControls } from "@/lib/home-controls";
 import { WorkspaceTheme } from "@/components/workspace-theme";
+import { PageTransition } from "@/components/page-transition";
 import { LinkTile } from "@/components/link-tile";
 import { IdentityHeader } from "@/components/identity-header";
-import type { Dashboard, Profile } from "@/lib/types";
+import { SpaceFilterBar } from "@/components/space-filters";
+import { emptyFilters, filterSpace } from "@/lib/space";
+import type { Dashboard, Item, Profile, Section } from "@/lib/types";
 
 type HomeLink = {
   id: string;
+  createdAt?: string;
   title: string;
   description: string;
   url: string;
@@ -69,6 +79,7 @@ type Home = {
     logoLightUrl: string;
   };
   links: HomeLink[];
+  categories: (Section & { itemIds: string[] })[];
 };
 export function useSession() {
   return useQuery({
@@ -88,36 +99,71 @@ export function useSession() {
 export function SimpleShell({ profile }: { profile?: Profile | null }) {
   const [menu, setMenu] = useState(false);
   const [login, setLogin] = useState(false);
-  const { pathname } = useLocation();
+  const [editing, setEditing] = useState(false);
+  const [editIntent, setEditIntent] = useState(false);
+  const [favoriteIntent, setFavoriteIntent] = useState<string>();
+  const location = useLocation();
+  const { pathname } = location;
   const navigate = useNavigate();
-  const { resolvedTheme, setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
+  const portal = profile?.context === "PORTAL";
+  const dashboard = useApi<Dashboard>(["dashboard"], "/me/dashboard", portal);
+  const [themePending, setThemePending] = useState(false);
   useEffect(() => {
     setMenu(false);
-    setLogin(false);
   }, [pathname]);
-  const portal = profile?.context === "PORTAL";
-  const personal =
-    portal &&
-    (/^\/meu-espaco(\/|$)/.test(pathname) ||
-      ["/favoritos", "/aparencia", "/meus-links"].includes(pathname));
-  const dashboard = useApi<Dashboard>(["dashboard"], "/me/dashboard", personal);
-  const [themePending, setThemePending] = useState(false);
-  async function toggleTheme() {
-    const next = resolvedTheme === "dark" ? "light" : "dark";
-    if (!personal) {
+  useEffect(() => {
+    if (location.state?.edit && profile !== undefined) {
+      if (profile?.context === "PLATFORM") {
+        navigate("/gestao", { replace: true });
+        return;
+      }
+      if (portal) setEditing(true);
+      else {
+        setEditIntent(true);
+        setLogin(true);
+      }
+      navigate("/", { replace: true, state: null });
+    }
+  }, [location.state, portal, navigate, profile]);
+  useEffect(() => {
+    if (!profile) setEditing(false);
+  }, [profile]);
+  function requestEdit() {
+    if (profile?.context === "PLATFORM") {
+      navigate("/gestao");
+      return;
+    }
+    if (!portal) {
+      setEditIntent(true);
+      setLogin(true);
+      return;
+    }
+    if (pathname !== "/") {
+      navigate("/", { state: { edit: true } });
+      return;
+    }
+    setEditing((value) => !value);
+  }
+  async function chooseTheme(next: string) {
+    if (!portal) {
       setTheme(next);
       return;
     }
-    if (!dashboard.data) return;
+    if (!dashboard.data || themePending) return;
     setThemePending(true);
     try {
       await api("/me/dashboard", "PATCH", {
         version: dashboard.data.version,
         mode: next,
       });
-      await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+        queryClient.invalidateQueries({ queryKey: ["home"] }),
+      ]);
     } catch (error) {
       toast.error((error as Error).message);
+      await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     } finally {
       setThemePending(false);
     }
@@ -125,175 +171,245 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
   async function logout() {
     try {
       await api("/auth/logout", "POST");
+      setEditing(false);
+      setFavoriteIntent(undefined);
+      setEditIntent(false);
       queryClient.clear();
-      setMenu(false);
-      navigate("/");
+      queryClient.setQueryData(["profile"], null);
+      navigate("/", { replace: true });
     } catch (error) {
       toast.error((error as Error).message);
     }
   }
-  const links = [
-    { to: "/", label: "Links da Mosaico", icon: Building2 },
-    { to: "/meu-espaco", label: "Meu espaço", icon: Link2 },
-    { to: "/meu-espaco/editar", label: "Editar meu espaço", icon: Pencil },
-    { to: "/favoritos", label: "Favoritos", icon: Star },
-    { to: "/empresa", label: "Todos os links da empresa", icon: Building2 },
-    { to: "/meus-links", label: "Meus links", icon: Link2 },
-    { to: "/aparencia", label: "Aparência", icon: Palette },
-  ];
   return (
-    <div className="linktree-shell">
-      {profile && <WorkspaceTheme profile={profile} personal={personal} />}
-      <a href="#main" className="skip-link">
-        Ir para o conteúdo
-      </a>
-      <header className="linktree-header">
-        <div>
-          {portal && (
-            <Sheet open={menu} onOpenChange={setMenu}>
-              <SheetTrigger asChild>
-                <Button
-                  variant="utility"
-                  size="icon-touch"
-                  aria-label="Abrir menu"
-                >
-                  <Menu />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="linktree-menu">
-                <SheetHeader>
-                  <SheetTitle>Seu espaço</SheetTitle>
-                  <SheetDescription>
-                    Seus atalhos e ajustes, quando precisar.
-                  </SheetDescription>
-                </SheetHeader>
-                <nav aria-label="Menu principal">
-                  {links.map(({ to, label, icon: Icon }) => (
-                    <SheetClose asChild key={to}>
-                      <Link
-                        aria-current={pathname === to ? "page" : undefined}
-                        to={to}
-                      >
-                        <Icon />
-                        {label}
+    <HomeControls
+      value={{
+        editing: !!portal && editing && pathname === "/",
+        setEditing,
+        requestEdit,
+        requestFavorite: (id) => {
+          setFavoriteIntent(id);
+          if (!portal) setLogin(true);
+        },
+        favoriteIntent,
+        clearFavoriteIntent: () => setFavoriteIntent(undefined),
+      }}
+    >
+      <div className="linktree-shell">
+        {profile && <WorkspaceTheme profile={profile} personal={!!portal} />}
+        <a href="#main" className="skip-link">
+          Ir para o conteúdo
+        </a>
+        <header className="linktree-header">
+          <div>
+            {portal && (
+              <Sheet open={menu} onOpenChange={setMenu}>
+                <SheetTrigger asChild>
+                  <Button
+                    variant="utility"
+                    size="icon-touch"
+                    aria-label="Abrir menu"
+                  >
+                    <Menu />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="linktree-menu">
+                  <SheetHeader>
+                    <SheetTitle>Menu</SheetTitle>
+                    <SheetDescription>
+                      Ajuda e ferramentas da sua conta.
+                    </SheetDescription>
+                  </SheetHeader>
+                  <nav aria-label="Menu principal">
+                    <SheetClose asChild>
+                      <Link to="/ajuda-acesso">
+                        <LifeBuoy />
+                        Ajuda de acesso
                       </Link>
                     </SheetClose>
-                  ))}
-                  {["OWNER", "ADMIN", "EDITOR"].includes(
-                    profile?.role || "",
-                  ) && (
-                    <>
-                      <span className="menu-section">Administração</span>
-                      <SheetClose asChild>
-                        <Link to="/admin/catalogo">
-                          <Settings />
-                          Gerenciar links da empresa
-                        </Link>
-                      </SheetClose>
-                      {["OWNER", "ADMIN"].includes(profile?.role || "") && (
+                    {["OWNER", "ADMIN", "EDITOR"].includes(
+                      profile?.role || "",
+                    ) && (
+                      <>
+                        <span className="menu-section">Administração</span>
                         <SheetClose asChild>
-                          <Link to="/admin/membros">
-                            <UserRound />
-                            Pessoas e convites
+                          <Link to="/admin/catalogo">
+                            <Settings />
+                            Gerenciar links da empresa
                           </Link>
                         </SheetClose>
-                      )}
-                    </>
-                  )}
-                </nav>
-              </SheetContent>
-            </Sheet>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="utility"
-            size="icon-touch"
-            disabled={themePending}
-            aria-label={
-              resolvedTheme === "dark"
-                ? "Ativar tema claro"
-                : "Ativar tema escuro"
-            }
-            onClick={() => void toggleTheme()}
-          >
-            {resolvedTheme === "dark" ? <Sun /> : <Moon />}
-          </Button>
-          {profile ? (
+                        {["OWNER", "ADMIN"].includes(profile?.role || "") && (
+                          <SheetClose asChild>
+                            <Link to="/admin/membros">
+                              <UserRound />
+                              Pessoas e convites
+                            </Link>
+                          </SheetClose>
+                        )}
+                      </>
+                    )}
+                  </nav>
+                </SheetContent>
+              </Sheet>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="utility"
+              size="icon-touch"
+              aria-label={
+                editing && pathname === "/" ? "Concluir edição" : "Editar links"
+              }
+              aria-pressed={!!portal && editing && pathname === "/"}
+              onClick={requestEdit}
+            >
+              {portal && editing && pathname === "/" ? <Check /> : <Pencil />}
+            </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="utility"
                   size="icon-touch"
-                  aria-label="Minha conta"
+                  aria-label={profile ? "Minha conta" : "Abrir menu da conta"}
                 >
-                  <Avatar className="size-7">
-                    <AvatarFallback>
-                      {profile.displayName.slice(0, 1)}
-                    </AvatarFallback>
-                  </Avatar>
+                  {profile ? (
+                    <Avatar className="size-7">
+                      <AvatarFallback>
+                        {profile.displayName.slice(0, 1)}
+                      </AvatarFallback>
+                    </Avatar>
+                  ) : (
+                    <UserRound />
+                  )}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuGroup>
-                  <DropdownMenuLabel>{profile.displayName}</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link to={portal ? "/minha-conta" : "/gestao"}>
+                  {profile ? (
+                    <>
+                      <DropdownMenuLabel>
+                        {profile.displayName}
+                      </DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild>
+                        <Link to={portal ? "/minha-conta" : "/gestao"}>
+                          <UserRound />
+                          {portal ? "Minha conta" : "Gestão técnica"}
+                        </Link>
+                      </DropdownMenuItem>
+                    </>
+                  ) : (
+                    <DropdownMenuItem onSelect={() => setLogin(true)}>
                       <UserRound />
-                      {portal ? "Minha conta" : "Gestão técnica"}
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => void logout()}>
-                    <LogOut />
-                    Sair da conta
-                  </DropdownMenuItem>
+                      Entrar
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>
+                      <Palette />
+                      Aparência
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent>
+                      <DropdownMenuRadioGroup
+                        value={
+                          portal ? dashboard.data?.mode || "system" : theme
+                        }
+                        onValueChange={(next) => void chooseTheme(next)}
+                      >
+                        <DropdownMenuRadioItem
+                          value="light"
+                          disabled={themePending}
+                        >
+                          <Sun />
+                          Claro
+                        </DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem
+                          value="dark"
+                          disabled={themePending}
+                        >
+                          <Moon />
+                          Escuro
+                        </DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem
+                          value="system"
+                          disabled={themePending}
+                        >
+                          <Monitor />
+                          Sistema
+                        </DropdownMenuRadioItem>
+                      </DropdownMenuRadioGroup>
+                      {portal && (
+                        <DropdownMenuGroup>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem asChild>
+                            <Link to="/aparencia">
+                              <Settings />
+                              Personalizar aparência
+                            </Link>
+                          </DropdownMenuItem>
+                        </DropdownMenuGroup>
+                      )}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
+                  {profile && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onSelect={() => void logout()}>
+                        <LogOut />
+                        Sair da conta
+                      </DropdownMenuItem>
+                    </>
+                  )}
                 </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : (
-            <Button
-              variant="utility"
-              size="icon-touch"
-              aria-label="Entrar na minha conta"
-              onClick={() => setLogin(true)}
-            >
-              <UserRound />
-            </Button>
-          )}
-        </div>
-      </header>
-      <main
-        id="main"
-        tabIndex={-1}
-        className={cn(
-          "linktree-main",
-          !["/", "/meu-espaco", "/meu-espaco/editar", "/favoritos"].includes(
-            pathname,
-          ) && "linktree-secondary",
-        )}
-      >
-        <Outlet />
-      </main>
-      <footer className="linktree-footer">
-        <Link to="/">Mosaico &amp; Co.</Link>
-        <CookiePreferencesButton />
-        <CookieNotice compact />
-      </footer>
-      <Dialog open={login} onOpenChange={setLogin}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Entre na sua conta</DialogTitle>
-            <DialogDescription>
-              Organize seus links em um espaço só seu.
-            </DialogDescription>
-          </DialogHeader>
-          <LoginForm onSuccess={() => setLogin(false)} />
-        </DialogContent>
-      </Dialog>
-    </div>
+          </div>
+        </header>
+        <main
+          id="main"
+          tabIndex={-1}
+          className="linktree-main linktree-main-frame"
+        >
+          <PageTransition
+            key={profile?.membershipId || profile?.id || "public"}
+          />
+        </main>
+        <footer className="linktree-footer">
+          <Link to="/">Mosaico &amp; Co.</Link>
+          <CookiePreferencesButton />
+          <CookieNotice compact />
+        </footer>
+        <Dialog
+          open={login}
+          onOpenChange={(open) => {
+            setLogin(open);
+            if (!open) {
+              setEditIntent(false);
+              setFavoriteIntent(undefined);
+            }
+          }}
+        >
+          <DialogContent className="max-w-sm">
+            <DialogHeader>
+              <DialogTitle>Entre na sua conta</DialogTitle>
+              <DialogDescription>
+                Organize e favorite seus links em um só lugar.
+              </DialogDescription>
+            </DialogHeader>
+            <LoginForm
+              onSuccess={() => {
+                setLogin(false);
+                if (editIntent) setEditing(true);
+                setEditIntent(false);
+              }}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
+    </HomeControls>
   );
 }
+
 export function LinkRow({
   link,
   publicAsset = false,
@@ -301,52 +417,109 @@ export function LinkRow({
   link: HomeLink;
   publicAsset?: boolean;
 }) {
+  const controls = useHomeControls();
   return (
-    <li>
-      <LinkTile link={link} publicAsset={publicAsset} />
+    <li className="space-card">
+      <div className="space-card-content">
+        <LinkTile link={link} publicAsset={publicAsset} favoriteSpace />
+        <Button
+          variant="ghost"
+          size="icon-touch"
+          className="space-star"
+          aria-label={`Favoritar ${link.title}`}
+          aria-pressed={false}
+          onClick={() => controls.requestFavorite(link.id)}
+        >
+          <Star />
+        </Button>
+      </div>
     </li>
   );
 }
-export function CompanyHome({ profile }: { profile?: Profile | null }) {
-  const portal = profile?.context === "PORTAL";
+
+export function CompanyHome() {
+  const [filters, setFilters] = useState({ ...emptyFilters });
   const query = useQuery({
-    queryKey: ["home", portal ? profile.membershipId : "public"],
-    queryFn: () =>
-      api<Home>(
-        portal ? "/organization/home" : "/public/home",
-        "GET",
-        undefined,
-        portal,
-      ),
+    queryKey: ["home", "public"],
+    queryFn: () => api<Home>("/public/home", "GET", undefined, false),
     refetchInterval: 30000,
   });
   if (query.isPending) return <Loading />;
   if (query.error || !query.data)
     return <Failure error={query.error} retry={() => void query.refetch()} />;
-  const { brand, links } = query.data;
-  const demo = links.some((link) => {
-    try {
-      return new URL(link.url).hostname === "example.com";
-    } catch {
-      return false;
-    }
-  });
+  const { brand, links, categories } = query.data;
+  const items: Item[] = links.map((link, position) => ({
+    id: link.id,
+    createdAt: link.createdAt || new Date(0).toISOString(),
+    dashboardSectionId:
+      categories.find((c) => c.itemIds.includes(link.id))?.id || "",
+    favorite: false,
+    styleOverrides: {},
+    personal: false,
+    position,
+    link: { ...link, style: {}, version: 0 },
+  }));
+  const visible = filterSpace(items, filters);
+  const groups =
+    filters.sort === "manual"
+      ? categories
+      : [
+          {
+            id: "results",
+            name: "Resultados",
+            itemIds: visible.map((i) => i.id),
+          },
+        ];
   return (
     <section className="linktree-page">
       <IdentityHeader {...brand} />
-      {links.length ? (
-        <ul className="linktree-links" aria-label="Links da Mosaico">
-          {links.map((link) => (
-            <LinkRow key={link.id} link={link} publicAsset={!portal} />
-          ))}
-        </ul>
-      ) : (
+      <SpaceFilterBar
+        filters={filters}
+        onChange={setFilters}
+        sections={categories}
+      />
+      <div className="space-feedback">
+        <span role="status">{visible.length} links</span>
+      </div>
+      {groups.map((group) => {
+        const selected = visible.filter((i) => group.itemIds.includes(i.id));
+        return selected.length ? (
+          <section className="space-category" key={group.id}>
+            <div className="space-category-heading">
+              <h2>{group.name}</h2>
+            </div>
+            <ul
+              className="linktree-links"
+              aria-label={`Links de ${group.name}`}
+            >
+              {selected.map((item) => (
+                <LinkRow key={item.id} link={item.link} publicAsset />
+              ))}
+            </ul>
+          </section>
+        ) : null;
+      })}
+      {!visible.length && (
         <Blank
-          title="Nossos links chegam em breve"
-          description="Estamos preparando os principais canais da Mosaico."
+          title={
+            links.length
+              ? "Nenhum link encontrado"
+              : "Nossos links chegam em breve"
+          }
+          description="Tente outro termo ou ajuste os filtros."
+          action={
+            links.length ? (
+              <Button
+                variant="outline"
+                onClick={() => setFilters({ ...emptyFilters })}
+              >
+                Limpar busca e filtros
+              </Button>
+            ) : undefined
+          }
         />
       )}
-      {demo && (
+      {links.some((link) => new URL(link.url).hostname === "example.com") && (
         <p className="demo-caption">
           Links de demonstração · em breve, nossos canais oficiais.
         </p>

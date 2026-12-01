@@ -1,17 +1,7 @@
 import { useEffect } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
-  Link,
-  NavLink,
-  Outlet,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
-import {
-  LayoutGrid,
-  Star,
-  Building2,
   Link2,
-  Palette,
   Users,
   Settings,
   ClipboardList,
@@ -20,6 +10,7 @@ import {
   LifeBuoy,
 } from "lucide-react";
 import { WorkspaceTheme } from "@/components/workspace-theme";
+import { PageTransition } from "@/components/page-transition";
 import { toast } from "sonner";
 import {
   SidebarProvider,
@@ -55,13 +46,7 @@ function CloseMobileNavigationOnRoute() {
 export function Shell({ profile }: { profile: Profile }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const basic = [
-    { path: "/app", label: "Meu painel", icon: LayoutGrid },
-    { path: "/app/favoritos", label: "Favoritos", icon: Star },
-    { path: "/app/empresa", label: "Empresa", icon: Building2 },
-    { path: "/app/meus-links", label: "Meus links", icon: Link2 },
-    { path: "/app/aparencia", label: "Aparência", icon: Palette },
-  ];
+  const basic = [{ path: "/", label: "Página de links", icon: Link2 }];
   const admin = [
     { path: "/admin/catalogo", label: "Catálogo", icon: ClipboardList },
     ...(["ADMIN", "OWNER"].includes(profile.role || "")
@@ -206,7 +191,7 @@ export function Shell({ profile }: { profile: Profile }) {
           </span>
         </header>
         <main id="main" tabIndex={-1} className="workspace">
-          <Outlet />
+          <PageTransition key={profile.membershipId || profile.id} />
         </main>
         <footer className="app-footer">
           <span>Mosaico Links. Seu trabalho conectado.</span>

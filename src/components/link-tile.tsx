@@ -25,6 +25,7 @@ export function LinkTile({
   publicAsset = false,
   interactive = true,
   dragProps,
+  favoriteSpace = false,
 }: {
   link: LinkTileData;
   style?: CardStyle;
@@ -32,6 +33,7 @@ export function LinkTile({
   publicAsset?: boolean;
   interactive?: boolean;
   dragProps?: HTMLAttributes<HTMLDivElement>;
+  favoriteSpace?: boolean;
 }) {
   const name = style?.icon || link.icon;
   const Icon = linkIcon(name);
@@ -85,6 +87,7 @@ export function LinkTile({
       asChild
       data-custom-palette={!!(style?.background || style?.color)}
       data-compact={compact}
+      data-has-favorite={favoriteSpace}
       style={custom}
     >
       {interactive ? (

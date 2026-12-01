@@ -12,6 +12,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { TextField, Choice, Failure, Busy } from "@/components/common";
 import { IconPicker } from "@/components/icon-picker";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SavedLinkPicker } from "@/components/saved-link-picker";
 import { api, ApiError } from "@/lib/api";
 import { buttonForeground } from "@/lib/contrast";
 import type { Dashboard, Item } from "@/lib/types";
@@ -30,6 +32,7 @@ export function SpaceLinkDialog({
   onSaved: () => Promise<void>;
 }) {
   const official = !!item && !item.personal;
+  const [tab, setTab] = useState("new");
   const original = { ...item?.link.style, ...item?.styleOverrides };
   const [title, setTitle] = useState(
     item?.labelOverride || item?.link.title || "",
@@ -58,23 +61,29 @@ export function SpaceLinkDialog({
         icon,
       };
       if (item)
-        await api(`/me/dashboard/items/${item.id}`, "PATCH", {
-          version,
-          labelOverride: official ? title : null,
-          styleOverrides: style,
-          ...(!official
-            ? {
-                personalLink: {
-                  version: item.link.version,
-                  title,
-                  description,
-                  url,
-                  icon,
-                  style,
-                },
-              }
-            : {}),
-        });
+        await api(
+          item.inclusionId
+            ? `/me/dashboard/items/${item.inclusionId}`
+            : `/me/home/items/${item.id}`,
+          "PATCH",
+          {
+            version,
+            labelOverride: official ? title : null,
+            styleOverrides: style,
+            ...(!official
+              ? {
+                  personalLink: {
+                    version: item.link.version,
+                    title,
+                    description,
+                    url,
+                    icon,
+                    style,
+                  },
+                }
+              : {}),
+          },
+        );
       else
         await api("/me/links", "POST", {
           title,
@@ -104,7 +113,25 @@ export function SpaceLinkDialog({
               : "Escolha os detalhes do seu atalho."}
           </DialogDescription>
         </DialogHeader>
-        <form id="space-link-form" onSubmit={save}>
+        {!item && (
+          <ToggleGroup
+            type="single"
+            value={tab}
+            onValueChange={(value) => value && setTab(value)}
+            aria-label="Como adicionar link"
+          >
+            <ToggleGroupItem value="new">Novo link</ToggleGroupItem>
+            <ToggleGroupItem value="saved">Links salvos</ToggleGroupItem>
+          </ToggleGroup>
+        )}
+        {tab === "saved" && (
+          <SavedLinkPicker
+            dashboard={dashboard}
+            onSaved={onSaved}
+            onClose={onClose}
+          />
+        )}
+        <form id="space-link-form" onSubmit={save} hidden={tab !== "new"}>
           <FieldGroup>
             <TextField
               field="space-title"
@@ -166,7 +193,7 @@ export function SpaceLinkDialog({
             {error && <Failure error={error} />}
           </FieldGroup>
         </form>
-        <DialogFooter>
+        <DialogFooter hidden={tab !== "new"}>
           <Button
             type="button"
             variant="outline"

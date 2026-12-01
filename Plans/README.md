@@ -12,11 +12,11 @@ Planejamentos de implementação deste projeto. Cada solicitação de um novo pl
 
 ## Índice
 
-| Índice | Tarefa                                             | Plano                                                                | Situação                                                |
-| ------ | -------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------- |
-| 001    | Simplificar a experiência para o formato Linktree  | [simplificar-linktree-001.md](simplificar-linktree-001.md)           | Implementado localmente; validação em docs/DELIVERY.md. |
-| 002    | Editar o espaço na própria apresentação Linktree   | [editar-espaco-linktree-002.md](editar-espaco-linktree-002.md)       | Implementado localmente.                                |
-| 003    | Unificar a página principal e suavizar a navegação | [unificar-pagina-principal-003.md](unificar-pagina-principal-003.md) | Planejado; implementação pendente.                      |
+| Índice | Tarefa                                             | Plano                                                                | Situação                                                        |
+| ------ | -------------------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 001    | Simplificar a experiência para o formato Linktree  | [simplificar-linktree-001.md](simplificar-linktree-001.md)           | Implementado localmente; validação em docs/DELIVERY.md.         |
+| 002    | Editar o espaço na própria apresentação Linktree   | [editar-espaco-linktree-002.md](editar-espaco-linktree-002.md)       | Implementado localmente.                                        |
+| 003    | Unificar a página principal e suavizar a navegação | [unificar-pagina-principal-003.md](unificar-pagina-principal-003.md) | Implementado localmente; validação em docs/UNIFIED-HOME-003.md. |
 
 O próximo novo planejamento deve usar o índice **004**.
 

@@ -1,4 +1,8 @@
-# Entrega local — edição do espaço Linktree
+# Entregas locais
+
+A entrega vigente é a [página única com edição no lugar e GSAP — plano 003](UNIFIED-HOME-003.md), executada em 01/12/2026. Abaixo está o histórico das entregas anteriores.
+
+## Plano 002 — edição do espaço Linktree
 
 O [plano 002](../Plans/editar-espaco-linktree-002.md) foi executado em 30/11/2026 na branch `feat/centralizador-links`, sobre `912317e`. A experiência anterior do plano 001 continua descrita abaixo como histórico. Repositório sem remoto; nenhuma publicação, PR ou configuração de produção foi feita.
 
