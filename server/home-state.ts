@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Request } from "express";
 import type { Tx } from "./config.js";
-import { id, styleSchema, ensure } from "./rules.js";
+import { id, styleSchema, ensure, normalize } from "./rules.js";
 
 export const homeState = z.object({
   items: z
@@ -57,12 +57,60 @@ export function retainHomePositions(
   return result;
 }
 
+// Company and personal catch-all categories represent the same group in the unified home.
+// An explicitly renamed/moved company category remains an intentional personal category.
+export async function sharedDefaultCategory(
+  tx: Tx,
+  req: Request,
+  dashboard: {
+    homeOverrides: unknown;
+    sections: { id: string; name: string; isDefault: boolean }[];
+  },
+) {
+  const fallback = dashboard.sections.find((section) => section.isDefault);
+  if (!fallback) return undefined;
+  const company = await tx.catalogSection.findFirst({
+    where: {
+      organizationId: req.auth!.membership!.organizationId,
+      isDefault: true,
+      archivedAt: null,
+    },
+  });
+  if (!company) return undefined;
+  const state = homeState.parse(dashboard.homeOverrides);
+  const preference = state.categories[company.id];
+  if (preference?.targetId) return undefined;
+  const materialized = dashboard.sections.find(
+    (section) => section.id === preference?.sectionId,
+  );
+  const sourceName = preference?.name || materialized?.name || company.name;
+  const fallbackName = state.categories[fallback.id]?.name || fallback.name;
+  if (
+    normalize(sourceName) !== normalize(company.name) &&
+    normalize(sourceName) !== normalize(fallbackName)
+  )
+    return undefined;
+  return {
+    sourceId: company.id,
+    sourceSectionId: materialized?.id,
+    targetId: fallback.id,
+  };
+}
+
 // A projected company category is materialized only when adding an inclusion to it.
 export async function homeSection(tx: Tx, req: Request, requested: string) {
   const dashboard = await tx.dashboard.findUniqueOrThrow({
     where: { membershipId: req.auth!.membershipId! },
     include: { sections: true },
   });
+  if (dashboard.sections.some((s) => s.id === requested && s.isDefault))
+    return requested;
+  const shared = await sharedDefaultCategory(tx, req, dashboard);
+  if (
+    shared &&
+    (requested === shared.sourceId || requested === shared.sourceSectionId)
+  )
+    return shared.targetId;
   if (dashboard.sections.some((s) => s.id === requested)) return requested;
   const state = homeState.parse(dashboard.homeOverrides);
   const existing = state.categories[requested]?.sectionId;

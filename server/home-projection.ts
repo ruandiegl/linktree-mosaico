@@ -1,16 +1,24 @@
 import type { Request } from "express";
 import type { Tx } from "./config.js";
 import { getDashboard, orgId } from "./domain.js";
-import { homeState } from "./home-state.js";
+import { homeState, sharedDefaultCategory } from "./home-state.js";
 
 export async function homeSnapshot(req: Request, tx: Tx) {
   const dashboard = await getDashboard(req, tx);
   const state = homeState.parse(dashboard.homeOverrides);
+  const shared = await sharedDefaultCategory(tx, req, dashboard);
+  const canonicalCategory = (id: string) =>
+    shared && (id === shared.sourceId || id === shared.sourceSectionId)
+      ? shared.targetId
+      : id;
   const categoryId = (id: string) =>
-    Object.entries(state.categories).find(
-      ([, value]) => value.sectionId === id,
-    )?.[0] || id;
-  const sectionId = (id: string) => state.categories[id]?.targetId || id;
+    canonicalCategory(
+      Object.entries(state.categories).find(
+        ([, value]) => value.sectionId === id,
+      )?.[0] || id,
+    );
+  const sectionId = (id: string) =>
+    canonicalCategory(state.categories[id]?.targetId || id);
   const inclusions = await tx.dashboardItem.findMany({
     where: { dashboardId: dashboard.id },
     include: { personalLink: true },
@@ -37,19 +45,22 @@ export async function homeSnapshot(req: Request, tx: Tx) {
     (link) =>
       link.showOnHomepage && !link.archivedAt && !link.section.archivedAt,
   );
-  const sections = dashboard.sections.map((s) => ({
-    ...s,
-    id: categoryId(s.id),
-  }));
+  const sectionsById = new Map<string, (typeof dashboard.sections)[number]>();
+  for (const section of dashboard.sections) {
+    const id = categoryId(section.id);
+    if (!sectionsById.has(id) || section.isDefault)
+      sectionsById.set(id, { ...section, id });
+  }
+  const sections = [...sectionsById.values()];
   for (const link of projected) {
     if (
       !inclusions.some((i) => i.catalogLinkId === link.id) &&
-      !sections.some((s) => s.id === link.sectionId) &&
+      !sections.some((s) => s.id === sectionId(link.sectionId)) &&
       !state.categories[link.sectionId]?.targetId
     )
       sections.push({
         ...dashboard.sections[0],
-        id: link.sectionId,
+        id: sectionId(link.sectionId),
         name: link.section.name,
         position: link.section.position,
         isDefault: false,
@@ -107,16 +118,23 @@ export async function homeSnapshot(req: Request, tx: Tx) {
     .map((s) => ({ ...s, name: state.categories[s.id]?.name || s.name }));
   const known = new Set(all.map((i) => i.id));
   const placed = new Set<string>();
-  const order = state.order
-    .filter((s) => groups.some((g) => g.id === s.id))
-    .map((s) => ({
-      id: s.id,
-      itemIds: s.itemIds.filter((itemId) => {
+  const order: { id: string; itemIds: string[] }[] = [];
+  for (const section of state.order) {
+    const id = sectionId(categoryId(section.id));
+    if (!groups.some((group) => group.id === id)) continue;
+    let entry = order.find((group) => group.id === id);
+    if (!entry) {
+      entry = { id, itemIds: [] };
+      order.push(entry);
+    }
+    entry.itemIds.push(
+      ...section.itemIds.filter((itemId) => {
         if (!known.has(itemId) || placed.has(itemId)) return false;
         placed.add(itemId);
         return true;
       }),
-    }));
+    );
+  }
   for (const group of groups) {
     let entry = order.find((s) => s.id === group.id);
     if (!entry) {

@@ -81,3 +81,11 @@ Com `npm run dev`, abrir [a versão local](http://localhost:5174/). Contas demon
 | `git diff --check`  | Sem erros.                                                                                                         |
 
 A migração 006 também foi aplicada ao ambiente local existente; o runtime confirmou a preservação dos dados. A confirmação final no navegador manteve o mesmo campo de pesquisa, a URL `/` e as ferramentas recolhidas/inertes após concluir a edição. Nenhum achado crítico ou alto conhecido permanece no escopo revisado. As limitações de homologação acima e a revisão independente continuam pendentes.
+
+## Correção — categorias Geral duplicadas, 01/12/2026
+
+O teste HTTP reproduziu dois grupos “Geral”: a categoria padrão do catálogo e a categoria padrão pessoal. A composição agora usa a categoria padrão pessoal como referência comum, reunindo links e posições anteriores em uma única entrada da lista, dos filtros e do formulário. Categorias empresariais explicitamente personalizadas continuam respeitando seus nomes e destinos.
+
+Referências antigas à categoria padrão empresarial também são resolvidas ao incluir links, evitando criar outra categoria salva. Nenhuma categoria ou link existente foi apagado; não houve migração ou reinicialização da base. O teste novo verifica uma única Geral, conservação dos links, uso do identificador antigo e renomeação da categoria comum sem separar os links novamente.
+
+Validação da correção: **47 testes aprovados em cinco arquivos**, lint, typecheck e build aprovados; diff sem erros. No BrowserOS neo, confirmados um único grupo Geral na edição, uma única opção Geral no formulário e persistência após recarregar. Revisados os aliases, deduplicação da ordem, preservação das categorias personalizadas e escopo por organização. Revisão independente segue pendente; nenhuma publicação remota foi realizada.
