@@ -17,7 +17,8 @@ Planejamentos de implementação deste projeto. Cada solicitação de um novo pl
 | 001    | Simplificar a experiência para o formato Linktree  | [simplificar-linktree-001.md](simplificar-linktree-001.md)           | Implementado localmente; validação em docs/DELIVERY.md.         |
 | 002    | Editar o espaço na própria apresentação Linktree   | [editar-espaco-linktree-002.md](editar-espaco-linktree-002.md)       | Implementado localmente.                                        |
 | 003    | Unificar a página principal e suavizar a navegação | [unificar-pagina-principal-003.md](unificar-pagina-principal-003.md) | Implementado localmente; validação em docs/UNIFIED-HOME-003.md. |
+| 004    | Conteinerizar o banco e a API com Docker           | [conteinerizar-banco-api-004.md](conteinerizar-banco-api-004.md)     | Planejado; implementação pendente.                              |
 
-O próximo novo planejamento deve usar o índice **004**.
+O próximo novo planejamento deve usar o índice **005**.
 
 O plano **001** foi atualizado com a [identidade da Mosaico enviada pelo usuário](referencias/mosaico-identidade-001/README.md). Esta é uma revisão do mesmo planejamento; não consome um novo índice.
