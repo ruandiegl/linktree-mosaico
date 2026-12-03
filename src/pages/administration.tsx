@@ -75,7 +75,8 @@ import {
   Choice,
   roleName,
 } from "@/components/common";
-import { api, useApi, refreshData } from "@/lib/api";
+import { api, ApiError, useApi, refreshData, reauthenticate } from "@/lib/api";
+import { useFormValidation } from "@/lib/form-validation";
 import type { Profile, Role } from "@/lib/types";
 import { usePagedApi } from "@/lib/pagination";
 import { CorporateAppearance } from "@/components/corporate-appearance";
@@ -531,6 +532,7 @@ export function MembersPage({ profile }: { profile: Profile }) {
 }
 
 export function TechnicalPage() {
+  const validation = useFormValidation();
   const [search, setSearch] = useState("");
   const users = usePagedApi<Account>(
     ["technical-users", search],
@@ -543,30 +545,45 @@ export function TechnicalPage() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<Error>();
   const [secret, setSecret] = useState<string>();
+  const fields = {
+    ...(error instanceof ApiError ? error.fieldErrors : {}),
+    ...validation.errors,
+  };
+  const inlineFields = [
+    "reason",
+    ...(operation === "password"
+      ? ["password", "newPassword", "newPasswordConfirmation"]
+      : []),
+    ...(target === "new"
+      ? ["name", "email", "reauthPassword"]
+      : operation !== "password"
+        ? ["reauthPassword"]
+        : []),
+  ];
+  const unmappedError = Object.keys(fields).some(
+    (field) => !inlineFields.includes(field),
+  );
   useEffect(() => {
     if (!secret) return;
     const timer = setTimeout(() => setSecret(undefined), 60000);
     return () => clearTimeout(timer);
   }, [secret]);
   function close() {
+    validation.reset();
     setTarget(undefined);
     setSecret(undefined);
     setError(undefined);
   }
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    if (form.get("newPassword") !== form.get("newPasswordConfirmation")) {
-      setError(new Error("As senhas não coincidem. Repita a nova senha."));
+    if (pending || !validation.validate(event.currentTarget, "newPassword"))
       return;
-    }
+    const form = new FormData(event.currentTarget);
     setPending(true);
     setError(undefined);
     try {
       if (target === "new" || operation !== "password")
-        await api("/auth/reauthenticate", "POST", {
-          password: form.get("reauthPassword"),
-        });
+        await reauthenticate(String(form.get("reauthPassword") || ""));
       const reason = form.get("reason");
       let result;
       if (target === "new")
@@ -751,30 +768,47 @@ export function TechnicalPage() {
             </FieldGroup>
           ) : (
             <>
-              <form id="technical-form" onSubmit={save}>
+              <form
+                id="technical-form"
+                noValidate
+                onSubmit={save}
+                onInputCapture={(event) => {
+                  validation.clearField(event);
+                  setError(undefined);
+                }}
+              >
                 <FieldGroup>
                   {target === "new" && (
                     <>
                       <TextField
                         field="name"
                         label="Nome"
+                        error={fields.name}
                         required
                         maxLength={100}
                       />
                       <TextField
                         field="email"
                         label="Email"
+                        error={fields.email}
                         type="email"
                         required
                       />
                     </>
                   )}
                   {operation === "password" && (
-                    <NewPasswordFields name="newPassword" label="Nova senha" />
+                    <NewPasswordFields
+                      name="newPassword"
+                      label="Nova senha"
+                      errors={fields.newPassword || fields.password}
+                      confirmationErrors={fields.newPasswordConfirmation}
+                      disabled={pending}
+                    />
                   )}
                   <TextField
                     field="reason"
                     label="Motivo da operação"
+                    error={fields.reason}
                     required
                     minLength={3}
                     maxLength={500}
@@ -784,12 +818,16 @@ export function TechnicalPage() {
                     <TextField
                       field="reauthPassword"
                       label="Sua senha de programador"
+                      error={fields.reauthPassword}
                       type="password"
                       autoComplete="current-password"
+                      maxLength={128}
                       required
                     />
                   )}
-                  {error && <Failure error={error} />}
+                  {error && (unmappedError || !Object.keys(fields).length) && (
+                    <Failure error={error} />
+                  )}
                 </FieldGroup>
               </form>
               <DialogFooter>

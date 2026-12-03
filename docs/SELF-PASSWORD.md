@@ -1,8 +1,14 @@
 # Troca da própria senha — 03/12/2026
 
-Em **Minha conta**, qualquer pessoa autenticada no portal pode abrir **Trocar senha**. O modal shadcn pede senha atual, nova senha (15 a 128 caracteres) e confirmação. A nova senha precisa ser diferente da atual. Não há geração automática neste fluxo.
+Em **Minha conta**, qualquer pessoa autenticada no portal pode abrir **Trocar senha**. O modal shadcn pede senha atual, nova senha (8 a 128 caracteres) e confirmação. A nova senha precisa ser diferente da atual. Não há geração automática neste fluxo.
 
 Esta solicitação substitui a restrição do PRD original sobre troca da própria senha. A redefinição administrativa de outras pessoas continua com as permissões existentes, sem exigir a senha da conta Ruan ou de outro administrador.
+
+Atualização de 03/12/2026: o mínimo passou para oito caracteres em todos os caminhos de definição de senha, incluindo criação, redefinição administrativa/técnica e bootstrap. O limite superior continua em 128. O schema de senha é compartilhado pela API, bootstrap e OpenAPI; a geração automática continua produzindo credenciais aleatórias longas.
+
+Os formulários de credenciais usam `noValidate` para suprimir os avisos do navegador. `useFormValidation` verifica obrigatoriedade, formato, comprimento e confirmação antes das chamadas à API, apresenta mensagens junto aos campos e foca o primeiro erro. Os campos de nova senha indicam os critérios com badges da cor principal da Mosaico. Os dois campos vazios ainda geram senha nos fluxos administrativos; em Minha conta ambos são obrigatórios. Erros da reautenticação são associados à senha de quem administra; falhas sem campo visível conservam o aviso geral do site. O login continua aceitando as credenciais existentes.
+
+Validação do ajuste para oito caracteres: teste pessoal primeiro falhou com HTTP 400 para uma senha de oito; após o ajuste, 70 testes passaram no Docker. Criação, redefinição e troca pessoal passaram com oito caracteres, sete foram rejeitados e senhas geradas continuaram longas. Lint, tipos e build foram repetidos após corrigir um erro de reautenticação que poderia ser ocultado no console técnico. No Neo local, foram conferidos erros próprios para sete caracteres, confirmação divergente e campos obrigatórios vazios, sem popup nativo; a criação de uma conta e a troca pessoal com oito caracteres concluíram, incluindo novo login. Campos opcionais vazios não bloquearam a criação e a senha de confirmação incorreta foi apontada no campo de quem administra. Inspeção visual dos badges e erro junto ao input concluída; contas e aba descartáveis removidas. O console técnico não teve um novo ensaio interativo individual; foi revisado e suas rotas foram verificadas pela suíte HTTP.
 
 `POST /api/v1/me/password` aceita somente `currentPassword`, `password` e `passwordConfirmation`. A API verifica sessão, contexto PORTAL, CSRF, limites de tentativas, senha atual e confirmação. Senha atual incorreta retorna 403 `INVALID_CURRENT_PASSWORD`, preservando a sessão para corrigir o campo. Dados inválidos retornam 400; a confirmação divergente é associada a `passwordConfirmation`.
 

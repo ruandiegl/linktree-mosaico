@@ -365,7 +365,7 @@ Em conflito entre dispositivos, a API retorna 409 com a versão atual. A interfa
 
 O email é normalizado para busca e unicidade e precisa coincidir com o convite. Um domínio autorizado restringe convites, mas possuir email naquele domínio não permite entrar sem convite. Mudança de email ficará fora do MVP para evitar troca de identidade sem um fluxo de verificação completo.
 
-As senhas iniciais e suas alterações serão definidas pelos programadores no painel técnico. O sistema aceita 15 a 128 caracteres e permite gerar uma senha aleatória forte. O login aceita colar e usar gerenciadores. Apenas o hash Argon2id fica armazenado; senhas atuais não podem ser recuperadas ou exibidas.
+As senhas iniciais e suas alterações serão definidas pelos programadores no painel técnico. Por solicitação posterior de 03/12/2026, o sistema aceita 8 a 128 caracteres e permite gerar uma senha aleatória forte. A troca pessoal também está disponível em Minha conta, conforme a atualização no início deste documento. O login aceita colar e usar gerenciadores. Apenas o hash Argon2id fica armazenado; senhas atuais não podem ser recuperadas ou exibidas.
 
 Aceitar um convite exige verificar o token e autenticar com a senha já provisionada para o mesmo email ou com uma sessão compatível. O aceite não altera credenciais. Tokens de convite são aleatórios com pelo menos 256 bits e ficam armazenados apenas como hash. O portal não oferecerá troca de senha pelo próprio usuário, link de recuperação autônoma ou obrigação de troca no primeiro login.
 

@@ -39,7 +39,10 @@ test("listagens de pessoas não expõem vínculos de outras organizações ou da
 
 test("proprietário cria uma pessoa com acesso imediato e espaço próprio, sem privilégio técnico", async () => {
   const admin = await owner();
-  const credentials = { email: email(), password: secret() };
+  const credentials = {
+    email: email(),
+    password: randomBytes(6).toString("base64url"),
+  };
   const created = await admin.call("post", "/admin/members", {
     ...credentials,
     name: "Pessoa da equipe",
@@ -81,7 +84,7 @@ test("administrador redefine sem reconfirmar sua senha e invalida a senha anteri
   await secondSession.login(credentials);
   const resettingAdmin = new HttpClient(app);
   await resettingAdmin.login(accounts[0]);
-  const newPassword = secret();
+  const newPassword = randomBytes(6).toString("base64url");
   const changed = await resettingAdmin.call(
     "post",
     `/admin/members/${created.body.id}/password`,
@@ -138,8 +141,12 @@ test("criar acesso exige administração e reautenticação, valida senha e não
     password: accounts[0].password,
   });
   expect(
-    (await admin.call("post", "/admin/members", { ...body, password: "curta" }))
-      .status,
+    (
+      await admin.call("post", "/admin/members", {
+        ...body,
+        password: "curta12",
+      })
+    ).status,
   ).toBe(400);
   expect(
     (
@@ -274,9 +281,7 @@ test("redefinição exige sessão e permissão e não alcança outras organizaç
   };
   const notReauthenticated = new HttpClient(app);
   await notReauthenticated.login(accounts[0]);
-  expect(
-    (await notReauthenticated.call("post", path, body)).status,
-  ).toBe(200);
+  expect((await notReauthenticated.call("post", path, body)).status).toBe(200);
   expect((await new HttpClient(app).call("post", path, body)).status).toBe(401);
   for (const account of [accounts[1], accounts[2]]) {
     const person = new HttpClient(app);

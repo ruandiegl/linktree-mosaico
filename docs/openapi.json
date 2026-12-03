@@ -7326,7 +7326,7 @@
           },
           "password": {
             "type": "string",
-            "minLength": 15,
+            "minLength": 8,
             "maxLength": 128
           },
           "passwordConfirmation": {
@@ -7367,7 +7367,7 @@
           },
           "password": {
             "type": "string",
-            "minLength": 15,
+            "minLength": 8,
             "maxLength": 128
           },
           "reason": {
@@ -7390,7 +7390,7 @@
         "properties": {
           "password": {
             "type": "string",
-            "minLength": 15,
+            "minLength": 8,
             "maxLength": 128
           },
           "reason": {
@@ -9274,7 +9274,7 @@
           },
           "password": {
             "type": "string",
-            "minLength": 15,
+            "minLength": 8,
             "maxLength": 128
           },
           "reason": {
@@ -9301,7 +9301,7 @@
           },
           "password": {
             "type": "string",
-            "minLength": 15,
+            "minLength": 8,
             "maxLength": 128
           },
           "reason": {

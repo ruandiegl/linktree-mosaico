@@ -267,12 +267,20 @@ test("programador autenticado redefine senha sem reconfirmar sua senha e revoga 
     (u: { emailNormalized: string }) => u.emailNormalized === accounts[2].email,
   );
   expect(user).not.toHaveProperty("passwordHash");
-  const password = randomBytes(24).toString("base64url");
+  const password = randomBytes(6).toString("base64url");
   const body = {
     password,
     reason: "Teste de recuperação assistida",
     confirmedTargetId: user.id,
   };
+  expect(
+    (
+      await programmer.call("post", `/platform/users/${user.id}/password`, {
+        ...body,
+        password: "curta12",
+      })
+    ).status,
+  ).toBe(400);
   expect(
     (await member.call("post", `/platform/users/${user.id}/password`, body))
       .status,
@@ -482,6 +490,14 @@ test("programador provisiona uma conta pendente sem conceder privilégios técni
   expect(account.status).toBe("PENDING_ACTIVATION");
   expect(account.platformRole).toBe("USER");
   expect(account).not.toHaveProperty("passwordHash");
+  const manual = await programmer.call("post", "/platform/users", {
+    email: "oito@mosaico.local",
+    name: "Senha com oito",
+    reason: "Acesso manual",
+    password: randomBytes(6).toString("base64url"),
+  });
+  expect(manual.status).toBe(201);
+  expect(manual.body).not.toHaveProperty("generatedPassword");
 });
 
 test("somente administrador atualiza a identidade da organização com controle de versão", async () => {

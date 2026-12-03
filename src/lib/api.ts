@@ -102,6 +102,20 @@ export async function api<T = any>(
   }
   return data as T;
 }
+export async function reauthenticate(password: string) {
+  try {
+    await api("/auth/reauthenticate", "POST", { password });
+  } catch (error) {
+    if (
+      error instanceof ApiError &&
+      (error.fieldErrors?.password || error.code === "INVALID_CREDENTIALS")
+    )
+      throw new ApiError(error.status, error.code, error.message, {
+        reauthPassword: error.fieldErrors?.password || [error.message],
+      });
+    throw error;
+  }
+}
 export function useApi<T>(key: string[], path: string, enabled = true) {
   return useQuery<T>({
     queryKey: key,

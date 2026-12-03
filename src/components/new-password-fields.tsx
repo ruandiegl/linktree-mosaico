@@ -6,6 +6,8 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Check, Circle } from "lucide-react";
 
 export function NewPasswordFields({
   name,
@@ -25,21 +27,42 @@ export function NewPasswordFields({
   const id = useId();
   const password = useRef<HTMLInputElement>(null);
   const confirmation = useRef<HTMLInputElement>(null);
-  const [confirmationError, setConfirmationError] = useState("");
-
-  function validateConfirmation(showError: boolean) {
-    if (!password.current || !confirmation.current) return;
-    const message =
-      password.current.value === confirmation.current.value
-        ? ""
-        : "As senhas não coincidem. Repita a nova senha.";
-    confirmation.current.setCustomValidity(message);
-    setConfirmationError(showError ? message : "");
+  const [passwordTouched, setPasswordTouched] = useState(false);
+  const [confirmationTouched, setConfirmationTouched] = useState(false);
+  const [state, setState] = useState({
+    length: 0,
+    confirmed: false,
+    matches: false,
+  });
+  function sync() {
+    const value = password.current?.value || "";
+    const repeated = confirmation.current?.value || "";
+    setState({
+      length: value.length,
+      confirmed: !!repeated,
+      matches: !!value && value === repeated,
+    });
   }
+  const passwordError =
+    errors?.join(" ") ||
+    (passwordTouched &&
+      (!state.length && required
+        ? "Crie uma senha com pelo menos 8 caracteres."
+        : state.length > 0 && state.length < 8
+          ? "Use pelo menos 8 caracteres."
+          : ""));
+  const confirmationError =
+    confirmationErrors?.join(" ") ||
+    (confirmationTouched &&
+      (!state.confirmed && (required || state.length > 0)
+        ? "Repita a nova senha para confirmar."
+        : state.confirmed && !state.matches
+          ? "As senhas não coincidem. Repita a nova senha."
+          : ""));
 
   return (
     <>
-      <Field data-invalid={!!errors?.length}>
+      <Field data-invalid={!!passwordError} data-disabled={disabled}>
         <FieldLabel htmlFor={id}>
           {label}
           {!required && " (opcional)"}
@@ -52,22 +75,27 @@ export function NewPasswordFields({
           autoComplete="new-password"
           required={required}
           disabled={disabled}
-          minLength={15}
+          minLength={8}
           maxLength={128}
-          aria-invalid={!!errors?.length}
+          data-required-message="Crie uma senha com pelo menos 8 caracteres."
+          aria-invalid={!!passwordError}
           aria-describedby={
-            errors?.length ? `${id}-help ${id}-error` : `${id}-help`
+            passwordError ? `${id}-help ${id}-error` : `${id}-help`
           }
-          onChange={() => validateConfirmation(!!confirmation.current?.value)}
+          onChange={sync}
+          onBlur={() => {
+            sync();
+            setPasswordTouched(true);
+          }}
         />
         <FieldDescription id={`${id}-help`}>
-          Use de 15 a 128 caracteres.
+          Use de 8 a 128 caracteres.
           {!required &&
             " Para gerar uma senha automaticamente, deixe os dois campos em branco."}
         </FieldDescription>
-        <FieldError id={`${id}-error`}>{errors?.join(" ")}</FieldError>
+        <FieldError id={`${id}-error`}>{passwordError}</FieldError>
       </Field>
-      <Field data-invalid={!!confirmationError || !!confirmationErrors?.length}>
+      <Field data-invalid={!!confirmationError} data-disabled={disabled}>
         <FieldLabel htmlFor={`${id}-confirmation`}>
           Confirmar nova senha
         </FieldLabel>
@@ -80,20 +108,39 @@ export function NewPasswordFields({
           required={required}
           disabled={disabled}
           maxLength={128}
-          aria-invalid={!!confirmationError || !!confirmationErrors?.length}
+          data-required-message="Repita a nova senha para confirmar."
+          aria-invalid={!!confirmationError}
           aria-describedby={
-            confirmationError || confirmationErrors?.length
-              ? `${id}-confirmation-error`
-              : undefined
+            confirmationError ? `${id}-confirmation-error` : undefined
           }
-          onChange={() => validateConfirmation(true)}
-          onBlur={() => validateConfirmation(true)}
-          onInvalid={() => validateConfirmation(true)}
+          onChange={sync}
+          onBlur={() => {
+            sync();
+            setConfirmationTouched(true);
+          }}
         />
         <FieldError id={`${id}-confirmation-error`}>
-          {confirmationError || confirmationErrors?.join(" ")}
+          {confirmationError}
         </FieldError>
       </Field>
+      <div className="flex flex-wrap gap-2">
+        <Badge variant={state.length >= 8 ? "default" : "outline"}>
+          {state.length >= 8 ? (
+            <Check aria-hidden="true" />
+          ) : (
+            <Circle aria-hidden="true" />
+          )}
+          8 caracteres ou mais
+        </Badge>
+        <Badge variant={state.matches ? "default" : "outline"}>
+          {state.matches ? (
+            <Check aria-hidden="true" />
+          ) : (
+            <Circle aria-hidden="true" />
+          )}
+          Senhas iguais
+        </Badge>
+      </div>
     </>
   );
 }

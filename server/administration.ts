@@ -26,6 +26,7 @@ import { encryptPayload } from "./mail.js";
 import {
   memberPasswordSchema,
   memberProvisionSchema,
+  passwordSchema,
 } from "./account-inputs.js";
 import {
   memberAccounts,
@@ -97,7 +98,7 @@ administration.post("/platform/users", recent, async (req, res) => {
     .object({
       email: z.email().transform((value) => value.toLowerCase().trim()),
       name: z.string().trim().min(1).max(100),
-      password: z.string().min(15).max(128).optional(),
+      password: passwordSchema.optional(),
       reason: z.string().trim().min(3).max(500),
     })
     .parse(req.body);
@@ -152,7 +153,7 @@ administration.post(
     const userId = id.parse(req.params.id);
     const input = z
       .object({
-        password: z.string().min(15).max(128).optional(),
+        password: passwordSchema.optional(),
         reason: z.string().trim().min(3).max(500),
         confirmedTargetId: id,
       })

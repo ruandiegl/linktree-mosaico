@@ -1,10 +1,11 @@
 import argon2 from "argon2";
 import { z } from "zod";
 import { db, transaction } from "../server/config.js";
+import { passwordSchema } from "../server/account-inputs.js";
 const input = z
   .object({
     email: z.email(),
-    password: z.string().min(15).max(128),
+    password: passwordSchema,
     name: z.string().trim().min(1).max(100),
     organization: z.string().trim().min(1).max(100),
   })

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { api, ApiError, queryClient } from "@/lib/api";
+import { useFormValidation } from "@/lib/form-validation";
 import { Failure } from "@/components/common";
 import { NewPasswordFields } from "@/components/new-password-fields";
 import { Button } from "@/components/ui/button";
@@ -25,21 +26,26 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<Error>();
-  const fields = error instanceof ApiError ? error.fieldErrors : undefined;
+  const validation = useFormValidation();
+  const fields = {
+    ...(error instanceof ApiError ? error.fieldErrors : {}),
+    ...validation.errors,
+  };
   const currentErrors =
     error instanceof ApiError && error.code === "INVALID_CURRENT_PASSWORD"
       ? [error.message]
       : fields?.currentPassword;
+  const unmappedError = Object.keys(fields).some(
+    (field) =>
+      !["currentPassword", "password", "passwordConfirmation"].includes(field),
+  );
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     const form = event.currentTarget;
+    if (!validation.validate(form, "password")) return;
     const data = new FormData(form);
-    if (data.get("password") !== data.get("passwordConfirmation")) {
-      setError(new Error("As senhas não coincidem. Repita a nova senha."));
-      return;
-    }
     setPending(true);
     setError(undefined);
     try {
@@ -77,7 +83,15 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
             sua conta serão encerrados e você precisará entrar novamente.
           </DialogDescription>
         </DialogHeader>
-        <form id="change-password-form" onSubmit={save}>
+        <form
+          id="change-password-form"
+          noValidate
+          onSubmit={save}
+          onInputCapture={(event) => {
+            validation.clearField(event);
+            setError(undefined);
+          }}
+        >
           <FieldGroup>
             <Field data-invalid={!!currentErrors?.length}>
               <FieldLabel htmlFor="current-password">Senha atual</FieldLabel>
@@ -87,6 +101,7 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
                 type="password"
                 autoComplete="current-password"
                 required
+                data-required-message="Digite sua senha atual."
                 maxLength={128}
                 disabled={pending}
                 aria-invalid={!!currentErrors?.length}
@@ -106,7 +121,11 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
               errors={fields?.password}
               confirmationErrors={fields?.passwordConfirmation}
             />
-            {error && !currentErrors?.length && <Failure error={error} />}
+            {error &&
+              !currentErrors?.length &&
+              (unmappedError || !Object.keys(fields).length) && (
+                <Failure error={error} />
+              )}
           </FieldGroup>
         </form>
         <DialogFooter>

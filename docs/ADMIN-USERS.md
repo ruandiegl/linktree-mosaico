@@ -2,7 +2,7 @@
 
 Solicitação de 1 de dezembro de 2026: criar usuários e redefinir senhas de outras pessoas pelo administrativo. Esta decisão amplia a regra anterior de exclusividade técnica do PRD para contas comuns da própria organização.
 
-Em **Administração → Pessoas e convites** (`/admin/membros`), o proprietário e administradores têm **Criar usuário** e **Redefinir senha**. A criação pede nome, email, papel, motivo e a senha de quem administra. A senha da pessoa pode ser definida (15–128 caracteres) ou gerada. A pessoa fica ativa e recebe um espaço próprio imediatamente, sem depender de SMTP ou convite.
+Em **Administração → Pessoas e convites** (`/admin/membros`), o proprietário e administradores têm **Criar usuário** e **Redefinir senha**. A criação pede nome, email, papel, motivo e a senha de quem administra. A senha da pessoa pode ser definida (8–128 caracteres) ou gerada. A pessoa fica ativa e recebe um espaço próprio imediatamente, sem depender de SMTP ou convite.
 
 Atualização visual do plano 005: a página segue a coluna central do Linktree, sem tabelas ou barra lateral. **Criar usuário** fica no topo; **Gerenciar acesso** e **Redefinir senha** ficam no menu de três pontos de cada pessoa. As regras abaixo continuam válidas.
 

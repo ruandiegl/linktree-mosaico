@@ -1,12 +1,16 @@
 import { z } from "zod";
 import { id, version } from "./rules.js";
 
-const password = z.string().min(15).max(128).optional();
+export const passwordSchema = z
+  .string()
+  .min(8, "Use pelo menos 8 caracteres.")
+  .max(128, "Use até 128 caracteres.");
+const password = passwordSchema.optional();
 const reason = z.string().trim().min(3).max(500);
 export const selfPasswordSchema = z
   .object({
     currentPassword: z.string().min(1).max(128),
-    password: z.string().min(15).max(128),
+    password: passwordSchema,
     passwordConfirmation: z.string().min(1).max(128),
   })
   .strict()

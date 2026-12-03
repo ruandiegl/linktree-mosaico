@@ -6,6 +6,7 @@ import {
   memberAccountStatusSchema,
   memberAccountDeleteSchema,
   selfPasswordSchema,
+  passwordSchema,
 } from "../server/account-inputs.js";
 import {
   linkSchema,
@@ -110,12 +111,12 @@ const schemas: Record<string, z.ZodType> = {
   Provision: z.object({
     email: z.email(),
     name: z.string().min(1).max(100),
-    password: z.string().min(15).max(128).optional(),
+    password: passwordSchema.optional(),
     reason: z.string().min(3).max(500),
   }),
   Password: z.object({
     confirmedTargetId: id,
-    password: z.string().min(15).max(128).optional(),
+    password: passwordSchema.optional(),
     reason: z.string().min(3).max(500),
   }),
   Status: z.object({

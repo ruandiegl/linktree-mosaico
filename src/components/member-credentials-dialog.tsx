@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Copy, KeyRound, UserPlus } from "lucide-react";
 import { toast } from "sonner";
-import { api, ApiError, refreshData } from "@/lib/api";
+import { api, ApiError, refreshData, reauthenticate } from "@/lib/api";
+import { useFormValidation } from "@/lib/form-validation";
 import { Busy, Choice, Failure } from "@/components/common";
 import { NewPasswordFields } from "@/components/new-password-fields";
 import { Button } from "@/components/ui/button";
@@ -47,23 +48,31 @@ export function MemberCredentialsDialog({
     const timer = setTimeout(onClose, 60000);
     return () => clearTimeout(timer);
   }, [issued, onClose]);
-  const fields = error instanceof ApiError ? error.fieldErrors : undefined;
+  const validation = useFormValidation();
+  const fields = {
+    ...(error instanceof ApiError ? error.fieldErrors : {}),
+    ...validation.errors,
+  };
+  const inlineFields = [
+    "password",
+    "passwordConfirmation",
+    "reason",
+    ...(creating ? ["name", "email", "reauthPassword"] : []),
+  ];
+  const unmappedError = Object.keys(fields).some(
+    (field) => !inlineFields.includes(field),
+  );
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending || issued) return;
     const form = event.currentTarget;
+    if (!validation.validate(form, "password")) return;
     const data = new FormData(form);
-    if (data.get("password") !== data.get("passwordConfirmation")) {
-      setError(new Error("As senhas não coincidem. Repita a nova senha."));
-      return;
-    }
     setPending(true);
     setError(undefined);
     try {
       if (creating)
-        await api("/auth/reauthenticate", "POST", {
-          password: data.get("reauthPassword"),
-        });
+        await reauthenticate(String(data.get("reauthPassword") || ""));
       const result = await api<{ generatedPassword?: string }>(
         creating ? "/admin/members" : `/admin/members/${target.id}/password`,
         "POST",
@@ -171,7 +180,15 @@ export function MemberCredentialsDialog({
             )}
           </FieldGroup>
         ) : (
-          <form id="member-credentials-form" onSubmit={save}>
+          <form
+            id="member-credentials-form"
+            noValidate
+            onSubmit={save}
+            onInputCapture={(event) => {
+              validation.clearField(event);
+              setError(undefined);
+            }}
+          >
             <FieldGroup>
               {creating && (
                 <>
@@ -217,6 +234,8 @@ export function MemberCredentialsDialog({
                 name="password"
                 label={creating ? "Senha inicial" : "Nova senha"}
                 errors={fields?.password}
+                confirmationErrors={fields?.passwordConfirmation}
+                disabled={pending}
               />
               <Field data-invalid={!!fields?.reason}>
                 <FieldLabel htmlFor="member-reason">Motivo</FieldLabel>
@@ -237,7 +256,7 @@ export function MemberCredentialsDialog({
                 <FieldError>{fields?.reason?.join(" ")}</FieldError>
               </Field>
               {creating && (
-                <Field>
+                <Field data-invalid={!!fields.reauthPassword}>
                   <FieldLabel htmlFor="member-reauth">
                     Sua senha para confirmar
                   </FieldLabel>
@@ -248,10 +267,19 @@ export function MemberCredentialsDialog({
                     autoComplete="current-password"
                     required
                     maxLength={128}
+                    aria-invalid={!!fields.reauthPassword}
+                    aria-describedby={
+                      fields.reauthPassword ? "member-reauth-error" : undefined
+                    }
                   />
+                  <FieldError id="member-reauth-error">
+                    {fields.reauthPassword?.join(" ")}
+                  </FieldError>
                 </Field>
               )}
-              {error && <Failure error={error} />}
+              {error && (unmappedError || !Object.keys(fields).length) && (
+                <Failure error={error} />
+              )}
             </FieldGroup>
           </form>
         )}

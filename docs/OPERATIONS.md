@@ -46,7 +46,7 @@ Os limitadores locais contam por IP e por identidade de login/reautenticação. 
 
 ## Primeiro administrador
 
-Em banco vazio, após `npm run db:migrate`, forneça por um secret manager ou ambiente temporário `BOOTSTRAP_EMAIL`, `BOOTSTRAP_PASSWORD` (15–128 caracteres), `BOOTSTRAP_NAME` e `BOOTSTRAP_ORGANIZATION`; execute `npm run bootstrap` em um job operacional seguro. O comando cria a empresa, proprietário/programador inicial, grupo Geral e evento de auditoria. Ele não imprime a senha e recusa banco com usuários ou empresas existentes. Remova essas variáveis ao terminar. Não use o seed demonstrativo para produção.
+Em banco vazio, após `npm run db:migrate`, forneça por um secret manager ou ambiente temporário `BOOTSTRAP_EMAIL`, `BOOTSTRAP_PASSWORD` (8–128 caracteres), `BOOTSTRAP_NAME` e `BOOTSTRAP_ORGANIZATION`; execute `npm run bootstrap` em um job operacional seguro. O comando cria a empresa, proprietário/programador inicial, grupo Geral e evento de auditoria. Ele não imprime a senha e recusa banco com usuários ou empresas existentes. Remova essas variáveis ao terminar. Não use o seed demonstrativo para produção.
 
 O papel técnico não pode ser concedido pela API comum. A expansão da equipe técnica deve ocorrer por procedimento operacional independente, com revisão humana e auditoria. A recuperação do último programador exige esse mesmo acesso operacional controlado; não existe endpoint público de recuperação de senha.
 

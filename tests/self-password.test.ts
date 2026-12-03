@@ -32,12 +32,12 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
-test("colaborador troca a própria senha e encerra todos os acessos sem alterar seu perfil", async () => {
+test("colaborador troca a própria senha com oito caracteres e encerra os acessos sem alterar seu perfil", async () => {
   const { owner, client, credentials, userId } = await person();
   const previousSession = client.fork();
   const otherSession = new HttpClient(app);
   await otherSession.login(credentials);
-  const password = secret();
+  const password = randomBytes(6).toString("base64url");
   const response = await client.call("post", "/me/password", {
     currentPassword: credentials.password,
     password,
@@ -97,7 +97,7 @@ test("troca exige autenticação, CSRF, senha atual correta e confirmação vál
   expect(wrong.status).toBe(403);
   expect(wrong.body.error.code).toBe("INVALID_CURRENT_PASSWORD");
   for (const input of [
-    { ...valid, password: "curta", passwordConfirmation: "curta" },
+    { ...valid, password: "curta12", passwordConfirmation: "curta12" },
     {
       ...valid,
       password: "x".repeat(129),
