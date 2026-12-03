@@ -12,7 +12,6 @@ import {
   Palette,
   Settings,
   LogOut,
-  LifeBuoy,
   Globe,
   House,
   ShieldCheck,
@@ -261,7 +260,7 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
                   <SheetHeader>
                     <SheetTitle>Menu</SheetTitle>
                     <SheetDescription>
-                      Ajuda e ferramentas da sua conta.
+                      Ferramentas da sua conta.
                     </SheetDescription>
                   </SheetHeader>
                   <nav aria-label="Menu principal">
@@ -273,12 +272,6 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
                       >
                         <House />
                         Página inicial
-                      </Link>
-                    </SheetClose>
-                    <SheetClose asChild>
-                      <Link to="/ajuda-acesso">
-                        <LifeBuoy />
-                        Ajuda de acesso
                       </Link>
                     </SheetClose>
                     {managementLinks.length > 0 && (
