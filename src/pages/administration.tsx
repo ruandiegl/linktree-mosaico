@@ -77,6 +77,7 @@ import type { Profile, Role } from "@/lib/types";
 import { usePagedApi } from "@/lib/pagination";
 import { CorporateAppearance } from "@/components/corporate-appearance";
 import { MemberCredentialsDialog } from "@/components/member-credentials-dialog";
+import { NewPasswordFields } from "@/components/new-password-fields";
 
 type Account = {
   id: string;
@@ -484,6 +485,10 @@ export function TechnicalPage() {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    if (form.get("newPassword") !== form.get("newPasswordConfirmation")) {
+      setError(new Error("As senhas não coincidem. Repita a nova senha."));
+      return;
+    }
     setPending(true);
     setError(undefined);
     try {
@@ -694,14 +699,9 @@ export function TechnicalPage() {
                     </>
                   )}
                   {operation === "password" && (
-                    <TextField
-                      field="newPassword"
-                      label="Nova senha, ou deixe em branco para gerar"
-                      type="password"
-                      minLength={15}
-                      maxLength={128}
-                      autoComplete="new-password"
-                      description="Entre 15 e 128 caracteres. A senha atual nunca é exibida."
+                    <NewPasswordFields
+                      name="newPassword"
+                      label="Nova senha"
                     />
                   )}
                   <TextField

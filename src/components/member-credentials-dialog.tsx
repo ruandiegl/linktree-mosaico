@@ -3,6 +3,7 @@ import { Copy, KeyRound, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError, refreshData } from "@/lib/api";
 import { Busy, Choice, Failure } from "@/components/common";
+import { NewPasswordFields } from "@/components/new-password-fields";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -52,6 +53,10 @@ export function MemberCredentialsDialog({
     if (pending || issued) return;
     const form = event.currentTarget;
     const data = new FormData(form);
+    if (data.get("password") !== data.get("passwordConfirmation")) {
+      setError(new Error("As senhas não coincidem. Repita a nova senha."));
+      return;
+    }
     setPending(true);
     setError(undefined);
     try {
@@ -208,26 +213,11 @@ export function MemberCredentialsDialog({
                   />
                 </>
               )}
-              <Field data-invalid={!!fields?.password}>
-                <FieldLabel htmlFor="member-new-password">
-                  {creating ? "Senha inicial" : "Nova senha"} (opcional)
-                </FieldLabel>
-                <Input
-                  id="member-new-password"
-                  name="password"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={15}
-                  maxLength={128}
-                  aria-invalid={!!fields?.password}
-                  aria-describedby="member-password-help"
-                />
-                <FieldDescription id="member-password-help">
-                  Deixe em branco para gerar uma senha segura. Se definir, use
-                  de 15 a 128 caracteres.
-                </FieldDescription>
-                <FieldError>{fields?.password?.join(" ")}</FieldError>
-              </Field>
+              <NewPasswordFields
+                name="password"
+                label={creating ? "Senha inicial" : "Nova senha"}
+                errors={fields?.password}
+              />
               <Field data-invalid={!!fields?.reason}>
                 <FieldLabel htmlFor="member-reason">Motivo</FieldLabel>
                 <Textarea
