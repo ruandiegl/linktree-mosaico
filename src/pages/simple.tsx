@@ -15,7 +15,6 @@ import {
   Globe,
   House,
   ShieldCheck,
-  ClipboardList,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -127,7 +126,6 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
               label: "Página pública",
               icon: Globe,
             },
-            { to: "/admin/catalogo", label: "Catálogo", icon: ClipboardList },
             ...(["OWNER", "ADMIN"].includes(profile?.role || "")
               ? [
                   {
