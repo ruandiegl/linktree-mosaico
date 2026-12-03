@@ -55,9 +55,10 @@ export function MemberCredentialsDialog({
     setPending(true);
     setError(undefined);
     try {
-      await api("/auth/reauthenticate", "POST", {
-        password: data.get("reauthPassword"),
-      });
+      if (creating)
+        await api("/auth/reauthenticate", "POST", {
+          password: data.get("reauthPassword"),
+        });
       const result = await api<{ generatedPassword?: string }>(
         creating ? "/admin/members" : `/admin/members/${target.id}/password`,
         "POST",
@@ -245,19 +246,21 @@ export function MemberCredentialsDialog({
                 />
                 <FieldError>{fields?.reason?.join(" ")}</FieldError>
               </Field>
-              <Field>
-                <FieldLabel htmlFor="member-reauth">
-                  Sua senha para confirmar
-                </FieldLabel>
-                <Input
-                  id="member-reauth"
-                  name="reauthPassword"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  maxLength={128}
-                />
-              </Field>
+              {creating && (
+                <Field>
+                  <FieldLabel htmlFor="member-reauth">
+                    Sua senha para confirmar
+                  </FieldLabel>
+                  <Input
+                    id="member-reauth"
+                    name="reauthPassword"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    maxLength={128}
+                  />
+                </Field>
+              )}
               {error && <Failure error={error} />}
             </FieldGroup>
           </form>

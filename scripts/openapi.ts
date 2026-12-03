@@ -544,7 +544,7 @@ route(
 route(
   "post",
   "/admin/members/{id}/password",
-  "Redefinir senha de uma pessoa da organização; reautenticação, confirmação do usuário e revogação de sessões",
+  "Redefinir senha de uma pessoa da organização; ADMIN ou OWNER autenticado, confirmação do usuário e revogação de sessões; sem reautenticação",
   "MemberPassword",
 );
 route(
@@ -591,7 +591,7 @@ route(
 route(
   "post",
   "/platform/users/{id}/password",
-  "Definir senha, confirmar alvo e revogar sessões",
+  "Definir senha, confirmar alvo e revogar sessões; programador autenticado, sem reautenticação",
   "Password",
   "PLATFORM",
 );

@@ -66,7 +66,7 @@ test("proprietário cria uma pessoa com acesso imediato e espaço próprio, sem 
   expect((await person.call("get", "/me/home")).status).toBe(200);
 });
 
-test("redefinição administrativa invalida a senha anterior e todas as sessões da pessoa", async () => {
+test("administrador redefine sem reconfirmar sua senha e invalida a senha anterior e as sessões da pessoa", async () => {
   const admin = await owner();
   const credentials = { email: email(), password: secret() };
   const created = await admin.call("post", "/admin/members", {
@@ -79,8 +79,10 @@ test("redefinição administrativa invalida a senha anterior e todas as sessões
   await person.login(credentials);
   const secondSession = new HttpClient(app);
   await secondSession.login(credentials);
+  const resettingAdmin = new HttpClient(app);
+  await resettingAdmin.login(accounts[0]);
   const newPassword = secret();
-  const changed = await admin.call(
+  const changed = await resettingAdmin.call(
     "post",
     `/admin/members/${created.body.id}/password`,
     {
@@ -258,7 +260,7 @@ test("administrador gerencia colaboradores sem poder criar administradores ou re
   ).toBe(200);
 });
 
-test("redefinição exige permissão e reautenticação e não alcança outras organizações, contas técnicas ou compartilhadas", async () => {
+test("redefinição exige sessão e permissão e não alcança outras organizações, contas técnicas ou compartilhadas", async () => {
   const admin = await owner();
   const created = await admin.call("post", "/admin/members", {
     email: email(),
@@ -273,8 +275,9 @@ test("redefinição exige permissão e reautenticação e não alcança outras o
   const notReauthenticated = new HttpClient(app);
   await notReauthenticated.login(accounts[0]);
   expect(
-    (await notReauthenticated.call("post", path, body)).body.error.code,
-  ).toBe("REAUTH_REQUIRED");
+    (await notReauthenticated.call("post", path, body)).status,
+  ).toBe(200);
+  expect((await new HttpClient(app).call("post", path, body)).status).toBe(401);
   for (const account of [accounts[1], accounts[2]]) {
     const person = new HttpClient(app);
     await person.login(account);

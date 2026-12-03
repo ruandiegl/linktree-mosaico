@@ -18,9 +18,19 @@ O modal segue Work Sans, laranja Mosaico `#F25017`, fundo `#FAFAFA`/`#111116`, t
 
 Membros e editores não recebem gestão de credenciais. As regras são aplicadas na API e na interface. Contas suspensas/desativadas precisam ser reativadas antes. Emails existentes não são sobrescritos ou associados automaticamente; o fluxo de convite continua disponível.
 
-As ações exigem reautenticação recente (5 minutos), CSRF e motivo. A redefinição confirma o ID do usuário, grava apenas hash Argon2 e revoga todas as sessões, inclusive refresh e JWT ainda válido. Auditoria registra ator, alvo e motivo sem senha. Respostas não são armazenáveis; senha gerada só aparece no modal, que fecha em 60 segundos, sem persistência no cache de consultas. Não há envio automático de senha por email.
+A criação exige reautenticação recente (5 minutos). A redefinição de senha, por solicitação de 3 de dezembro de 2026, usa a sessão autenticada e as permissões do administrador, sem pedir novamente sua senha; isso também se aplica à gestão técnica. As duas ações exigem CSRF e motivo. A redefinição confirma o ID do usuário, grava apenas hash Argon2 e revoga todas as sessões, inclusive refresh e JWT ainda válido. Auditoria registra ator, alvo e motivo sem senha. Respostas não são armazenáveis; senha gerada só aparece no modal, que fecha em 60 segundos, sem persistência no cache de consultas. Não há envio automático de senha por email. Uma sessão administrativa comprometida pode redefinir as contas permitidas sem outra confirmação de senha; as demais operações sensíveis mantêm a reautenticação.
 
 API: `POST /api/v1/admin/members` e `POST /api/v1/admin/members/:membershipId/password`, documentadas em OpenAPI. Sem migração ou alteração de credenciais existentes no deploy. Criação/redefinição não concedem `DEVELOPER_ADMIN`, acesso aos links pessoais alheios ou impersonação.
+
+## Redefinição sem reconfirmar a senha — 03/12/2026
+
+Em Pessoas e acessos e em Contas e credenciais, a redefinição pede apenas a nova senha opcional e o motivo, identificando a conta que será alterada. O campo de senha do administrador e a chamada a `/auth/reauthenticate` permanecem somente na criação de contas e nas outras operações técnicas que já os exigiam. A conta editora da página continua sem permissão para gerenciar credenciais.
+
+**Standards:** inventário da branch contra `origin/main=60aa850` e revisão anterior conferidos; incremento integralmente revisto, incluindo middleware, formulários, permissões, transações, testes e documentação. Nenhum achado relevante novo. As três pendências médias anteriores de retenção e conflitos permanecem em `REVIEW-GITHUB.md`.
+
+**Spec:** os dois fluxos deixam de pedir novamente a senha do administrador, conforme o pedido, mantendo sessão autenticada, contexto, permissões, confirmação do alvo, motivo, auditoria e encerramento das sessões anteriores. Nenhum achado relevante novo. Revisão automatizada não substitui aprovação humana independente.
+
+**Validação:** o teste de redefinição com sessão administrativa sem reautenticação falhou inicialmente com HTTP 403 e passou após a mudança. Testes direcionados de API/administração: 33 aprovados. Suíte Docker Linux/PostgreSQL: 60 aprovados em seis arquivos. `npm run lint`, `npm run build` (inclui os três projetos TypeScript), `npm run docs:api` e `git diff --check` aprovados. Não houve teste visual deste incremento: ferramentas do BrowserOS neo indisponíveis na sessão.
 
 Validação de integração em `tests/admin-users.test.ts`: criação e primeiro login, geração de senha, redefinição e revogação de sessões, auditoria sem segredos, confirmação do alvo, permissões, contas protegidas e isolamento entre organizações. Primeiros testes falharam por rotas inexistentes antes da implementação. Revisão final e resultados completos são registrados no PR.
 

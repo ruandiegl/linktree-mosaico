@@ -144,7 +144,6 @@ administration.post("/platform/users", recent, async (req, res) => {
 });
 administration.post(
   "/platform/users/:id/password",
-  recent,
   async (req, res) => {
     const userId = id.parse(req.params.id);
     const input = z
@@ -276,7 +275,7 @@ administration.post("/admin/members", recent, async (req, res) => {
     .status(201)
     .json({ ...saved, ...(generated ? { generatedPassword: generated } : {}) });
 });
-administration.post("/admin/members/:id/password", recent, async (req, res) => {
+administration.post("/admin/members/:id/password", async (req, res) => {
   const targetId = id.parse(req.params.id);
   const input = memberPasswordSchema.parse(req.body);
   const generated = input.password

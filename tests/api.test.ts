@@ -256,7 +256,7 @@ test("desfavoritar mantém o cartão e remover do painel preserva o link pessoal
   ).toBe(created.body.id);
 });
 
-test("somente programador reautenticado redefine senha e a troca revoga sessões anteriores", async () => {
+test("programador autenticado redefine senha sem reconfirmar sua senha e revoga sessões anteriores", async () => {
   const programmer = new HttpClient(app);
   await programmer.login(accounts[0], "PLATFORM");
   const target = new HttpClient(app);
@@ -277,17 +277,6 @@ test("somente programador reautenticado redefine senha e a troca revoga sessões
     (await member.call("post", `/platform/users/${user.id}/password`, body))
       .status,
   ).toBe(403);
-  expect(
-    (await programmer.call("post", `/platform/users/${user.id}/password`, body))
-      .status,
-  ).toBe(403);
-  expect(
-    (
-      await programmer.call("post", "/auth/reauthenticate", {
-        password: accounts[0].password,
-      })
-    ).status,
-  ).toBe(200);
   expect(
     (await programmer.call("post", `/platform/users/${user.id}/password`, body))
       .status,

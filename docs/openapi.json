@@ -5605,7 +5605,7 @@
     },
     "/admin/members/{id}/password": {
       "post": {
-        "summary": "Redefinir senha de uma pessoa da organização; reautenticação, confirmação do usuário e revogação de sessões",
+        "summary": "Redefinir senha de uma pessoa da organização; ADMIN ou OWNER autenticado, confirmação do usuário e revogação de sessões; sem reautenticação",
         "tags": [
           "PORTAL"
         ],
@@ -6425,7 +6425,7 @@
     },
     "/platform/users/{id}/password": {
       "post": {
-        "summary": "Definir senha, confirmar alvo e revogar sessões",
+        "summary": "Definir senha, confirmar alvo e revogar sessões; programador autenticado, sem reautenticação",
         "tags": [
           "PLATFORM"
         ],

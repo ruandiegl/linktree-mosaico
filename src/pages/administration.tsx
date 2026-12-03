@@ -487,9 +487,10 @@ export function TechnicalPage() {
     setPending(true);
     setError(undefined);
     try {
-      await api("/auth/reauthenticate", "POST", {
-        password: form.get("reauthPassword"),
-      });
+      if (target === "new" || operation !== "password")
+        await api("/auth/reauthenticate", "POST", {
+          password: form.get("reauthPassword"),
+        });
       const reason = form.get("reason");
       let result;
       if (target === "new")
@@ -555,7 +556,7 @@ export function TechnicalPage() {
       ) : (
         <ManagementSection
           title="Contas locais"
-          description="Alterações sensíveis exigem confirmação da identidade e da sua senha."
+          description="Confira a conta antes de redefinir a senha. Outras alterações exigem confirmar sua senha."
         >
           <ItemGroup aria-label="Contas locais">
             {users.data?.data.map((user) => (
@@ -711,13 +712,15 @@ export function TechnicalPage() {
                     maxLength={500}
                     description="Não escreva credenciais neste campo."
                   />
-                  <TextField
-                    field="reauthPassword"
-                    label="Sua senha de programador"
-                    type="password"
-                    autoComplete="current-password"
-                    required
-                  />
+                  {(target === "new" || operation !== "password") && (
+                    <TextField
+                      field="reauthPassword"
+                      label="Sua senha de programador"
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                    />
+                  )}
                   {error && <Failure error={error} />}
                 </FieldGroup>
               </form>
