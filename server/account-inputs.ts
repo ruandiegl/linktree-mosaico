@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { id } from "./rules.js";
+import { id, version } from "./rules.js";
 
 const password = z.string().min(15).max(128).optional();
 const reason = z.string().trim().min(3).max(500);
@@ -14,4 +14,20 @@ export const memberProvisionSchema = z
   .strict();
 export const memberPasswordSchema = z
   .object({ password, reason, confirmedTargetId: id })
+  .strict();
+
+const memberAccountInput = {
+  version,
+  confirmedTargetId: id,
+  reason,
+  replacementMembershipId: id.optional(),
+};
+export const memberAccountStatusSchema = z
+  .object({ ...memberAccountInput, status: z.enum(["ACTIVE", "DISABLED"]) })
+  .strict();
+export const memberAccountDeleteSchema = z
+  .object({
+    ...memberAccountInput,
+    confirmedEmail: z.string().trim().toLowerCase().pipe(z.email()),
+  })
   .strict();

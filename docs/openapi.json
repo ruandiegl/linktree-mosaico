@@ -5775,6 +5775,178 @@
         }
       }
     },
+    "/admin/members/{id}/account-status": {
+      "patch": {
+        "summary": "Desativar ou reativar conta da organização; ADMIN ou OWNER, confirmação, versão, motivo, transferência de links oficiais e revogação de sessões",
+        "tags": [
+          "PORTAL"
+        ],
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "x-access-context": "PORTAL",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Deve ser exatamente APP_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtenha em GET /auth/csrf usando os mesmos cookies."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso. Listas paginadas usam {data,total,nextCursor}; grupos/tags retornam arrays."
+          },
+          "400": {
+            "description": "Validação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida ou credenciais rejeitadas"
+          },
+          "403": {
+            "description": "Papel, contexto, CSRF ou reautenticação insuficiente"
+          },
+          "404": {
+            "description": "Registro inexistente no escopo autorizado"
+          },
+          "409": {
+            "description": "Versão antiga, referência em uso ou disputa de renovação"
+          },
+          "413": {
+            "description": "Tamanho excedido"
+          },
+          "429": {
+            "description": "Limite de tentativas"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberAccountStatus"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/members/{id}/account": {
+      "delete": {
+        "summary": "Excluir definitivamente conta e espaço pessoal; ADMIN ou OWNER, confirmação do email, versão, motivo e preservação dos links oficiais",
+        "tags": [
+          "PORTAL"
+        ],
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "x-access-context": "PORTAL",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Deve ser exatamente APP_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtenha em GET /auth/csrf usando os mesmos cookies."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso. Listas paginadas usam {data,total,nextCursor}; grupos/tags retornam arrays."
+          },
+          "400": {
+            "description": "Validação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida ou credenciais rejeitadas"
+          },
+          "403": {
+            "description": "Papel, contexto, CSRF ou reautenticação insuficiente"
+          },
+          "404": {
+            "description": "Registro inexistente no escopo autorizado"
+          },
+          "409": {
+            "description": "Versão antiga, referência em uso ou disputa de renovação"
+          },
+          "413": {
+            "description": "Tamanho excedido"
+          },
+          "429": {
+            "description": "Limite de tentativas"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberAccountDelete"
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/invites/{id}/resend": {
       "post": {
         "summary": "resend convite com versão",
@@ -7131,6 +7303,84 @@
         "required": [
           "reason",
           "confirmedTargetId"
+        ],
+        "additionalProperties": false
+      },
+      "MemberAccountStatus": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "confirmedTargetId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "replacementMembershipId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "DISABLED"
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "confirmedTargetId",
+          "reason",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "MemberAccountDelete": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "confirmedTargetId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "replacementMembershipId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "confirmedEmail": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "version",
+          "confirmedTargetId",
+          "reason",
+          "confirmedEmail"
         ],
         "additionalProperties": false
       },

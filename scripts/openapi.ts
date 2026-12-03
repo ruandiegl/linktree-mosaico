@@ -3,6 +3,8 @@ import { z } from "zod";
 import {
   memberPasswordSchema,
   memberProvisionSchema,
+  memberAccountStatusSchema,
+  memberAccountDeleteSchema,
 } from "../server/account-inputs.js";
 import {
   linkSchema,
@@ -16,6 +18,8 @@ import {
 const schemas: Record<string, z.ZodType> = {
   MemberProvision: memberProvisionSchema,
   MemberPassword: memberPasswordSchema,
+  MemberAccountStatus: memberAccountStatusSchema,
+  MemberAccountDelete: memberAccountDeleteSchema,
   PublicHomePatch: homePatchSchema,
   ProfilePatch: z.object({ version, name: z.string().trim().min(1).max(100) }),
   LinkInput: linkSchema,
@@ -552,6 +556,18 @@ route(
   "/admin/members/{id}",
   "Gerenciar papel e suspensão; proteção de proprietário",
   "MemberPatch",
+);
+route(
+  "patch",
+  "/admin/members/{id}/account-status",
+  "Desativar ou reativar conta da organização; ADMIN ou OWNER, confirmação, versão, motivo, transferência de links oficiais e revogação de sessões",
+  "MemberAccountStatus",
+);
+route(
+  "delete",
+  "/admin/members/{id}/account",
+  "Excluir definitivamente conta e espaço pessoal; ADMIN ou OWNER, confirmação do email, versão, motivo e preservação dos links oficiais",
+  "MemberAccountDelete",
 );
 route(
   "post",

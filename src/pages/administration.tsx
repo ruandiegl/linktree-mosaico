@@ -7,6 +7,9 @@ import {
   UserPlus,
   KeyRound,
   RefreshCw,
+  Power,
+  Trash2,
+  UserCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -78,6 +81,7 @@ import { usePagedApi } from "@/lib/pagination";
 import { CorporateAppearance } from "@/components/corporate-appearance";
 import { MemberCredentialsDialog } from "@/components/member-credentials-dialog";
 import { NewPasswordFields } from "@/components/new-password-fields";
+import { MemberAccountDialog } from "@/components/member-account-dialog";
 
 type Account = {
   id: string;
@@ -94,6 +98,8 @@ type Member = {
   user: Account;
   canResetPassword: boolean;
   passwordResetUnavailableReason?: string;
+  canManageAccount: boolean;
+  accountManagementUnavailableReason?: string;
 };
 type Invite = {
   id: string;
@@ -123,6 +129,10 @@ export function MembersPage({ profile }: { profile: Profile }) {
   );
   const [inviteOpen, setInviteOpen] = useState(false);
   const [credentialsTarget, setCredentialsTarget] = useState<Member | "new">();
+  const [accountAction, setAccountAction] = useState<{
+    member: Member;
+    action: "disable" | "activate" | "delete";
+  }>();
   const closeCredentials = useCallback(
     () => setCredentialsTarget(undefined),
     [],
@@ -223,7 +233,13 @@ export function MembersPage({ profile }: { profile: Profile }) {
                         member.status === "ACTIVE" ? "secondary" : "outline"
                       }
                     >
-                      {statusLabel[member.status]}
+                      {
+                        statusLabel[
+                          member.user.status === "DISABLED"
+                            ? "DISABLED"
+                            : member.status
+                        ]
+                      }
                     </Badge>
                   </div>
                 </ItemContent>
@@ -254,6 +270,48 @@ export function MembersPage({ profile }: { profile: Profile }) {
                     >
                       <KeyRound />
                       Redefinir senha
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      disabled={!member.canManageAccount}
+                      title={member.accountManagementUnavailableReason}
+                      variant={
+                        member.user.status !== "ACTIVE" ||
+                        member.status !== "ACTIVE"
+                          ? "default"
+                          : "destructive"
+                      }
+                      onSelect={() =>
+                        setAccountAction({
+                          member,
+                          action:
+                            member.user.status !== "ACTIVE" ||
+                            member.status !== "ACTIVE"
+                              ? "activate"
+                              : "disable",
+                        })
+                      }
+                    >
+                      {member.user.status !== "ACTIVE" ||
+                      member.status !== "ACTIVE" ? (
+                        <UserCheck />
+                      ) : (
+                        <Power />
+                      )}
+                      {member.user.status !== "ACTIVE" ||
+                      member.status !== "ACTIVE"
+                        ? "Reativar conta"
+                        : "Desativar conta"}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      variant="destructive"
+                      disabled={!member.canManageAccount}
+                      title={member.accountManagementUnavailableReason}
+                      onSelect={() =>
+                        setAccountAction({ member, action: "delete" })
+                      }
+                    >
+                      <Trash2 />
+                      Excluir conta
                     </DropdownMenuItem>
                   </ManagementMenu>
                 </ItemActions>
@@ -453,6 +511,19 @@ export function MembersPage({ profile }: { profile: Profile }) {
           target={credentialsTarget}
           role={profile.role!}
           onClose={closeCredentials}
+        />
+      )}
+      {accountAction && (
+        <MemberAccountDialog
+          target={
+            members.data?.data.find(
+              (member) => member.id === accountAction.member.id,
+            ) || accountAction.member
+          }
+          action={accountAction.action}
+          replacements={eligible.data?.data || []}
+          defaultReplacement={profile.membershipId || "none"}
+          onClose={() => setAccountAction(undefined)}
         />
       )}
     </>
@@ -699,10 +770,7 @@ export function TechnicalPage() {
                     </>
                   )}
                   {operation === "password" && (
-                    <NewPasswordFields
-                      name="newPassword"
-                      label="Nova senha"
-                    />
+                    <NewPasswordFields name="newPassword" label="Nova senha" />
                   )}
                   <TextField
                     field="reason"
@@ -743,6 +811,8 @@ export function TechnicalPage() {
 const auditActions: Record<string, string> = {
   "membership.account.created": "Usuário criado",
   "membership.password.changed": "Senha redefinida",
+  "membership.account.status": "Acesso à conta alterado",
+  "membership.account.deleted": "Conta excluída",
   "membership.updated": "Acesso atualizado",
   "security.account.provisioned": "Conta criada",
   "security.password.changed": "Senha redefinida",

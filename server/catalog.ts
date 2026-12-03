@@ -156,6 +156,7 @@ for (const personal of [false, true]) {
             : null;
           ensure(!linkId || existing, 404, "NOT_FOUND", "Link não encontrado.");
           await validateIcon(tx, req, input.icon, personal);
+          await validateIcon(tx, req, input.style.icon, personal);
           ensure(
             !existing || existing.version === input.version,
             409,

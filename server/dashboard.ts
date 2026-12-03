@@ -250,6 +250,7 @@ dashboard.patch("/me/dashboard/items/:id", async (req, res) => {
           req.auth!.membership!.organization.allowedInternalTargets,
         );
         await validateIcon(tx, req, personal.icon, true);
+        await validateIcon(tx, req, personal.style.icon, true);
         validateStyle(personal.style);
         await tx.personalLink.update({
           where: { id: link.id },

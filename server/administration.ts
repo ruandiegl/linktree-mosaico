@@ -27,6 +27,10 @@ import {
   memberPasswordSchema,
   memberProvisionSchema,
 } from "./account-inputs.js";
+import {
+  memberAccounts,
+  memberAccountUnavailableReason,
+} from "./member-accounts.js";
 
 function passwordResetBlock(
   actor: { userId: string; role: string; organizationId: string },
@@ -206,6 +210,7 @@ administration.post(
   },
 );
 administration.use("/admin", requireAuth, portal, roles(...adminRoles));
+administration.use(memberAccounts);
 administration.post("/admin/members", recent, async (req, res) => {
   const input = memberProvisionSchema.parse(req.body);
   const domains = req.auth!.membership!.organization.allowedEmailDomains;
@@ -364,6 +369,10 @@ administration.get("/admin/members", async (req, res) => {
     orderBy: { id: "asc" },
   });
   const people = rows.map(({ user, ...member }) => {
+    const accountUnavailable = memberAccountUnavailableReason(
+      req.auth!.membership!,
+      { ...member, user },
+    );
     const unavailable = passwordResetBlock(req.auth!.membership!, {
       ...member,
       user,
@@ -378,6 +387,8 @@ administration.get("/admin/members", async (req, res) => {
       },
       canResetPassword: !unavailable,
       passwordResetUnavailableReason: unavailable,
+      canManageAccount: !accountUnavailable,
+      accountManagementUnavailableReason: accountUnavailable,
     };
   });
   if (req.query.eligible === "true")
