@@ -3,6 +3,21 @@ import { id, version } from "./rules.js";
 
 const password = z.string().min(15).max(128).optional();
 const reason = z.string().trim().min(3).max(500);
+export const selfPasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1).max(128),
+    password: z.string().min(15).max(128),
+    passwordConfirmation: z.string().min(1).max(128),
+  })
+  .strict()
+  .refine((input) => input.password === input.passwordConfirmation, {
+    path: ["passwordConfirmation"],
+    message: "As senhas não coincidem. Repita a nova senha.",
+  })
+  .refine((input) => input.password !== input.currentPassword, {
+    path: ["password"],
+    message: "Use uma senha diferente da atual.",
+  });
 export const memberProvisionSchema = z
   .object({
     email: z.string().trim().toLowerCase().pipe(z.email()),

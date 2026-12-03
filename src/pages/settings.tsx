@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type CSSProperties } from "react";
 import { ManagementHeader } from "@/components/management";
+import { ChangePasswordDialog } from "@/components/change-password-dialog";
 import { LinkTile } from "@/components/link-tile";
 import {
   Monitor,
@@ -477,6 +478,7 @@ function AppearanceForm({ panel }: { panel: Dashboard }) {
   );
 }
 export function AccountPage({ profile }: { profile: Profile }) {
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const [draft, setDraft] = useState({
     name: profile.displayName,
     version: profile.version,
@@ -561,8 +563,7 @@ export function AccountPage({ profile }: { profile: Profile }) {
             </CardContent>
             <CardFooter>
               <p className="text-sm text-muted-foreground">
-                Para corrigir seu email ou trocar sua senha, fale com a equipe
-                técnica.
+                Para corrigir seu email, fale com a equipe técnica.
               </p>
               <Button form="profile-form" disabled={pending}>
                 Salvar nome
@@ -582,6 +583,23 @@ export function AccountPage({ profile }: { profile: Profile }) {
                 </Button>
               )}
             </CardFooter>
+          </Card>
+          <Card variant="plain">
+            <CardHeader>
+              <CardTitle>Senha</CardTitle>
+              <CardDescription>
+                Atualize a senha usada para entrar na sua conta.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button
+                variant="outline"
+                onClick={() => setPasswordOpen(true)}
+                disabled={pending}
+              >
+                Trocar senha
+              </Button>
+            </CardContent>
           </Card>
           <Card variant="plain">
             <CardHeader>
@@ -650,6 +668,9 @@ export function AccountPage({ profile }: { profile: Profile }) {
           </CardFooter>
         </Card>
       </div>
+      {passwordOpen && (
+        <ChangePasswordDialog onClose={() => setPasswordOpen(false)} />
+      )}
     </>
   );
 }

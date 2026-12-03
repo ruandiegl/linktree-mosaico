@@ -1,5 +1,7 @@
 > Atualização de execução em 30/11/2026: a apresentação e a navegação deste PRD foram substituídas pelo [plano 001](../Plans/simplificar-linktree-001.md), por orientação posterior do usuário. A página institucional admite visitantes e expõe somente links explicitamente publicados; o catálogo existente continua privado por padrão. O texto original abaixo foi preservado como referência.
 
+> Atualização de 03/12/2026: por solicitação posterior, a troca da própria senha está disponível em Minha conta, conforme [Troca da própria senha](SELF-PASSWORD.md). Essa decisão substitui as restrições antigas de troca assistida nas seções abaixo.
+
 # PRD do Centralizador de Links da Empresa
 
 Versão 1.1 · 30 de novembro de 2026 · Proposta para desenvolvimento

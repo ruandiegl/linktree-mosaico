@@ -81,6 +81,7 @@ api.use(
     "/auth/login",
     "/auth/refresh",
     "/auth/reauthenticate",
+    "/me/password",
     "/platform",
     "/admin/invites",
     "/admin/members",
@@ -91,7 +92,7 @@ api.use(
 );
 api.use(csrf);
 api.use(
-  ["/auth/login", "/auth/reauthenticate"],
+  ["/auth/login", "/auth/reauthenticate", "/me/password"],
   rateLimit({
     windowMs: 15 * 60000,
     limit: process.env.NODE_ENV === "test" ? 1000 : 10,

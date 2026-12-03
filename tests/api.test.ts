@@ -806,7 +806,7 @@ test("outra organização e outro usuário não acessam referências privadas po
   }
 });
 
-test("destinos perigosos são rejeitados e o membro não altera o catálogo nem senhas", async () => {
+test("destinos perigosos são rejeitados e o membro não administra o catálogo nem a plataforma", async () => {
   for (const url of [
     "javascript:alert(1)",
     "data:text/html,oi",
@@ -831,13 +831,6 @@ test("destinos perigosos são rejeitados e o membro não altera o catálogo nem 
     ).status,
   ).toBe(403);
   expect((await member.call("get", "/platform/users")).status).toBe(403);
-  expect(
-    (
-      await member.call("post", "/auth/change-password", {
-        password: "tentativa",
-      })
-    ).status,
-  ).toBe(404);
   const anonymous = new HttpClient(app);
   for (const route of [
     "/catalog/links",

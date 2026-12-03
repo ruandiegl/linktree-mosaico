@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { deploymentOrganization, config, db, transaction } from "./config.js";
 import { ensure, id, name, version } from "./rules.js";
+import { selfPasswordSchema } from "./account-inputs.js";
 import {
   cookie,
   csrfToken,
@@ -15,6 +16,7 @@ import {
   clearCookies,
   verify,
   portal,
+  audit,
 } from "./auth.js";
 
 export const identity = Router();
@@ -98,6 +100,60 @@ identity.patch("/me/profile", requireAuth, portal, async (req, res) => {
     });
   });
   res.json(user);
+});
+identity.post("/me/password", requireAuth, portal, async (req, res) => {
+  const input = selfPasswordSchema.parse(req.body);
+  const session = req.auth!;
+  ensure(
+    await argon2.verify(session.user.passwordHash, input.currentPassword),
+    403,
+    "INVALID_CURRENT_PASSWORD",
+    "Senha atual incorreta.",
+  );
+  const passwordHash = await argon2.hash(input.password);
+  await transaction(async (tx) => {
+    const active = await tx.session.findFirst({
+      where: {
+        id: session.id,
+        revokedAt: null,
+        credentialsVersion: session.user.credentialsVersion,
+        expiresAt: { gt: new Date() },
+        absoluteExpiresAt: { gt: new Date() },
+      },
+    });
+    ensure(
+      active,
+      409,
+      "CREDENTIALS_CHANGED",
+      "Seu acesso mudou. Entre novamente antes de trocar a senha.",
+    );
+    const changed = await tx.user.updateMany({
+      where: {
+        id: session.userId,
+        status: "ACTIVE",
+        credentialsVersion: session.user.credentialsVersion,
+        passwordHash: session.user.passwordHash,
+      },
+      data: {
+        passwordHash,
+        credentialsVersion: { increment: 1 },
+        version: { increment: 1 },
+      },
+    });
+    ensure(
+      changed.count,
+      409,
+      "CREDENTIALS_CHANGED",
+      "Sua senha mudou. Entre novamente antes de tentar outra vez.",
+    );
+    await tx.session.updateMany({
+      where: { userId: session.userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    await audit(tx, req, "account.password.changed", "User", session.userId);
+  });
+  clearCookies(res);
+  res.json({ ok: true });
 });
 identity.post("/auth/reauthenticate", requireAuth, async (req, res) => {
   const { password } = z

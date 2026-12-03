@@ -11,10 +11,16 @@ export function NewPasswordFields({
   name,
   label,
   errors,
+  required = false,
+  disabled = false,
+  confirmationErrors,
 }: {
   name: string;
   label: string;
   errors?: string[];
+  required?: boolean;
+  disabled?: boolean;
+  confirmationErrors?: string[];
 }) {
   const id = useId();
   const password = useRef<HTMLInputElement>(null);
@@ -34,13 +40,18 @@ export function NewPasswordFields({
   return (
     <>
       <Field data-invalid={!!errors?.length}>
-        <FieldLabel htmlFor={id}>{label} (opcional)</FieldLabel>
+        <FieldLabel htmlFor={id}>
+          {label}
+          {!required && " (opcional)"}
+        </FieldLabel>
         <Input
           ref={password}
           id={id}
           name={name}
           type="password"
           autoComplete="new-password"
+          required={required}
+          disabled={disabled}
           minLength={15}
           maxLength={128}
           aria-invalid={!!errors?.length}
@@ -50,12 +61,13 @@ export function NewPasswordFields({
           onChange={() => validateConfirmation(!!confirmation.current?.value)}
         />
         <FieldDescription id={`${id}-help`}>
-          Use de 15 a 128 caracteres. Para gerar uma senha automaticamente,
-          deixe os dois campos em branco.
+          Use de 15 a 128 caracteres.
+          {!required &&
+            " Para gerar uma senha automaticamente, deixe os dois campos em branco."}
         </FieldDescription>
         <FieldError id={`${id}-error`}>{errors?.join(" ")}</FieldError>
       </Field>
-      <Field data-invalid={!!confirmationError}>
+      <Field data-invalid={!!confirmationError || !!confirmationErrors?.length}>
         <FieldLabel htmlFor={`${id}-confirmation`}>
           Confirmar nova senha
         </FieldLabel>
@@ -65,17 +77,21 @@ export function NewPasswordFields({
           name={`${name}Confirmation`}
           type="password"
           autoComplete="new-password"
+          required={required}
+          disabled={disabled}
           maxLength={128}
-          aria-invalid={!!confirmationError}
+          aria-invalid={!!confirmationError || !!confirmationErrors?.length}
           aria-describedby={
-            confirmationError ? `${id}-confirmation-error` : undefined
+            confirmationError || confirmationErrors?.length
+              ? `${id}-confirmation-error`
+              : undefined
           }
           onChange={() => validateConfirmation(true)}
           onBlur={() => validateConfirmation(true)}
           onInvalid={() => validateConfirmation(true)}
         />
         <FieldError id={`${id}-confirmation-error`}>
-          {confirmationError}
+          {confirmationError || confirmationErrors?.join(" ")}
         </FieldError>
       </Field>
     </>

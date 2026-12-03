@@ -803,6 +803,83 @@
         }
       }
     },
+    "/me/password": {
+      "post": {
+        "summary": "Trocar a própria senha no portal e encerrar todos os acessos; exige senha atual e confirmação da nova senha",
+        "tags": [
+          "PORTAL"
+        ],
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "x-access-context": "PORTAL",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Deve ser exatamente APP_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtenha em GET /auth/csrf usando os mesmos cookies."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso. Listas paginadas usam {data,total,nextCursor}; grupos/tags retornam arrays."
+          },
+          "400": {
+            "description": "Validação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessão inválida ou credenciais rejeitadas"
+          },
+          "403": {
+            "description": "Papel, contexto, CSRF ou reautenticação insuficiente"
+          },
+          "404": {
+            "description": "Registro inexistente no escopo autorizado"
+          },
+          "409": {
+            "description": "Versão antiga, referência em uso ou disputa de renovação"
+          },
+          "413": {
+            "description": "Tamanho excedido"
+          },
+          "429": {
+            "description": "Limite de tentativas"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfPassword"
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/sessions/{id}": {
       "delete": {
         "summary": "Encerrar sessão própria",
@@ -7238,6 +7315,33 @@
       }
     },
     "schemas": {
+      "SelfPassword": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "password": {
+            "type": "string",
+            "minLength": 15,
+            "maxLength": 128
+          },
+          "passwordConfirmation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "currentPassword",
+          "password",
+          "passwordConfirmation"
+        ],
+        "additionalProperties": false
+      },
       "MemberProvision": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",

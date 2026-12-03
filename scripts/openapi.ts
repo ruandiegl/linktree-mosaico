@@ -5,6 +5,7 @@ import {
   memberProvisionSchema,
   memberAccountStatusSchema,
   memberAccountDeleteSchema,
+  selfPasswordSchema,
 } from "../server/account-inputs.js";
 import {
   linkSchema,
@@ -16,6 +17,7 @@ import {
   homePatchSchema,
 } from "../server/rules.js";
 const schemas: Record<string, z.ZodType> = {
+  SelfPassword: selfPasswordSchema,
   MemberProvision: memberProvisionSchema,
   MemberPassword: memberPasswordSchema,
   MemberAccountStatus: memberAccountStatusSchema,
@@ -301,6 +303,12 @@ route(
   "Reauthenticate",
 );
 route("get", "/me/sessions", "Listar sessões próprias");
+route(
+  "post",
+  "/me/password",
+  "Trocar a própria senha no portal e encerrar todos os acessos; exige senha atual e confirmação da nova senha",
+  "SelfPassword",
+);
 route("delete", "/me/sessions/{id}", "Encerrar sessão própria");
 route("post", "/me/sessions/revoke-others", "Encerrar demais sessões");
 route(
