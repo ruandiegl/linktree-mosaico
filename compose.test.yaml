@@ -1,0 +1,35 @@
+name: mosaico-linktree-tests
+services:
+  db:
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    environment:
+      POSTGRES_USER: linktree
+      POSTGRES_PASSWORD: ${TEST_DB_PASSWORD:?Use npm run docker:test}
+      POSTGRES_DB: linktree
+      TZ: UTC
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "linktree", "-d", "linktree"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  tests:
+    image: mosaico-linktree-tools:local
+    build:
+      context: .
+      target: tooling
+    init: true
+    environment:
+      DATABASE_URL: postgresql://linktree:${TEST_DB_PASSWORD:?Use npm run docker:test}@db:5432/linktree
+      NODE_ENV: test
+      APP_ORIGIN: http://localhost:5174
+      ASSET_STORAGE_DIR: /app/.local/test-assets
+      MAIL_PREVIEW_DIR: /app/.local/test-mail
+      SEED_TEST_ORGANIZATION: "1"
+      TEST_FIXTURE_FILE: /app/.local/fixtures.json
+    tmpfs: ["/app/.local:uid=1000,gid=1000,mode=0700"]
+    command:
+      ["node", "node_modules/tsx/dist/cli.mjs", "scripts/docker-test-runner.ts"]
+    depends_on:
+      db:
+        condition: service_healthy

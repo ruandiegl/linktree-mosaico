@@ -1,0 +1,273 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id String @id @default(uuid()) @db.Uuid
+  name String
+  slug String @unique
+  description String @default("")
+  supportContact String @default("Fale com a equipe de tecnologia pelo canal corporativo.")
+  theme Json @default("{}")
+  allowedEmailDomains String[] @default([])
+  allowedInternalTargets String[] @default([])
+  cookiePolicyVersion Int @default(1)
+  cookiePolicyContent String @default("Usamos apenas cookies necessários para autenticação, segurança e registro das preferências. Não utilizamos cookies de publicidade ou analytics.")
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+  members Membership[]
+  sections CatalogSection[]
+  links CatalogLink[]
+  invites Invite[]
+  tags Tag[]
+  assets Asset[]
+  events AuditEvent[]
+}
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  emailNormalized String @unique
+  displayName String
+  version Int @default(1)
+  passwordHash String
+  credentialsVersion Int @default(1)
+  platformRole String @default("USER")
+  status String @default("PENDING_ACTIVATION")
+  disabledAt DateTime? @db.Timestamptz
+  emailVerifiedAt DateTime? @db.Timestamptz
+  createdAt DateTime @default(now()) @db.Timestamptz
+  memberships Membership[]
+  sessions Session[]
+}
+model Membership {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  organization Organization @relation(fields:[organizationId], references:[id])
+  userId String @db.Uuid
+  user User @relation(fields:[userId], references:[id])
+  role String @default("MEMBER")
+  status String @default("ACTIVE")
+  suspendedAt DateTime? @db.Timestamptz
+  version Int @default(1)
+  dashboard Dashboard?
+  links PersonalLink[]
+  responsibleLinks CatalogLink[]
+  sessions Session[]
+  tags Tag[]
+  assets Asset[]
+  @@unique([organizationId,userId])
+  @@index([organizationId,status,role])
+}
+model Session {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  membershipId String? @db.Uuid
+  membership Membership? @relation(fields:[membershipId],references:[id],onDelete:Cascade)
+  context String
+  refreshTokenHash String @unique
+  previousRefreshTokenHash String?
+  recentRefreshTokens Json @default("[]")
+  rotatedAt DateTime? @db.Timestamptz
+  credentialsVersion Int
+  reauthenticatedAt DateTime? @db.Timestamptz
+  lastSeenAt DateTime @default(now()) @db.Timestamptz
+  expiresAt DateTime @db.Timestamptz
+  absoluteExpiresAt DateTime @db.Timestamptz
+  revokedAt DateTime? @db.Timestamptz
+  createdAt DateTime @default(now()) @db.Timestamptz
+  @@index([userId,revokedAt])
+}
+model Invite {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  organization Organization @relation(fields:[organizationId],references:[id])
+  emailNormalized String
+  role String @default("MEMBER")
+  status String @default("PENDING")
+  tokenHash String @unique
+  expiresAt DateTime @db.Timestamptz
+  createdById String @db.Uuid
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz
+  @@index([organizationId,emailNormalized,status])
+}
+model CatalogSection {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  organization Organization @relation(fields:[organizationId],references:[id])
+  name String
+  description String @default("")
+  position Int
+  isDefault Boolean @default(false)
+  archivedAt DateTime? @db.Timestamptz
+  version Int @default(1)
+  links CatalogLink[]
+  @@index([organizationId,archivedAt,position])
+}
+model CatalogLink {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  organization Organization @relation(fields:[organizationId],references:[id])
+  sectionId String @db.Uuid
+  section CatalogSection @relation(fields:[sectionId],references:[id],onDelete:Restrict)
+  title String
+  description String @default("")
+  url String
+  normalizedUrl String
+  icon String @default("Globe")
+  style Json @default("{}")
+  position Int @default(0)
+  featured Boolean @default(false)
+  visibility String @default("PRIVATE")
+  showOnHomepage Boolean @default(false)
+  seedOnboarding Boolean @default(false)
+  archivedAt DateTime? @db.Timestamptz
+  responsibleMembershipId String @db.Uuid
+  responsible Membership @relation(fields:[responsibleMembershipId],references:[id],onDelete:Restrict)
+  createdById String @db.Uuid
+  lastReviewedAt DateTime @default(now()) @db.Timestamptz
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+  version Int @default(1)
+  items DashboardItem[]
+  tags LinkTag[]
+  @@index([organizationId,archivedAt,sectionId,position])
+  @@index([organizationId,showOnHomepage,visibility,archivedAt,position], map: "CatalogLink_home_idx")
+}
+model PersonalLink {
+  id String @id @default(uuid()) @db.Uuid
+  ownerMembershipId String @db.Uuid
+  owner Membership @relation(fields:[ownerMembershipId],references:[id],onDelete:Cascade)
+  title String
+  description String @default("")
+  url String
+  normalizedUrl String
+  icon String @default("Globe")
+  style Json @default("{}")
+  archivedAt DateTime? @db.Timestamptz
+  version Int @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz
+  updatedAt DateTime @updatedAt @db.Timestamptz
+  items DashboardItem[]
+  tags LinkTag[]
+  @@index([ownerMembershipId,archivedAt])
+}
+model Dashboard {
+  id String @id @default(uuid()) @db.Uuid
+  membershipId String @unique @db.Uuid
+  membership Membership @relation(fields:[membershipId],references:[id],onDelete:Cascade)
+  themeOverrides Json @default("{}")
+  homeOverrides Json @default("{}")
+  mode String @default("system")
+  layout String @default("grid")
+  density String @default("comfortable")
+  version Int @default(1)
+  sections DashboardSection[]
+  items DashboardItem[]
+}
+model DashboardSection {
+  id String @id @default(uuid()) @db.Uuid
+  dashboardId String @db.Uuid
+  dashboard Dashboard @relation(fields:[dashboardId],references:[id],onDelete:Cascade)
+  name String
+  color String @default("#277254")
+  position Int
+  collapsed Boolean @default(false)
+  isDefault Boolean @default(false)
+  items DashboardItem[]
+  @@index([dashboardId,position])
+}
+model DashboardItem {
+  id String @id @default(uuid()) @db.Uuid
+  dashboardId String @db.Uuid
+  dashboard Dashboard @relation(fields:[dashboardId],references:[id],onDelete:Cascade)
+  dashboardSectionId String @db.Uuid
+  section DashboardSection @relation(fields:[dashboardSectionId],references:[id],onDelete:Restrict)
+  catalogLinkId String? @db.Uuid
+  catalogLink CatalogLink? @relation(fields:[catalogLinkId],references:[id],onDelete:Cascade)
+  personalLinkId String? @db.Uuid
+  personalLink PersonalLink? @relation(fields:[personalLinkId],references:[id],onDelete:Cascade)
+  favorite Boolean @default(false)
+  labelOverride String?
+  styleOverrides Json @default("{}")
+  createdAt DateTime @default(now()) @db.Timestamptz
+  position Int
+  @@unique([dashboardId,catalogLinkId])
+  @@unique([dashboardId,personalLinkId])
+  @@index([dashboardSectionId,position])
+}
+model Tag {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  organization Organization @relation(fields:[organizationId],references:[id])
+  ownerMembershipId String? @db.Uuid
+  owner Membership? @relation(fields:[ownerMembershipId],references:[id],onDelete:Cascade)
+  name String
+  normalizedName String
+  links LinkTag[]
+  @@index([organizationId,ownerMembershipId,normalizedName])
+}
+model LinkTag {
+  id String @id @default(uuid()) @db.Uuid
+  tagId String @db.Uuid
+  tag Tag @relation(fields:[tagId],references:[id],onDelete:Cascade)
+  catalogLinkId String? @db.Uuid
+  catalogLink CatalogLink? @relation(fields:[catalogLinkId],references:[id],onDelete:Cascade)
+  personalLinkId String? @db.Uuid
+  personalLink PersonalLink? @relation(fields:[personalLinkId],references:[id],onDelete:Cascade)
+  @@unique([tagId,catalogLinkId])
+  @@unique([tagId,personalLinkId])
+}
+model Asset {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  organization Organization @relation(fields:[organizationId],references:[id])
+  ownerMembershipId String? @db.Uuid
+  owner Membership? @relation(fields:[ownerMembershipId],references:[id],onDelete:Cascade)
+  storageKey String @unique
+  mimeType String
+  size Int
+  purpose String
+  createdAt DateTime @default(now()) @db.Timestamptz
+}
+model AuditEvent {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String? @db.Uuid
+  organization Organization? @relation(fields:[organizationId],references:[id])
+  actorUserId String @db.Uuid
+  action String
+  entityType String
+  entityId String
+  reason String @default("")
+  safeChanges Json @default("{}")
+  requestId String
+  createdAt DateTime @default(now()) @db.Timestamptz
+  @@index([organizationId,createdAt])
+}
+model CookieConsent {
+  id String @id @default(uuid()) @db.Uuid
+  receiptId String
+  policyVersion Int
+  action String
+  categories Json
+  decidedAt DateTime @default(now()) @db.Timestamptz
+  supersedesId String? @db.Uuid
+  @@index([receiptId,decidedAt])
+}
+model OutboxMessage {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  kind String
+  idempotencyKey String @unique
+  encryptedPayload String
+  status String @default("PENDING")
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now()) @db.Timestamptz
+  sentAt DateTime? @db.Timestamptz
+  createdAt DateTime @default(now()) @db.Timestamptz
+}
