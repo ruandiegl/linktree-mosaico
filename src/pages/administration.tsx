@@ -951,14 +951,6 @@ export function OrganizationPage({ profile }: { profile: Profile }) {
         name: data.get("name"),
         description: data.get("description"),
         supportContact: data.get("supportContact"),
-        allowedEmailDomains: String(data.get("domains"))
-          .split(",")
-          .map((s) => s.trim().toLowerCase())
-          .filter(Boolean),
-        allowedInternalTargets: String(data.get("targets"))
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean),
       });
       await refreshData();
       setDraft(saved);
@@ -979,7 +971,7 @@ export function OrganizationPage({ profile }: { profile: Profile }) {
     <>
       <ManagementHeader
         title="Organização"
-        description="Identidade, regras de acesso e suporte da empresa."
+        description="Identidade e suporte da empresa."
       />
       <Card variant="plain">
         <CardHeader>
@@ -1010,23 +1002,6 @@ export function OrganizationPage({ profile }: { profile: Profile }) {
                 defaultValue={draft.supportContact}
                 required
               />
-              <TextField
-                field="domains"
-                label="Domínios autorizados para convite"
-                defaultValue={draft.allowedEmailDomains.join(", ")}
-                description="Separe por vírgula. Em branco permite convites para qualquer domínio."
-              />
-              <Field>
-                <FieldLabel htmlFor="targets">
-                  Exceções internas de destinos
-                </FieldLabel>
-                <Textarea
-                  id="targets"
-                  name="targets"
-                  defaultValue={draft.allowedInternalTargets.join("\n")}
-                  placeholder="http://intranet:8080"
-                />
-              </Field>
               {error && (
                 <>
                   <Failure error={error} />
