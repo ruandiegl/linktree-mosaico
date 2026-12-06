@@ -397,6 +397,7 @@ function Space({
   return (
     <section className="linktree-page personal-space">
       <IdentityHeader
+        analyticsPublic
         name={profile.organization?.name}
         description={profile.organization?.description}
         socialLinks={profile.organization?.theme.publicHome?.socialLinks}
@@ -774,6 +775,17 @@ function SpaceCard({
         <div className={cn(editor && "space-card-wiggle")}>
           <LinkTile
             link={tileData(item)}
+            analytics={
+              !item.personal &&
+              item.link.visibility === "PUBLIC" &&
+              item.link.showOnHomepage
+                ? {
+                    name: item.link.title,
+                    category: item.link.section?.name,
+                    featured: !!item.link.featured,
+                  }
+                : undefined
+            }
             style={tileStyle(item)}
             compact={compact}
             interactive={!editor}

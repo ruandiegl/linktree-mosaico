@@ -1,0 +1,357 @@
+{
+  "projectId": 795309,
+  "dashboardId": 2465399,
+  "dashboardUrl": "https://us.posthog.com/project/795309/dashboard/2465399",
+  "heatmap": {
+    "shortId": "MuSi2Oog",
+    "url": "https://us.posthog.com/project/795309/heatmaps/MuSi2Oog",
+    "captureUrls": ["https://web-apresentacao.up.railway.app/"],
+    "widths": [390, 1440]
+  },
+  "charts": [
+    {
+      "name": "Visitas à página inicial",
+      "query": {
+        "kind": "TrendsQuery",
+        "dateRange": {
+          "date_from": "-30d"
+        },
+        "interval": "day",
+        "filterTestAccounts": true,
+        "properties": [
+          {
+            "key": "$current_url",
+            "type": "event",
+            "operator": "regex",
+            "value": "^https://web-apresentacao[.]up[.]railway[.]app/"
+          },
+          {
+            "key": "environment",
+            "type": "event",
+            "operator": "exact",
+            "value": "production"
+          },
+          {
+            "key": "$current_url",
+            "type": "event",
+            "operator": "exact",
+            "value": "https://web-apresentacao.up.railway.app/"
+          }
+        ],
+        "series": [
+          {
+            "kind": "EventsNode",
+            "event": "$pageview",
+            "math": "total"
+          }
+        ],
+        "trendsFilter": {
+          "display": "Metric"
+        },
+        "compareFilter": {
+          "compare": true
+        }
+      },
+      "shortId": "Pka5B5pa"
+    },
+    {
+      "name": "Cliques em links públicos",
+      "query": {
+        "kind": "TrendsQuery",
+        "dateRange": {
+          "date_from": "-30d"
+        },
+        "interval": "day",
+        "filterTestAccounts": true,
+        "properties": [
+          {
+            "key": "$current_url",
+            "type": "event",
+            "operator": "regex",
+            "value": "^https://web-apresentacao[.]up[.]railway[.]app/"
+          },
+          {
+            "key": "environment",
+            "type": "event",
+            "operator": "exact",
+            "value": "production"
+          }
+        ],
+        "series": [
+          {
+            "kind": "EventsNode",
+            "event": "link_clicked",
+            "math": "total"
+          }
+        ],
+        "trendsFilter": {
+          "display": "Metric"
+        },
+        "compareFilter": {
+          "compare": true
+        }
+      },
+      "shortId": "phy6VvBR"
+    },
+    {
+      "name": "Cliques em redes sociais",
+      "query": {
+        "kind": "TrendsQuery",
+        "dateRange": {
+          "date_from": "-30d"
+        },
+        "interval": "day",
+        "filterTestAccounts": true,
+        "properties": [
+          {
+            "key": "$current_url",
+            "type": "event",
+            "operator": "regex",
+            "value": "^https://web-apresentacao[.]up[.]railway[.]app/"
+          },
+          {
+            "key": "environment",
+            "type": "event",
+            "operator": "exact",
+            "value": "production"
+          }
+        ],
+        "series": [
+          {
+            "kind": "EventsNode",
+            "event": "social_link_clicked",
+            "math": "total"
+          }
+        ],
+        "trendsFilter": {
+          "display": "Metric"
+        },
+        "compareFilter": {
+          "compare": true
+        }
+      },
+      "shortId": "EmRuaXtW"
+    },
+    {
+      "name": "Links mais acessados",
+      "query": {
+        "kind": "TrendsQuery",
+        "dateRange": {
+          "date_from": "-30d"
+        },
+        "interval": "day",
+        "filterTestAccounts": true,
+        "properties": [
+          {
+            "key": "$current_url",
+            "type": "event",
+            "operator": "regex",
+            "value": "^https://web-apresentacao[.]up[.]railway[.]app/"
+          },
+          {
+            "key": "environment",
+            "type": "event",
+            "operator": "exact",
+            "value": "production"
+          }
+        ],
+        "series": [
+          {
+            "kind": "EventsNode",
+            "event": "link_clicked",
+            "math": "total"
+          }
+        ],
+        "trendsFilter": {
+          "display": "ActionsBarValue"
+        },
+        "breakdownFilter": {
+          "breakdown_limit": 15,
+          "breakdowns": [
+            {
+              "type": "event",
+              "property": "link_name"
+            }
+          ]
+        }
+      },
+      "shortId": "kJn35V3Z"
+    },
+    {
+      "name": "Cliques ao longo dos dias",
+      "query": {
+        "kind": "TrendsQuery",
+        "dateRange": {
+          "date_from": "-30d"
+        },
+        "interval": "day",
+        "filterTestAccounts": true,
+        "properties": [
+          {
+            "key": "$current_url",
+            "type": "event",
+            "operator": "regex",
+            "value": "^https://web-apresentacao[.]up[.]railway[.]app/"
+          },
+          {
+            "key": "environment",
+            "type": "event",
+            "operator": "exact",
+            "value": "production"
+          }
+        ],
+        "series": [
+          {
+            "kind": "EventsNode",
+            "event": "link_clicked",
+            "math": "total"
+          },
+          {
+            "kind": "EventsNode",
+            "event": "social_link_clicked",
+            "math": "total"
+          }
+        ],
+        "trendsFilter": {
+          "display": "ActionsLineGraph"
+        }
+      },
+      "shortId": "YCvazBP6"
+    },
+    {
+      "name": "Redes sociais mais usadas",
+      "query": {
+        "kind": "TrendsQuery",
+        "dateRange": {
+          "date_from": "-30d"
+        },
+        "interval": "day",
+        "filterTestAccounts": true,
+        "properties": [
+          {
+            "key": "$current_url",
+            "type": "event",
+            "operator": "regex",
+            "value": "^https://web-apresentacao[.]up[.]railway[.]app/"
+          },
+          {
+            "key": "environment",
+            "type": "event",
+            "operator": "exact",
+            "value": "production"
+          }
+        ],
+        "series": [
+          {
+            "kind": "EventsNode",
+            "event": "social_link_clicked",
+            "math": "total"
+          }
+        ],
+        "trendsFilter": {
+          "display": "ActionsBarValue"
+        },
+        "breakdownFilter": {
+          "breakdown_limit": 15,
+          "breakdowns": [
+            {
+              "type": "event",
+              "property": "social_network"
+            }
+          ]
+        }
+      },
+      "shortId": "QYS40kgM"
+    },
+    {
+      "name": "Controles mais usados",
+      "query": {
+        "kind": "TrendsQuery",
+        "dateRange": {
+          "date_from": "-30d"
+        },
+        "interval": "day",
+        "filterTestAccounts": true,
+        "properties": [
+          {
+            "key": "$current_url",
+            "type": "event",
+            "operator": "regex",
+            "value": "^https://web-apresentacao[.]up[.]railway[.]app/"
+          },
+          {
+            "key": "environment",
+            "type": "event",
+            "operator": "exact",
+            "value": "production"
+          }
+        ],
+        "series": [
+          {
+            "kind": "EventsNode",
+            "event": "ui_interaction",
+            "math": "total"
+          }
+        ],
+        "trendsFilter": {
+          "display": "ActionsBarValue"
+        },
+        "breakdownFilter": {
+          "breakdown_limit": 15,
+          "breakdowns": [
+            {
+              "type": "event",
+              "property": "control_name"
+            }
+          ]
+        }
+      },
+      "shortId": "R4l5DZTZ"
+    },
+    {
+      "name": "Categorias mais acessadas",
+      "query": {
+        "kind": "TrendsQuery",
+        "dateRange": {
+          "date_from": "-30d"
+        },
+        "interval": "day",
+        "filterTestAccounts": true,
+        "properties": [
+          {
+            "key": "$current_url",
+            "type": "event",
+            "operator": "regex",
+            "value": "^https://web-apresentacao[.]up[.]railway[.]app/"
+          },
+          {
+            "key": "environment",
+            "type": "event",
+            "operator": "exact",
+            "value": "production"
+          }
+        ],
+        "series": [
+          {
+            "kind": "EventsNode",
+            "event": "link_clicked",
+            "math": "total"
+          }
+        ],
+        "trendsFilter": {
+          "display": "ActionsBarValue"
+        },
+        "breakdownFilter": {
+          "breakdown_limit": 15,
+          "breakdowns": [
+            {
+              "type": "event",
+              "property": "link_category"
+            }
+          ]
+        }
+      },
+      "shortId": "DFChahyj"
+    }
+  ]
+}

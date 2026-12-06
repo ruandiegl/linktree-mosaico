@@ -8,7 +8,13 @@ import {
 } from "@/lib/analytics";
 import type { CookiePreferences } from "@/components/cookies";
 
-export function AnalyticsConsent({ userId }: { userId?: string }) {
+export function AnalyticsConsent({
+  userId,
+  sessionResolved,
+}: {
+  userId?: string;
+  sessionResolved: boolean;
+}) {
   const { pathname } = useLocation();
   const preferences = useApi<CookiePreferences>(
     ["cookies"],
@@ -31,7 +37,14 @@ export function AnalyticsConsent({ userId }: { userId?: string }) {
         preferences.data.analytics === true,
       userId,
       pathname,
+      sessionResolved && !userId,
     );
-  }, [preferences.data, preferences.isError, pathname, userId]);
+  }, [
+    preferences.data,
+    preferences.isError,
+    pathname,
+    userId,
+    sessionResolved,
+  ]);
   return null;
 }

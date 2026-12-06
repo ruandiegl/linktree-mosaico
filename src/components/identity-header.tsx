@@ -6,18 +6,21 @@ import {
   type SocialLink,
 } from "@/lib/social-links";
 import { linkIcon } from "@/components/common";
+import { captureSocialClick } from "@/lib/analytics";
 export function IdentityHeader({
   name = "Mosaico & Co.",
   description = "Gerar vendas é o nosso trabalho.",
   logoUrl = "/brand/mosaico-logo.svg",
   logoLightUrl = logoUrl,
   socialLinks = defaultSocialLinks,
+  analyticsPublic = false,
 }: {
   name?: string;
   description?: string;
   logoUrl?: string;
   logoLightUrl?: string;
   socialLinks?: SocialLink[];
+  analyticsPublic?: boolean;
 }) {
   const { resolvedTheme } = useTheme();
   return (
@@ -53,6 +56,10 @@ export function IdentityHeader({
               >
                 <a
                   href={url}
+                  data-analytics-link={analyticsPublic ? "" : undefined}
+                  onClick={() =>
+                    analyticsPublic && captureSocialClick(network, index + 1)
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   referrerPolicy="no-referrer"

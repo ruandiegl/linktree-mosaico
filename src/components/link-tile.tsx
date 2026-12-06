@@ -11,7 +11,7 @@ import {
 import { linkIcon } from "@/components/common";
 import { buttonForeground } from "@/lib/contrast";
 import type { CardStyle } from "@/lib/types";
-import { captureLinkClick } from "@/lib/analytics";
+import { captureLinkClick, type PublicLinkAnalytics } from "@/lib/analytics";
 export type LinkTileData = {
   id?: string;
   title: string;
@@ -29,6 +29,7 @@ export function LinkTile({
   dragProps,
   favoriteSpace = false,
   showArrow = true,
+  analytics,
 }: {
   link: LinkTileData;
   style?: CardStyle;
@@ -38,6 +39,7 @@ export function LinkTile({
   dragProps?: HTMLAttributes<HTMLDivElement>;
   favoriteSpace?: boolean;
   showArrow?: boolean;
+  analytics?: PublicLinkAnalytics;
 }) {
   const name = style?.icon || link.icon;
   const Icon = linkIcon(name);
@@ -99,11 +101,13 @@ export function LinkTile({
       {interactive ? (
         <a
           href={link.url}
-          data-analytics-link={link.id && publicAsset ? "" : undefined}
+          data-analytics-link={
+            link.id && (publicAsset || analytics) ? "" : undefined
+          }
           onClick={() =>
             link.id &&
-            publicAsset &&
-            captureLinkClick(link.id, publicAsset ? "public" : "personal")
+            (publicAsset || analytics) &&
+            captureLinkClick(link.id, "public", analytics)
           }
           target={email ? undefined : "_blank"}
           rel="noopener noreferrer"

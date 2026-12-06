@@ -18,8 +18,9 @@ Planejamentos de implementação deste projeto. Cada solicitação de um novo pl
 | 002    | Editar o espaço na própria apresentação Linktree   | [editar-espaco-linktree-002.md](editar-espaco-linktree-002.md)       | Implementado localmente.                                        |
 | 003    | Unificar a página principal e suavizar a navegação | [unificar-pagina-principal-003.md](unificar-pagina-principal-003.md) | Implementado localmente; validação em docs/UNIFIED-HOME-003.md. |
 | 004    | Conteinerizar o banco e a API com Docker           | [conteinerizar-banco-api-004.md](conteinerizar-banco-api-004.md)     | Implementado localmente; validação no Neo pendente.             |
-| 005 | Remover o layout de CRM | [remover-layout-crm-005.md](remover-layout-crm-005.md) | Implementado e validado localmente; entrega no PR #1. |
+| 005    | Remover o layout de CRM                            | [remover-layout-crm-005.md](remover-layout-crm-005.md)               | Implementado e validado localmente; entrega no PR #1.           |
+| 006    | Mapear cliques no PostHog                          | [mapear-cliques-posthog-006.md](mapear-cliques-posthog-006.md)       | Implementação e validação em andamento.                         |
 
-O próximo novo planejamento deve usar o índice **006**.
+O próximo novo planejamento deve usar o índice **007**.
 
 O plano **001** foi atualizado com a [identidade da Mosaico enviada pelo usuário](referencias/mosaico-identidade-001/README.md). Esta é uma revisão do mesmo planejamento; não consome um novo índice.

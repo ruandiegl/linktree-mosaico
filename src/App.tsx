@@ -109,7 +109,10 @@ export default function App() {
     ) : null;
   return (
     <>
-      <AnalyticsConsent userId={logged?.id} />
+      <AnalyticsConsent
+        userId={logged?.id}
+        sessionResolved={!profile.isPending && !profile.isError}
+      />
       <Suspense
         fallback={
           <main className="public-page">

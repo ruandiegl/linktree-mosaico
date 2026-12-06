@@ -64,6 +64,7 @@ export type LinkRecord = {
   featured?: boolean;
   visibility?: "PRIVATE" | "PUBLIC";
   showOnHomepage?: boolean;
+  section?: { name: string };
   seedOnboarding?: boolean;
   version: number;
   responsibleMembershipId?: string;

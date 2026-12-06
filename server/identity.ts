@@ -387,7 +387,7 @@ identity.get("/public/cookie-policy", async (_req, res) => {
         name: "Estatísticas de uso",
         provider: "PostHog",
         description:
-          "Com sua autorização, medimos visitas, navegação e cliques para melhorar o site. Você pode desativar essa opção a qualquer momento.",
+          "Com sua autorização, medimos visitas, links públicos acessados, redes sociais e controles. Coordenadas de cliques na página pública formam um mapa visual. Você pode desativar essa opção a qualquer momento.",
       },
     ],
     cookies: [

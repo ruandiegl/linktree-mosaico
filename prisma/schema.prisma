@@ -15,8 +15,8 @@ model Organization {
   theme Json @default("{}")
   allowedEmailDomains String[] @default([])
   allowedInternalTargets String[] @default([])
-  cookiePolicyVersion Int @default(2)
-  cookiePolicyContent String @default("Usamos cookies necessários para autenticação, segurança e registro das preferências. Com sua autorização, usamos o PostHog para medir visitas, navegação e cliques. As estatísticas são opcionais e podem ser desativadas a qualquer momento nas preferências de cookies.")
+  cookiePolicyVersion Int @default(3)
+  cookiePolicyContent String @default("Usamos cookies necessários para autenticação, segurança e registro das preferências. Com sua autorização, o PostHog mede visitas, nomes e categorias dos links públicos acessados, redes sociais e uso dos controles. Na página pública, coordenadas de cliques formam um mapa visual. Não enviamos conteúdo de formulários, destinos ou conteúdo de links pessoais. Você pode desativar as estatísticas nas preferências de cookies.")
   version Int @default(1)
   createdAt DateTime @default(now()) @db.Timestamptz
   updatedAt DateTime @updatedAt @db.Timestamptz

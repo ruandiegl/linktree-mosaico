@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { Cookie, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -27,7 +27,12 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { api, useApi, queryClient } from "@/lib/api";
-import { permitAnalytics, withdrawAnalytics } from "@/lib/analytics";
+import {
+  permitAnalytics,
+  withdrawAnalytics,
+  captureUiInteraction,
+  setAnalyticsOverlay,
+} from "@/lib/analytics";
 import { Brand, Failure } from "@/components/common";
 
 type Policy = {
@@ -85,10 +90,11 @@ export function CookieDetails() {
         ))}
       </div>
       <p className="text-sm text-muted-foreground">
-        As estatísticas do PostHog são opcionais e medem visitas, navegação e
-        cliques. Não enviamos senhas, conteúdo dos formulários ou os endereços
-        dos seus links. Você pode retirar sua autorização nas preferências de
-        cookies.
+        As estatísticas opcionais do PostHog medem visitas, nomes dos links
+        públicos acessados, redes sociais e uso dos controles. Na página
+        pública, coordenadas de cliques formam um mapa visual. Não enviamos
+        senhas, conteúdo dos formulários, destinos ou conteúdo dos links
+        pessoais. Você pode retirar sua autorização aqui.
       </p>
     </div>
   );
@@ -141,7 +147,8 @@ function CookieChoices({
               Estatísticas de uso
             </FieldLabel>
             <FieldDescription id={`${id}-description`}>
-              Permitir ao PostHog medir visitas e cliques para melhorar o site.
+              Medir visitas, links públicos acessados, redes sociais e mapa de
+              cliques da página pública.
             </FieldDescription>
           </FieldContent>
           <Switch
@@ -161,11 +168,25 @@ function CookieChoices({
 }
 
 export function CookiePreferencesButton() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  const overlayId = useId();
+  function setOpen(value: boolean) {
+    setAnalyticsOverlay(overlayId, value);
+    setOpenState(value);
+  }
+  useEffect(() => () => setAnalyticsOverlay(overlayId, false), [overlayId]);
   const choice = useApi<CookiePreferences>(["cookies"], "/cookie-preferences");
   return (
     <>
-      <Button variant="link" size="sm" onClick={() => setOpen(true)}>
+      <Button
+        variant="link"
+        size="sm"
+        data-analytics-control="cookie_preferences_opened"
+        onClick={() => {
+          setOpen(true);
+          captureUiInteraction("cookie_preferences_opened");
+        }}
+      >
         Preferências de cookies
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>

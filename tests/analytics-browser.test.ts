@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 const sdk = vi.hoisted(() => ({
   granted: false,
   init: vi.fn(),
+  set_config: vi.fn(),
   capture: vi.fn(),
   identify: vi.fn(),
   reset: vi.fn(() => {
@@ -169,7 +170,135 @@ test("URLs sensíveis e títulos são removidos antes de enviar, inclusive nas m
   expect(config.disable_session_recording).toBe(true);
   expect(config.autocapture.css_selector_allowlist).toEqual([
     "[data-analytics-link]",
+    "[data-analytics-control]",
   ]);
+});
+
+test("cliques públicos identificam o nome, categoria e posição sem coletar o destino", async () => {
+  const { syncAnalytics, captureLinkClick } =
+    await import("../src/lib/analytics.js");
+  syncAnalytics(true, undefined, "/");
+  captureLinkClick("public-link", "public", {
+    name: "Conheça a Mosaico",
+    category: "Sobre a empresa",
+    position: 3,
+    featured: false,
+  });
+  expect(sdk.capture).toHaveBeenLastCalledWith("link_clicked", {
+    link_id: "public-link",
+    link_scope: "public",
+    link_name: "Conheça a Mosaico",
+    link_category: "Sobre a empresa",
+    link_position: 3,
+    link_featured: false,
+  });
+  const count = sdk.capture.mock.calls.length;
+  captureLinkClick("private-link", "personal", { name: "Nome privado" });
+  expect(sdk.capture).toHaveBeenCalledTimes(count);
+});
+
+test("redes sociais e controles têm nomes legíveis, preservam dados de formulário e respeitam retirada", async () => {
+  const {
+    syncAnalytics,
+    captureSocialClick,
+    captureUiInteraction,
+    withdrawAnalytics,
+  } = await import("../src/lib/analytics.js");
+  syncAnalytics(true, undefined, "/");
+  captureSocialClick("Instagram", 1);
+  expect(sdk.capture).toHaveBeenLastCalledWith("social_link_clicked", {
+    social_network: "Instagram",
+    link_position: 1,
+  });
+  captureUiInteraction("theme_changed", { value: "dark" });
+  expect(sdk.capture).toHaveBeenLastCalledWith("ui_interaction", {
+    control_id: "theme_changed",
+    control_name: "Mudar aparência",
+    control_value: "dark",
+  });
+  captureUiInteraction("login_opened", { value: "secret-password" });
+  expect(sdk.capture).toHaveBeenLastCalledWith("ui_interaction", {
+    control_id: "login_opened",
+    control_name: "Entrar na conta",
+  });
+  withdrawAnalytics();
+  const count = sdk.capture.mock.calls.length;
+  captureSocialClick("Instagram", 1);
+  captureUiInteraction("account_menu_opened");
+  expect(sdk.capture).toHaveBeenCalledTimes(count);
+});
+
+test("mapa visual só contém coordenadas de cliques da página pública, sem parâmetros nem conteúdo", async () => {
+  const { syncAnalytics, withdrawAnalytics } =
+    await import("../src/lib/analytics.js");
+  syncAnalytics(true, undefined, "/");
+  expect(sdk.set_config).not.toHaveBeenCalled();
+  syncAnalytics(true, undefined, "/", true);
+  expect(sdk.set_config).toHaveBeenLastCalledWith({ capture_heatmaps: true });
+  const sanitize = sdk.init.mock.calls[0][1].before_send;
+  const batch = {
+    uuid: "heatmap",
+    event: "$$heatmap",
+    properties: {
+      $heatmap_data: {
+        "https://links.example.com/?token=secret#private": [
+          { x: 30, y: 60, type: "click", target_fixed: false, text: "private" },
+          { x: 99, y: 99, type: "mousemove" },
+        ],
+        "https://links.example.com/minha-conta": [
+          { x: 20, y: 40, type: "click" },
+        ],
+      },
+    },
+  };
+  expect(sanitize(batch).properties.$heatmap_data).toEqual({
+    "https://links.example.com/": [
+      { x: 30, y: 60, type: "click", target_fixed: false },
+    ],
+  });
+  syncAnalytics(true, "account", "/");
+  expect(sdk.set_config).toHaveBeenLastCalledWith({ capture_heatmaps: false });
+  expect(sanitize(batch)).toBeNull();
+  syncAnalytics(true, undefined, "/minha-conta");
+  expect(sanitize(batch)).toBeNull();
+  withdrawAnalytics();
+  expect(sanitize(batch)).toBeNull();
+});
+
+test("mapa é suspenso em modais e menus, sem misturar cliques em formulários com a página pública", async () => {
+  const { syncAnalytics, setAnalyticsOverlay } =
+    await import("../src/lib/analytics.js");
+  syncAnalytics(true, undefined, "/", true);
+  setAnalyticsOverlay("login", true);
+  expect(sdk.set_config).toHaveBeenLastCalledWith({ capture_heatmaps: false });
+  setAnalyticsOverlay("cookies", true);
+  setAnalyticsOverlay("login", false);
+  expect(sdk.set_config).toHaveBeenLastCalledWith({ capture_heatmaps: false });
+  setAnalyticsOverlay("cookies", false);
+  expect(sdk.set_config).toHaveBeenLastCalledWith({ capture_heatmaps: true });
+});
+
+test("falha do SDK ao suspender o mapa mantém coordenadas bloqueadas após fechar o modal", async () => {
+  const { syncAnalytics, setAnalyticsOverlay } =
+    await import("../src/lib/analytics.js");
+  syncAnalytics(true, undefined, "/", true);
+  const sanitize = sdk.init.mock.calls[0][1].before_send;
+  const event = {
+    uuid: "pending",
+    event: "$$heatmap",
+    properties: {
+      $heatmap_data: {
+        "https://links.example.com/": [{ x: 10, y: 20, type: "click" }],
+      },
+    },
+  };
+  sdk.set_config.mockImplementationOnce(() => {
+    throw new Error("SDK unavailable");
+  });
+  expect(() => setAnalyticsOverlay("login", true)).not.toThrow();
+  setAnalyticsOverlay("login", false);
+  syncAnalytics(true, undefined, "/", true);
+  expect(sanitize(event)).toBeNull();
 });
 
 test("checagem de sessão anônima preserva consentimento público e remove dados privados", async () => {

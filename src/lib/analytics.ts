@@ -3,6 +3,37 @@ import posthog, { type CaptureResult } from "posthog-js";
 export { posthog };
 let initialized = false;
 let allowed = false;
+let publicHeatmaps = false;
+let publicHeatmapsEligible = false;
+let heatmapsUnavailable = false;
+const openOverlays = new Set<string>();
+
+function updateHeatmapCapture() {
+  const next =
+    allowed &&
+    !heatmapsUnavailable &&
+    publicHeatmapsEligible &&
+    openOverlays.size === 0;
+  if (!initialized || next === publicHeatmaps) return;
+  publicHeatmaps = next;
+  try {
+    posthog.set_config({ capture_heatmaps: next });
+  } catch (error) {
+    publicHeatmaps = false;
+    heatmapsUnavailable = true;
+    throw error;
+  }
+}
+
+export function setAnalyticsOverlay(id: string, open: boolean) {
+  if (open) openOverlays.add(id);
+  else openOverlays.delete(id);
+  try {
+    updateHeatmapCapture();
+  } catch {
+    stopAnalytics();
+  }
+}
 let identity: string | undefined;
 let page: string | undefined;
 export const analyticsWithdrawalKey = "mosaico-analytics-denied";
@@ -56,6 +87,47 @@ function sanitize(event: CaptureResult) {
   )
     return null;
   const properties = event.properties;
+  if (event.event === "$$heatmap") {
+    if (
+      !publicHeatmaps ||
+      normalizedPath(window.location.pathname || "/") !== "/"
+    )
+      return null;
+    const data = properties.$heatmap_data;
+    const cleaned: Record<string, unknown[]> = {};
+    if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+    for (const [source, points] of Object.entries(data)) {
+      try {
+        const url = new URL(source);
+        if (
+          url.origin !== window.location.origin ||
+          normalizedPath(url.pathname) !== "/" ||
+          !Array.isArray(points)
+        )
+          continue;
+        const clicks = points
+          .slice(0, 1000)
+          .filter(
+            (point) =>
+              point &&
+              point.type === "click" &&
+              Number.isFinite(point.x) &&
+              Number.isFinite(point.y),
+          )
+          .map((point) => ({
+            x: point.x,
+            y: point.y,
+            type: "click",
+            target_fixed: point.target_fixed === true,
+          }));
+        if (clicks.length) (cleaned[`${url.origin}/`] ||= []).push(...clicks);
+      } catch {
+        /* Discard malformed URLs instead of sending them. */
+      }
+    }
+    if (!Object.keys(cleaned).length) return null;
+    properties.$heatmap_data = cleaned;
+  }
   function scrub(values: Record<string, unknown>) {
     for (const key of Object.keys(values)) {
       const value = values[key];
@@ -85,8 +157,17 @@ function sanitize(event: CaptureResult) {
 export function stopAnalytics() {
   const wasAllowed = allowed;
   allowed = false;
+  publicHeatmapsEligible = false;
   page = undefined;
   identity = undefined;
+  if (initialized && publicHeatmaps) {
+    publicHeatmaps = false;
+    try {
+      posthog.set_config({ capture_heatmaps: false });
+    } catch {
+      /* Events remain blocked. */
+    }
+  }
   if (initialized && wasAllowed) {
     try {
       posthog.reset();
@@ -128,6 +209,7 @@ export function syncAnalytics(
   consent: boolean,
   userId: string | undefined,
   pathname: string,
+  sessionKnownPublic = false,
 ) {
   if (!consent || isLocallyDenied() || normalizedPath(pathname) === "/convite")
     return stopAnalytics();
@@ -154,10 +236,14 @@ export function syncAnalytics(
         defaults: "2026-08-30",
         capture_pageview: false,
         capture_pageleave: true,
+        capture_heatmaps: false,
         capture_performance: { web_vitals: true },
         autocapture: {
           dom_event_allowlist: ["click"],
-          css_selector_allowlist: ["[data-analytics-link]"],
+          css_selector_allowlist: [
+            "[data-analytics-link]",
+            "[data-analytics-control]",
+          ],
           capture_copied_text: false,
           capture_value_css_selector_allowlist: [],
         },
@@ -188,6 +274,9 @@ export function syncAnalytics(
       posthog.opt_in_capturing({ captureEventName: false });
     if (userId && userId !== identity) posthog.identify(userId);
     identity = userId;
+    publicHeatmapsEligible =
+      sessionKnownPublic && !userId && normalizedPath(pathname) === "/";
+    updateHeatmapCapture();
     if (page !== pathname) {
       posthog.capture("$pageview", {
         $current_url: `${window.location.origin}${analyticsPath(pathname)}`,
@@ -200,12 +289,77 @@ export function syncAnalytics(
   }
 }
 
-export function captureLinkClick(id: string, scope: "public" | "personal") {
+export type PublicLinkAnalytics = {
+  name: string;
+  category?: string;
+  position?: number;
+  featured?: boolean;
+};
+
+export function captureLinkClick(
+  id: string,
+  scope: "public" | "personal",
+  details?: PublicLinkAnalytics,
+) {
   if (!allowed || isLocallyDenied() || !initialized || scope !== "public")
     return;
   try {
-    posthog.capture("link_clicked", { link_id: id, link_scope: scope });
+    posthog.capture("link_clicked", {
+      link_id: id,
+      link_scope: scope,
+      ...(details && {
+        link_name: details.name.trim().slice(0, 160),
+        link_category: details.category?.trim().slice(0, 160),
+        link_position: details.position,
+        link_featured: details.featured,
+      }),
+    });
   } catch {
     // Opening a link must not depend on the analytics provider.
+  }
+}
+
+export function captureSocialClick(network: string, position: number) {
+  if (!allowed || isLocallyDenied() || !initialized) return;
+  try {
+    posthog.capture("social_link_clicked", {
+      social_network: network.trim().slice(0, 80),
+      link_position: position,
+    });
+  } catch {
+    /* A social link still opens when analytics is unavailable. */
+  }
+}
+
+const controls = {
+  account_menu_opened: "Abrir menu da conta",
+  main_menu_opened: "Abrir menu principal",
+  login_opened: "Entrar na conta",
+  home_opened: "Voltar à página inicial",
+  administration_opened: "Abrir administração",
+  edit_requested: "Editar links",
+  theme_changed: "Mudar aparência",
+  cookie_preferences_opened: "Abrir preferências de cookies",
+  statistics_opened: "Abrir estatísticas",
+};
+export function captureUiInteraction(
+  control: keyof typeof controls,
+  details?: { value?: string; destination?: string },
+) {
+  if (!allowed || isLocallyDenied() || !initialized) return;
+  try {
+    posthog.capture("ui_interaction", {
+      control_id: control,
+      control_name: controls[control],
+      ...(control === "theme_changed" &&
+        ["light", "dark", "system"].includes(details?.value || "") && {
+          control_value: details?.value,
+        }),
+      ...(details?.destination && {
+        control_destination: analyticsPath(details.destination),
+      }),
+    });
+  } catch {
+    /* Navigation and account controls must keep working. */
   }
 }

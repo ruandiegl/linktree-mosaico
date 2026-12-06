@@ -15,6 +15,7 @@ import {
   Globe,
   House,
   ShieldCheck,
+  ChartNoAxesCombined,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -61,6 +62,11 @@ import { LinkTile } from "@/components/link-tile";
 import { IdentityHeader } from "@/components/identity-header";
 import type { CardStyle, Dashboard, Profile, Section } from "@/lib/types";
 import type { SocialLink } from "@/lib/social-links";
+import {
+  captureUiInteraction,
+  setAnalyticsOverlay,
+  type PublicLinkAnalytics,
+} from "@/lib/analytics";
 
 type HomeLink = {
   id: string;
@@ -99,8 +105,23 @@ export function useSession() {
 }
 
 export function SimpleShell({ profile }: { profile?: Profile | null }) {
-  const [menu, setMenu] = useState(false);
-  const [login, setLogin] = useState(false);
+  const [menu, setMenuState] = useState(false);
+  function setMenu(open: boolean) {
+    setAnalyticsOverlay("navigation", open);
+    setMenuState(open);
+  }
+  const [login, setLoginState] = useState(false);
+  function setLogin(open: boolean) {
+    setAnalyticsOverlay("login", open);
+    setLoginState(open);
+  }
+  useEffect(
+    () => () => {
+      for (const id of ["login", "account", "navigation"])
+        setAnalyticsOverlay(id, false);
+    },
+    [],
+  );
   const [editing, setEditing] = useState(false);
   const [editIntent, setEditIntent] = useState(false);
   const [favoriteIntent, setFavoriteIntent] = useState<string>();
@@ -171,6 +192,7 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
     if (!profile) setEditing(false);
   }, [profile]);
   function requestEdit() {
+    captureUiInteraction("edit_requested");
     if (profile?.context === "PLATFORM") {
       navigate("/gestao");
       return;
@@ -187,6 +209,7 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
     setEditing((value) => !value);
   }
   async function chooseTheme(next: string) {
+    captureUiInteraction("theme_changed", { value: next });
     if (!portal) {
       setTheme(next);
       return;
@@ -244,12 +267,19 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
         <header className="linktree-header">
           <div>
             {profile && (
-              <Sheet open={menu} onOpenChange={setMenu}>
+              <Sheet
+                open={menu}
+                onOpenChange={(open) => {
+                  setMenu(open);
+                  if (open) captureUiInteraction("main_menu_opened");
+                }}
+              >
                 <SheetTrigger asChild>
                   <Button
                     variant="utility"
                     size="icon-touch"
                     aria-label="Abrir menu"
+                    data-analytics-control="main_menu_opened"
                   >
                     <Menu />
                   </Button>
@@ -266,7 +296,10 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
                       <Link
                         to="/"
                         aria-current={pathname === "/" ? "page" : undefined}
-                        onClick={() => setEditing(false)}
+                        onClick={() => {
+                          setEditing(false);
+                          captureUiInteraction("home_opened");
+                        }}
                       >
                         <House />
                         Página inicial
@@ -281,6 +314,11 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
                           <SheetClose asChild key={to}>
                             <Link
                               to={to}
+                              onClick={() =>
+                                captureUiInteraction("administration_opened", {
+                                  destination: to,
+                                })
+                              }
                               aria-current={
                                 pathname === to ? "page" : undefined
                               }
@@ -290,6 +328,18 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
                             </Link>
                           </SheetClose>
                         ))}
+                        <SheetClose asChild>
+                          <a
+                            href="https://us.posthog.com/project/795309/dashboard/2465399"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() =>
+                              captureUiInteraction("statistics_opened")
+                            }
+                          >
+                            <ChartNoAxesCombined /> Estatísticas
+                          </a>
+                        </SheetClose>
                       </>
                     )}
                   </nav>
@@ -313,12 +363,18 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
                 {editing && pathname === "/" ? <Check /> : <Pencil />}
               </Button>
             )}
-            <DropdownMenu>
+            <DropdownMenu
+              onOpenChange={(open) => {
+                setAnalyticsOverlay("account", open);
+                if (open) captureUiInteraction("account_menu_opened");
+              }}
+            >
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="utility"
                   size="icon-touch"
                   aria-label={profile ? "Minha conta" : "Abrir menu da conta"}
+                  data-analytics-control="account_menu_opened"
                 >
                   {profile ? (
                     <Avatar className="size-7">
@@ -347,7 +403,12 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
                       </DropdownMenuItem>
                     </>
                   ) : (
-                    <DropdownMenuItem onSelect={() => setLogin(true)}>
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        setLogin(true);
+                        captureUiInteraction("login_opened");
+                      }}
+                    >
                       <UserRound />
                       Entrar
                     </DropdownMenuItem>
@@ -461,14 +522,21 @@ export function SimpleShell({ profile }: { profile?: Profile | null }) {
 export function LinkRow({
   link,
   publicAsset = false,
+  analytics,
 }: {
   link: HomeLink;
   publicAsset?: boolean;
+  analytics?: PublicLinkAnalytics;
 }) {
   return (
     <li className="space-card">
       <div className="space-card-content">
-        <LinkTile link={link} style={link.style} publicAsset={publicAsset} />
+        <LinkTile
+          link={link}
+          style={link.style}
+          publicAsset={publicAsset}
+          analytics={analytics}
+        />
       </div>
     </li>
   );
@@ -486,7 +554,7 @@ export function CompanyHome() {
   const { brand, links, categories } = query.data;
   return (
     <section className="linktree-page">
-      <IdentityHeader {...brand} />
+      <IdentityHeader {...brand} analyticsPublic />
       {categories.map((group) => {
         const selected = links.filter((link) =>
           group.itemIds.includes(link.id),
@@ -501,7 +569,20 @@ export function CompanyHome() {
               aria-label={`Links de ${group.name}`}
             >
               {selected.map((link) => (
-                <LinkRow key={link.id} link={link} publicAsset />
+                <LinkRow
+                  key={link.id}
+                  link={link}
+                  publicAsset
+                  analytics={{
+                    name: link.title,
+                    category: group.name,
+                    position:
+                      categories
+                        .flatMap((category) => category.itemIds)
+                        .indexOf(link.id) + 1,
+                    featured: !!link.featured,
+                  }}
+                />
               ))}
             </ul>
           </section>
