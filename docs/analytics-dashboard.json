@@ -3,6 +3,8 @@
   "dashboardId": 2465399,
   "dashboardUrl": "https://us.posthog.com/project/795309/dashboard/2465399",
   "heatmap": {
+    "globalEnabled": false,
+    "clientExplicitCapture": true,
     "shortId": "MuSi2Oog",
     "url": "https://us.posthog.com/project/795309/heatmaps/MuSi2Oog",
     "captureUrls": ["https://web-apresentacao.up.railway.app/"],

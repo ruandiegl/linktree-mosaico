@@ -23,7 +23,7 @@ Os nomes e mapas começam com esta versão; os dados anteriores não são recons
 
 A captura fica restrita a `https://web-apresentacao.up.railway.app/`, no plano gratuito existente. O SDK só habilita o mapa após confirmar a sessão deslogada, na home, sem menus ou modais abertos. Abrir login, conta, navegação ou preferências suspende a coleta e descarta o buffer; fechar retoma somente se a página ainda for pública e autorizada. Uma falha ao suspender desativa o mapa até recarregar. Somente coordenadas de cliques são enviadas: sem movimentos do mouse, texto, atributos ou conteúdo dos campos. As áreas autenticadas não alimentam o mapa.
 
-A política versão 3 descreve essa coleta e exige nova escolha antes de ativá-la. A migração preserva políticas personalizadas. Ao publicar, habilitar **Enable heatmaps for web** somente depois de o novo cliente estar no ar, mantendo **Only listed URLs** com a home exata.
+A política versão 3 descreve essa coleta e exige nova escolha antes de ativá-la. A migração preserva políticas personalizadas. Manter **Enable heatmaps for web** desligado globalmente: abas com versões anteriores não possuem essas proteções. O cliente novo habilita explicitamente `capture_heatmaps` apenas no contexto seguro, prevalecendo sobre o padrão global. Manter **Only listed URLs** com a home exata; verificar a ingestão real após o deploy sem ligar a coleta para clientes antigos.
 
 ## Configuração
 
