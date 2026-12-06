@@ -15,8 +15,8 @@ model Organization {
   theme Json @default("{}")
   allowedEmailDomains String[] @default([])
   allowedInternalTargets String[] @default([])
-  cookiePolicyVersion Int @default(1)
-  cookiePolicyContent String @default("Usamos apenas cookies necessários para autenticação, segurança e registro das preferências. Não utilizamos cookies de publicidade ou analytics.")
+  cookiePolicyVersion Int @default(2)
+  cookiePolicyContent String @default("Usamos cookies necessários para autenticação, segurança e registro das preferências. Com sua autorização, usamos o PostHog para medir visitas, navegação e cliques. As estatísticas são opcionais e podem ser desativadas a qualquer momento nas preferências de cookies.")
   version Int @default(1)
   createdAt DateTime @default(now()) @db.Timestamptz
   updatedAt DateTime @updatedAt @db.Timestamptz

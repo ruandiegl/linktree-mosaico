@@ -5,6 +5,9 @@ x-app: &app
   build:
     context: .
     target: runtime
+    args:
+      VITE_POSTHOG_PROJECT_TOKEN: ${VITE_POSTHOG_PROJECT_TOKEN:-}
+      VITE_POSTHOG_HOST: ${VITE_POSTHOG_HOST:-}
   init: true
   restart: unless-stopped
   stop_grace_period: 20s

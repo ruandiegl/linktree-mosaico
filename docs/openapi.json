@@ -9372,14 +9372,20 @@
             "type": "string",
             "enum": [
               "ACKNOWLEDGED",
+              "ACCEPTED",
               "REJECTED",
               "WITHDRAWN"
             ]
+          },
+          "analytics": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "required": [
           "policyVersion",
-          "action"
+          "action",
+          "analytics"
         ],
         "additionalProperties": false
       },

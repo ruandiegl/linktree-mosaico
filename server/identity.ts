@@ -381,7 +381,15 @@ identity.get("/public/cookie-policy", async (_req, res) => {
   res.json({
     version: org?.cookiePolicyVersion || 1,
     content: org?.cookiePolicyContent || "",
-    optionalCategories: [],
+    optionalCategories: [
+      {
+        id: "analytics",
+        name: "Estatísticas de uso",
+        provider: "PostHog",
+        description:
+          "Com sua autorização, medimos visitas, navegação e cliques para melhorar o site. Você pode desativar essa opção a qualquer momento.",
+      },
+    ],
     cookies: [
       {
         name: "__Host-access",
@@ -403,6 +411,12 @@ identity.get("/public/cookie-policy", async (_req, res) => {
         duration: "180 dias",
         purpose: "Lembrar sua escolha",
       },
+      {
+        name: "ph_* (PostHog)",
+        duration: "Até 180 dias",
+        purpose:
+          "Estatísticas opcionais de navegação e uso, somente após sua autorização",
+      },
     ],
   });
 });
@@ -415,11 +429,21 @@ identity.get("/cookie-preferences", async (req, res) => {
         orderBy: { decidedAt: "desc" },
       })
     : null;
+  const recorded =
+    !!choice && choice.policyVersion === (policy?.cookiePolicyVersion || 1);
+  const categories = choice?.categories;
+  const analytics =
+    recorded &&
+    choice?.action === "ACCEPTED" &&
+    categories !== null &&
+    typeof categories === "object" &&
+    !Array.isArray(categories) &&
+    categories.analytics === true;
   res.json({
     necessary: true,
-    optional: false,
-    recorded:
-      !!choice && choice.policyVersion === (policy?.cookiePolicyVersion || 1),
+    optional: analytics,
+    analytics,
+    recorded,
     policyVersion: policy?.cookiePolicyVersion || 1,
     decidedAt: choice?.decidedAt,
   });
@@ -428,7 +452,12 @@ identity.post("/cookie-preferences", async (req, res) => {
   const input = z
     .object({
       policyVersion: z.number().int(),
-      action: z.enum(["ACKNOWLEDGED", "REJECTED", "WITHDRAWN"]),
+      action: z.enum(["ACKNOWLEDGED", "ACCEPTED", "REJECTED", "WITHDRAWN"]),
+      analytics: z.boolean().default(false),
+    })
+    .refine((input) => !input.analytics || input.action === "ACCEPTED", {
+      path: ["analytics"],
+      message: "Para permitir estatísticas, confirme essa escolha.",
     })
     .parse(req.body);
   const policy = await deploymentOrganization();
@@ -439,18 +468,24 @@ identity.post("/cookie-preferences", async (req, res) => {
     "A política mudou. Leia a versão atual.",
   );
   const receiptId = receipt(req) || randomUUID();
-  const previous = await db.cookieConsent.findFirst({
-    where: { receiptId },
-    orderBy: { decidedAt: "desc" },
-  });
-  await db.cookieConsent.create({
-    data: {
-      receiptId,
-      policyVersion: input.policyVersion,
-      action: input.action,
-      categories: { necessary: true, optional: false },
-      supersedesId: previous?.id,
-    },
+  await transaction(async (tx) => {
+    const previous = await tx.cookieConsent.findFirst({
+      where: { receiptId },
+      orderBy: { decidedAt: "desc" },
+    });
+    const analytics = input.action === "ACCEPTED" && input.analytics;
+    await tx.cookieConsent.create({
+      data: {
+        receiptId,
+        policyVersion: input.policyVersion,
+        action: input.action,
+        categories: { necessary: true, optional: analytics, analytics },
+        supersedesId: previous?.id,
+        decidedAt: new Date(
+          Math.max(Date.now(), (previous?.decidedAt.getTime() || 0) + 1),
+        ),
+      },
+    });
   });
   res.cookie(
     "__Host-cookie-preferences",

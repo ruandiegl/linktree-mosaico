@@ -11,7 +11,9 @@ import {
 import { linkIcon } from "@/components/common";
 import { buttonForeground } from "@/lib/contrast";
 import type { CardStyle } from "@/lib/types";
+import { captureLinkClick } from "@/lib/analytics";
 export type LinkTileData = {
+  id?: string;
   title: string;
   description: string;
   url: string;
@@ -97,6 +99,12 @@ export function LinkTile({
       {interactive ? (
         <a
           href={link.url}
+          data-analytics-link={link.id && publicAsset ? "" : undefined}
+          onClick={() =>
+            link.id &&
+            publicAsset &&
+            captureLinkClick(link.id, publicAsset ? "public" : "personal")
+          }
           target={email ? undefined : "_blank"}
           rel="noopener noreferrer"
           referrerPolicy="no-referrer"

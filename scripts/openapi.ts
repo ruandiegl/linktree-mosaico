@@ -127,7 +127,8 @@ const schemas: Record<string, z.ZodType> = {
   Reason: z.object({ reason: z.string().min(3).max(500) }),
   CookieChoice: z.object({
     policyVersion: z.number().int(),
-    action: z.enum(["ACKNOWLEDGED", "REJECTED", "WITHDRAWN"]),
+    action: z.enum(["ACKNOWLEDGED", "ACCEPTED", "REJECTED", "WITHDRAWN"]),
+    analytics: z.boolean().default(false),
   }),
   Policy: z.object({
     version,

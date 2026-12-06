@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Blank, Loading, Failure } from "@/components/common";
 import { CookiePolicy } from "@/components/cookies";
+import { AnalyticsConsent } from "@/components/analytics-consent";
 import { AccessHelp, Invite } from "@/pages/access";
 import { LoginPage } from "@/components/login-form";
 import { SimpleShell, CompanyHome, useSession } from "@/pages/simple";
@@ -108,6 +109,7 @@ export default function App() {
     ) : null;
   return (
     <>
+      <AnalyticsConsent userId={logged?.id} />
       <Suspense
         fallback={
           <main className="public-page">

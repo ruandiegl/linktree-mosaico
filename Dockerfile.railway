@@ -9,6 +9,8 @@ COPY package*.json ./
 COPY prisma ./prisma
 RUN npm ci
 COPY . .
+ARG VITE_POSTHOG_PROJECT_TOKEN
+ARG VITE_POSTHOG_HOST
 RUN DATABASE_URL=postgresql://build:unused@localhost:5432/build npm run db:generate && npm run build
 # Prisma's CLI is an optional peer of the generated client. Keep it here so
 # Railway can apply migrations in a pre-deploy job, before accepting traffic.

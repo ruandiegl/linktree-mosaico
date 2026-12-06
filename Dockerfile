@@ -9,6 +9,8 @@ COPY package*.json ./
 COPY prisma ./prisma
 RUN npm ci
 COPY . .
+ARG VITE_POSTHOG_PROJECT_TOKEN
+ARG VITE_POSTHOG_HOST
 RUN DATABASE_URL=postgresql://build:unused@localhost:5432/build npm run db:generate && npm run build
 
 FROM build AS tooling

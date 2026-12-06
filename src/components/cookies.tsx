@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { Cookie, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -16,23 +16,63 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { api, useApi, queryClient } from "@/lib/api";
+import { permitAnalytics, withdrawAnalytics } from "@/lib/analytics";
 import { Brand, Failure } from "@/components/common";
+
 type Policy = {
   version: number;
   content: string;
   cookies: { name: string; duration: string; purpose: string }[];
 };
+export type CookiePreferences = {
+  recorded: boolean;
+  policyVersion: number;
+  analytics: boolean;
+};
+
+async function saveChoice(preferences: CookiePreferences, analytics: boolean) {
+  if (!analytics) withdrawAnalytics();
+  try {
+    await api("/cookie-preferences", "POST", {
+      policyVersion: preferences.policyVersion,
+      action: analytics
+        ? "ACCEPTED"
+        : preferences.analytics
+          ? "WITHDRAWN"
+          : "REJECTED",
+      analytics,
+    });
+    if (analytics) permitAnalytics();
+  } finally {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["cookies"] }),
+      queryClient.invalidateQueries({ queryKey: ["policy"] }),
+    ]);
+  }
+}
+
 export function CookieDetails() {
   const policy = useApi<Policy>(["policy"], "/public/cookie-policy");
   return (
     <div className="flex flex-col gap-5">
-      <p>{policy.data?.content}</p>
+      {policy.error ? (
+        <Failure error={policy.error} />
+      ) : (
+        <p>{policy.data?.content}</p>
+      )}
       <Badge variant="secondary">
-        <ShieldCheck data-icon="inline-start" />
-        Somente cookies necessários
+        <ShieldCheck data-icon="inline-start" /> Sua escolha fica com você
       </Badge>
       <div className="flex flex-col gap-4">
         {policy.data?.cookies.map((cookie) => (
@@ -45,87 +85,168 @@ export function CookieDetails() {
         ))}
       </div>
       <p className="text-sm text-muted-foreground">
-        O portal não utiliza publicidade nem analytics opcionais. Os cookies de
-        preferência não autenticam sua conta.
+        As estatísticas do PostHog são opcionais e medem visitas, navegação e
+        cliques. Não enviamos senhas, conteúdo dos formulários ou os endereços
+        dos seus links. Você pode retirar sua autorização nas preferências de
+        cookies.
       </p>
     </div>
   );
 }
-export function CookiePreferencesButton() {
-  const [open, setOpen] = useState(false);
-  const choice = useApi<{ recorded: boolean; policyVersion: number }>(
-    ["cookies"],
-    "/cookie-preferences",
-  );
-  async function record() {
-    try {
-      await api("/cookie-preferences", "POST", {
-        policyVersion: choice.data?.policyVersion,
-        action: "ACKNOWLEDGED",
-      });
-      await queryClient.invalidateQueries({ queryKey: ["cookies"] });
-      setOpen(false);
-      toast.success("Preferências registradas.");
-    } catch (error) {
-      toast.error((error as Error).message);
-    }
-  }
-  return (
-    <>
-      <Button variant="link" size="sm" onClick={() => setOpen(true)}>
-        Preferências de cookies
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Suas preferências de cookies</DialogTitle>
-            <DialogDescription>
-              Você pode consultar esta escolha a qualquer momento.
-            </DialogDescription>
-          </DialogHeader>
-          <CookieDetails />
-          <Button onClick={record}>Entendi e continuar</Button>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
-}
-export function CookieNotice({ compact = false }: { compact?: boolean }) {
-  const preferences = useApi<{ recorded: boolean; policyVersion: number }>(
-    ["cookies"],
-    "/cookie-preferences",
-  );
+
+function CookieChoices({
+  preferences,
+  onSaved,
+}: {
+  preferences: CookiePreferences;
+  onSaved: () => void;
+}) {
+  const id = useId();
+  const [analytics, setAnalytics] = useState(preferences.analytics);
   const [pending, setPending] = useState(false);
-  if (!preferences.data || preferences.data.recorded) return null;
-  async function acknowledge() {
+  async function save() {
     setPending(true);
     try {
-      await api("/cookie-preferences", "POST", {
-        policyVersion: preferences.data!.policyVersion,
-        action: "ACKNOWLEDGED",
-      });
-      await queryClient.invalidateQueries({ queryKey: ["cookies"] });
+      await saveChoice(preferences, analytics);
+      onSaved();
+      toast.success("Preferências salvas.");
     } catch (error) {
       toast.error((error as Error).message);
     } finally {
       setPending(false);
     }
   }
+  return (
+    <div className="flex flex-col gap-5">
+      <FieldGroup>
+        <Field orientation="horizontal">
+          <FieldContent>
+            <FieldLabel htmlFor={`${id}-necessary`}>
+              Cookies necessários
+            </FieldLabel>
+            <FieldDescription>
+              Mantêm seu acesso seguro e lembram esta escolha.
+            </FieldDescription>
+          </FieldContent>
+          <Switch
+            id={`${id}-necessary`}
+            checked
+            disabled
+            aria-label="Cookies necessários, sempre ativos"
+          />
+        </Field>
+        <Field orientation="horizontal">
+          <FieldContent>
+            <FieldLabel htmlFor={`${id}-analytics`}>
+              Estatísticas de uso
+            </FieldLabel>
+            <FieldDescription id={`${id}-description`}>
+              Permitir ao PostHog medir visitas e cliques para melhorar o site.
+            </FieldDescription>
+          </FieldContent>
+          <Switch
+            id={`${id}-analytics`}
+            checked={analytics}
+            onCheckedChange={setAnalytics}
+            disabled={pending}
+            aria-describedby={`${id}-description`}
+          />
+        </Field>
+      </FieldGroup>
+      <Button disabled={pending} onClick={save}>
+        {pending ? "Salvando…" : "Salvar preferências"}
+      </Button>
+    </div>
+  );
+}
+
+export function CookiePreferencesButton() {
+  const [open, setOpen] = useState(false);
+  const choice = useApi<CookiePreferences>(["cookies"], "/cookie-preferences");
+  return (
+    <>
+      <Button variant="link" size="sm" onClick={() => setOpen(true)}>
+        Preferências de cookies
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[85dvh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Cookies, do seu jeito</DialogTitle>
+            <DialogDescription>
+              O essencial mantém o site funcionando. As estatísticas são uma
+              escolha sua.
+            </DialogDescription>
+          </DialogHeader>
+          {choice.error ? (
+            <Failure error={choice.error} />
+          ) : (
+            choice.data && (
+              <CookieChoices
+                key={`${open}-${choice.data.analytics}-${choice.data.policyVersion}`}
+                preferences={choice.data}
+                onSaved={() => setOpen(false)}
+              />
+            )
+          )}
+          <Button variant="link" asChild>
+            <Link to="/privacidade/cookies" onClick={() => setOpen(false)}>
+              Ler a política de cookies
+            </Link>
+          </Button>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+export function CookieNotice({ compact = false }: { compact?: boolean }) {
+  const preferences = useApi<CookiePreferences>(
+    ["cookies"],
+    "/cookie-preferences",
+  );
+  const [pending, setPending] = useState(false);
+  if (!preferences.data || preferences.data.recorded) return null;
+  async function choose(analytics: boolean) {
+    setPending(true);
+    try {
+      await saveChoice(preferences.data!, analytics);
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      setPending(false);
+    }
+  }
+  const actions = (
+    <div className="flex flex-wrap justify-center gap-2">
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={pending}
+        onClick={() => void choose(false)}
+      >
+        Só necessários
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={pending}
+        onClick={() => void choose(true)}
+      >
+        Permitir estatísticas
+      </Button>
+    </div>
+  );
+  const description = (
+    <p>
+      Cookies necessários mantêm seu acesso seguro. Com sua autorização, medimos
+      visitas e cliques. <Link to="/privacidade/cookies">Saiba mais</Link>
+    </p>
+  );
   if (compact)
     return (
       <aside className="cookie-inline" aria-label="Aviso de cookies">
-        <p>
-          Usamos somente cookies necessários.{" "}
-          <Link to="/privacidade/cookies">Saiba mais</Link>
-        </p>
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={pending}
-          onClick={acknowledge}
-        >
-          Entendi
-        </Button>
+        {description}
+        {actions}
       </aside>
     );
   return (
@@ -133,30 +254,17 @@ export function CookieNotice({ compact = false }: { compact?: boolean }) {
       <Card size="sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Cookie />
-            Sua privacidade vem junto.
+            <Cookie /> Sua privacidade vem junto.
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Usamos somente cookies necessários para manter seu acesso seguro e
-            lembrar suas preferências.
-          </p>
-        </CardContent>
-        <CardFooter className="flex flex-wrap gap-3">
-          <Button disabled={pending} onClick={acknowledge}>
-            Entendi e continuar
-          </Button>
-          <Button variant="link" asChild>
-            <Link to="/privacidade/cookies">Saiba mais</Link>
-          </Button>
-        </CardFooter>
+        <CardContent>{description}</CardContent>
+        <CardFooter>{actions}</CardFooter>
       </Card>
     </aside>
   );
 }
+
 export function CookiePolicy() {
-  const policy = useApi<Policy>(["policy"], "/public/cookie-policy");
   return (
     <main className="public-page">
       <Brand />
@@ -165,12 +273,12 @@ export function CookiePolicy() {
           <CardTitle>Política de cookies</CardTitle>
         </CardHeader>
         <CardContent>
-          {policy.error ? <Failure error={policy.error} /> : <CookieDetails />}
+          <CookieDetails />
         </CardContent>
         <CardFooter>
           <CookiePreferencesButton />
           <Button asChild variant="outline">
-            <Link to="/app">Voltar ao portal</Link>
+            <Link to="/">Voltar ao início</Link>
           </Button>
         </CardFooter>
       </Card>

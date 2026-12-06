@@ -441,7 +441,7 @@ A empresa definirá o responsável pelo tratamento, finalidade, fornecedores e p
 
 A política de cookies será acessível publicamente em S16 e explicará nome, finalidade, duração e responsável de cada categoria. Cookies necessários para autenticação, proteção CSRF e registro da escolha são usados para executar o acesso solicitado. O aviso os explica e registra a ciência do usuário; não apresenta sua necessidade técnica como consentimento para analytics.
 
-No MVP não haverá cookies de publicidade nem bibliotecas de analytics opcionais. O aviso inicial exibirá “Entendi e continuar” e o acesso aos detalhes. Quando uma categoria opcional for realmente adicionada e descrita na política, devem aparecer “Aceitar todos”, “Somente necessários” e “Personalizar”, com toggles opcionais inicialmente desligados e recusa com a mesma facilidade de aceitação. Navegar, rolar ou efetuar login não conta como aceite de opcionais.
+Atualização de 6 de dezembro de 2026: analytics opcional do PostHog foi solicitado para o site. O aviso oferece “Permitir estatísticas” e “Só necessários” com a mesma facilidade, além das preferências no rodapé, com toggle inicialmente desligado. A coleta só começa após autorização específica na versão atual da política e pode ser retirada. Navegar, rolar ou efetuar login não conta como aceite. Não há cookies de publicidade; cliques pessoais e conteúdo privado do painel continuam fora da telemetria. Ver `docs/analytics.md`.
 
 | Cookie ou mecanismo | Categoria | Prazo e tratamento |
 | --- | --- | --- |

@@ -1,5 +1,6 @@
 {
   "extends": "./tsconfig.server.json",
   "compilerOptions": { "rootDir": ".", "noEmit": true },
-  "include": ["scripts", "tests"]
+  "include": ["scripts", "tests"],
+  "exclude": ["tests/analytics-browser.test.ts"]
 }
