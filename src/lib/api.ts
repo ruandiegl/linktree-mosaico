@@ -8,7 +8,7 @@ export const queryClient = new QueryClient({
 function expiredSession() {
   const privateQueries = {
     predicate: (query: { queryKey: readonly unknown[] }) =>
-      query.queryKey[0] !== "profile" &&
+      !["profile", "cookies", "policy"].includes(String(query.queryKey[0])) &&
       !(query.queryKey[0] === "home" && query.queryKey[1] === "public"),
   };
   void queryClient.cancelQueries(privateQueries);

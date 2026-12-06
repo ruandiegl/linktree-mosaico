@@ -171,3 +171,28 @@ test("URLs sensíveis e títulos são removidos antes de enviar, inclusive nas m
     "[data-analytics-link]",
   ]);
 });
+
+test("checagem de sessão anônima preserva consentimento público e remove dados privados", async () => {
+  const { api, queryClient } = await import("../src/lib/api.js");
+  const consent = { recorded: true, analytics: true, policyVersion: 2 };
+  queryClient.setQueryData(["cookies"], consent);
+  queryClient.setQueryData(["policy"], { version: 2 });
+  queryClient.setQueryData(["dashboard"], { private: true });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      Response.json(
+        { error: { code: "UNAUTHENTICATED", message: "Sem sessão" } },
+        { status: 401 },
+      ),
+    ),
+  );
+  await expect(api("/me", "GET", undefined, false)).rejects.toThrow(
+    "Sem sessão",
+  );
+  expect(queryClient.getQueryData(["cookies"])).toEqual(consent);
+  expect(queryClient.getQueryData(["policy"])).toEqual({ version: 2 });
+  expect(queryClient.getQueryData(["dashboard"])).toBeUndefined();
+  expect(queryClient.getQueryData(["profile"])).toBeNull();
+  queryClient.clear();
+});
