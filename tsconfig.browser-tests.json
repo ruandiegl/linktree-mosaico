@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["tests/analytics-browser.test.ts", "src/vite-env.d.ts"]
+}

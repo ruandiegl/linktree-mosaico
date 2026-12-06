@@ -1,0 +1,99 @@
+name: mosaico-linktree
+
+x-app: &app
+  image: mosaico-linktree-app:local
+  build:
+    context: .
+    target: runtime
+    args:
+      VITE_POSTHOG_PROJECT_TOKEN: ${VITE_POSTHOG_PROJECT_TOKEN:-}
+      VITE_POSTHOG_HOST: ${VITE_POSTHOG_HOST:-}
+  init: true
+  restart: unless-stopped
+  stop_grace_period: 20s
+  environment: &app-environment
+    NODE_ENV: development
+    HOST: 0.0.0.0
+    PORT: "4310"
+    APP_ORIGIN: http://localhost:${APP_PORT:-5174}
+    DATABASE_URL: postgresql://linktree:${POSTGRES_PASSWORD:?Execute npm run docker:prepare}@db:5432/linktree
+    ASSET_STORAGE_DIR: /app/data/assets
+    MAIL_PREVIEW_DIR: /app/data/mail
+    MAIL_MODE: preview
+  volumes:
+    - runtime:/app/.local
+    - assets:/app/data/assets
+    - mail:/app/data/mail
+
+services:
+  db:
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      POSTGRES_USER: linktree
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Execute npm run docker:prepare}
+      POSTGRES_DB: linktree
+      TZ: UTC
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "linktree", "-d", "linktree"]
+      start_period: 5s
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: mosaico-linktree-tools:local
+    build:
+      context: .
+      target: tooling
+    init: true
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql://linktree:${POSTGRES_PASSWORD:?Execute npm run docker:prepare}@db:5432/linktree
+    command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    ports: ["127.0.0.1:${APP_PORT:-5174}:4310"]
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: ["node", "dist/server/worker.js"]
+    healthcheck:
+      disable: true
+    depends_on:
+      api:
+        condition: service_healthy
+
+  tools:
+    <<: *app
+    image: mosaico-linktree-tools:local
+    build:
+      context: .
+      target: tooling
+    profiles: ["tools"]
+    restart: "no"
+    command: ["node", "--version"]
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres:
+  runtime:
+  assets:
+  mail:
